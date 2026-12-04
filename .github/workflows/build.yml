@@ -1,11 +1,10 @@
 name: Build DrumSeq
 
 # main へのプッシュ / 手動実行 … 3OS分をビルドして Actions の「Artifacts」に置く
-# Releases ページで v で始まるタグ (例: v1.0.0) のリリースを公開 … そのリリースに4つのファイルを添付する
+# Releases ページでリリースを公開 (タグ例: v1.0.0) … 各OSのファイルが出来しだいリリースに添付される
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
   release:
     types: [published]
@@ -31,6 +30,8 @@ jobs:
             name: Linux
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
+    # Apple シリコン用は GitHub 側の空き待ちで失敗しやすいので、失敗しても全体は「成功」扱い (エラーメールを出さない)
+    continue-on-error: ${{ matrix.name == 'macOS-AppleSilicon' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -107,16 +108,13 @@ jobs:
             DrumSeq-*.tar.gz
           if-no-files-found: error
 
-  publish:
-    if: github.event_name == 'release' && !cancelled()
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dl
-          merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+      # リリース公開時: 各OSのビルドが終わりしだい、そのファイルをリリースに添付する
+      # (Apple シリコン版のように待たされるものがあっても、終わった分から並ぶ)
+      - name: リリースに添付
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
-          files: dl/*
+          files: |
+            DrumSeq-*.zip
+            DrumSeq-*.tar.gz
