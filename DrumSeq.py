@@ -854,6 +854,227 @@ class VSTInstrument:
             pass
 
 
+def _vst_child(aconn, cconn, path, state, sr):
+    """別プロセス側: プラグインを読み込んで音を作る。ここで落ちても本体は落ちない。"""
+    try:
+        pb = pedalboard()
+        if not pb:
+            raise RuntimeError("pedalboard が見つかりません")
+        plug = pb.load_plugin(path)
+        if state:
+            try:
+                plug.raw_state = base64.b64decode(state)
+            except Exception:
+                pass
+        inst = bool(getattr(plug, "is_instrument", True))
+        cconn.send(("ready", getattr(plug, "name", "") or "", inst))
+        if not inst:
+            return
+    except Exception as ex:
+        try:
+            cconn.send(("err", str(ex)))
+        except Exception:
+            pass
+        return
+    instr = VSTInstrument(plug, sr)
+
+    def audio_loop():
+        while True:
+            try:
+                msg = aconn.recv()
+            except (EOFError, OSError):
+                os._exit(0)
+            if msg[0] == "render":
+                try:
+                    a = instr.render(msg[2], msg[3])
+                except Exception:
+                    a = np.zeros((msg[3], 2), np.float32)
+                try:
+                    aconn.send(("audio", msg[1], np.ascontiguousarray(a, np.float32).tobytes()))
+                except (EOFError, OSError):
+                    os._exit(0)
+            elif msg[0] == "reset":
+                instr.reset()
+            elif msg[0] == "quit":
+                os._exit(0)
+
+    threading.Thread(target=audio_loop, daemon=True).start()
+    while True:                      # エディタはこのプロセスのメインスレッドで開く
+        try:
+            msg = cconn.recv()
+        except (EOFError, OSError):
+            os._exit(0)
+        if msg[0] == "editor":
+            err = None
+            try:
+                plug.show_editor()
+            except Exception as ex:
+                err = str(ex)
+            cconn.send(("editor_closed", err))
+        elif msg[0] == "state":
+            try:
+                st = base64.b64encode(bytes(plug.raw_state)).decode("ascii")
+            except Exception:
+                st = None
+            cconn.send(("state", st))
+        elif msg[0] == "quit":
+            os._exit(0)
+
+
+class VSTProcess:
+    """本体側: 別プロセスのプラグインに音を作らせる (VSTInstrument と同じ使い方)"""
+
+    def __init__(self, path, state, sr):
+        import multiprocessing as mp
+        ctx = mp.get_context("spawn")
+        self.a, ca = ctx.Pipe()
+        self.c, cc = ctx.Pipe()
+        self.proc = ctx.Process(target=_vst_child, args=(ca, cc, path, state, sr), daemon=True)
+        self.proc.start()
+        ca.close()
+        cc.close()
+        self.path, self.sr = path, sr
+        self.name = ""
+        self.seq = 0
+        self.pending = None
+        self.backlog = []
+        self.dead = False
+        self.editor_open = False
+        self.editor_err = None
+        self.lock = threading.Lock()
+
+    def wait_ready(self, timeout, pump):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            try:
+                if self.c.poll(0.05):
+                    m = self.c.recv()
+                    if m[0] == "ready":
+                        self.name = m[1]
+                        return True, m[2]
+                    if m[0] == "err":
+                        self.close()
+                        return False, m[1]
+            except (EOFError, OSError):
+                break
+            if not self.proc.is_alive():
+                break
+            pump()
+        alive = self.proc.is_alive()
+        code = self.proc.exitcode
+        self.close()
+        if alive:
+            return False, "読み込みに時間がかかりすぎたため中止しました"
+        return False, "プラグインが読み込み中に異常終了しました (終了コード %s)。\nこのプラグインは DrumSeq では使えないようです。" % code
+
+    def _send_audio(self, msg):
+        with self.lock:
+            self.a.send(msg)
+
+    def render(self, events, frames, wait=None):
+        z = np.zeros((frames, 2), np.float32)
+        if self.dead:
+            return z
+        try:
+            if self.pending is None:
+                ev = self.backlog + list(events)
+                self.backlog = []
+                self.seq += 1
+                self.pending = self.seq
+                self._send_audio(("render", self.seq, ev, frames))
+            else:                                   # 前の分がまだ返ってこない
+                self.backlog += [(0, m) for _, m in events]
+                del self.backlog[:-256]
+            t = (frames / float(self.sr)) * 0.9 if wait is None else wait
+            if self.a.poll(t):
+                m = self.a.recv()
+                if m[0] == "audio" and m[1] == self.pending:
+                    self.pending = None
+                    arr = np.frombuffer(m[2], np.float32).reshape(-1, 2)
+                    if len(arr) >= frames:
+                        return arr[:frames]
+                    z[:len(arr)] = arr
+            return z
+        except (EOFError, OSError, ValueError):
+            self.dead = True
+            return z
+
+    def sync(self, timeout=5.0):
+        """返ってきていない分を待って捨てる (WAV書き出しの前など)"""
+        if self.pending is not None and not self.dead:
+            try:
+                if self.a.poll(timeout):
+                    self.a.recv()
+            except (EOFError, OSError):
+                self.dead = True
+            self.pending = None
+        self.backlog = []
+
+    def reset(self):
+        try:
+            self._send_audio(("reset",))
+        except Exception:
+            self.dead = True
+
+    def alive(self):
+        return not self.dead and self.proc.is_alive()
+
+    def open_editor(self):
+        if self.editor_open:
+            return
+        try:
+            self.c.send(("editor",))
+            self.editor_open = True
+        except Exception:
+            self.dead = True
+
+    def poll_ctrl(self):
+        """エディタが閉じられたかなどを確認。閉じられたら True"""
+        closed = False
+        try:
+            while self.c.poll(0):
+                m = self.c.recv()
+                if m[0] == "editor_closed":
+                    self.editor_open = False
+                    self.editor_err = m[1]
+                    closed = True
+        except (EOFError, OSError):
+            self.dead = True
+        return closed
+
+    def get_state(self, timeout=3.0):
+        if self.editor_open or not self.alive():
+            return None
+        try:
+            self.c.send(("state",))
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                if self.c.poll(0.05):
+                    m = self.c.recv()
+                    if m[0] == "state":
+                        return m[1]
+                    if m[0] == "editor_closed":
+                        self.editor_open = False
+        except (EOFError, OSError):
+            self.dead = True
+        return None
+
+    def close(self):
+        for conn in (self.a, self.c):
+            try:
+                conn.send(("quit",))
+            except Exception:
+                pass
+        try:
+            self.proc.join(1.0)
+            if self.proc.is_alive():
+                self.proc.terminate()
+                self.proc.join(1.0)
+        except Exception:
+            pass
+        self.dead = True
+
+
 class AudioEngine:
     """sounddevice の出力ストリームを常時開き、試聴と再生を合成する"""
 
@@ -1091,6 +1312,7 @@ class App:
         self.redraw_all()
         self.update_title()
         self.init_output()
+        self.root.after(400, self.watchdog)
 
     # ------------------------------------------------ UI
     @property
@@ -1382,7 +1604,7 @@ class App:
             else:
                 if not self.vst:
                     return False
-                self.engine.instr = VSTInstrument(self.vst, self.engine.sr)
+                self.engine.instr = self.vst
             self.engine.paused = False
         elif out[0] == "midi":
             if self.engine:
@@ -1488,7 +1710,12 @@ class App:
         if self.out[0] == "synth":
             new.instr = SynthKit(new.sr)
         elif self.out[0] == "vst" and self.vst:
-            new.instr = VSTInstrument(self.vst, new.sr)
+            if self.vst.sr != new.sr:              # サンプルレートが変わったら読み込み直す
+                path, st = self.vst.path, self.vst.get_state()
+                self.unload_vst()
+                self.load_vst(path, quiet=False, state=st)
+            else:
+                new.instr = self.vst
         else:
             new.paused = True
         self.update_out_label()
@@ -1539,56 +1766,79 @@ class App:
             parent=top, title=".vst3 / .component フォルダを選択"))).pack(side="left", padx=6)
 
     def load_vst(self, path, quiet=False, state=None):
-        pb = pedalboard()
-        if not (pb and self.audio_ok()):
+        if not (pedalboard() and self.audio_ok()):
             return False
         self.stop()
         if not self.ensure_engine():
             return False
+        nm = os.path.splitext(os.path.basename(path.rstrip("/\\")))[0]
+        self.status("プラグインを読み込み中… %s  (大きな音源は時間がかかります)" % nm)
         self.root.config(cursor="watch")
         self.root.update()
-        try:
-            plug = pb.load_plugin(path)
-            if not getattr(plug, "is_instrument", True):
-                raise ValueError("このプラグインはエフェクトです。インストゥルメント(音源)を選んでください。")
-            if state:
-                try:
-                    plug.raw_state = base64.b64decode(state)
-                except Exception:
-                    pass
-        except Exception as ex:
-            self.root.config(cursor="")
-            if not quiet:
-                messagebox.showerror(APP, "プラグインを読み込めませんでした:\n%s" % ex)
-            return False
+        vp = VSTProcess(path, state, self.engine.sr)
+        ok, info = vp.wait_ready(300, self.root.update)
         self.root.config(cursor="")
-        self.engine.paused = True
-        self.vst = plug
+        if ok and not info:
+            vp.close()
+            ok, info = False, "このプラグインはエフェクトです。インストゥルメント(音源)を選んでください。"
+        if not ok:
+            if self.cfg.get("vst_path") == path:     # 次の起動で自動的に読まない
+                self.cfg.pop("vst_path", None)
+                if self.cfg.get("output") == "vst":
+                    self.cfg["output"] = "synth"
+                save_config(self.cfg)
+            self.status("プラグインを読み込めませんでした: %s" % nm)
+            if not quiet:
+                messagebox.showerror(APP, "プラグインを読み込めませんでした:\n%s" % info)
+            return False
+        self.unload_vst()
+        self.vst = vp
         self.vst_path = path
-        self.vst_name = getattr(plug, "name", "") or os.path.splitext(os.path.basename(path.rstrip("/\\")))[0]
+        self.vst_name = vp.name or nm
         self.cfg["vst_path"] = path
         ok = self.set_output(("vst",), quiet=quiet)
         if ok:
             self.status("VST を読み込みました: %s  (「エディタ」で音色を設定できます)" % self.vst_name)
         return ok
 
+    def unload_vst(self):
+        if self.vst:
+            if self.engine and self.engine.instr is self.vst:
+                self.engine.instr = SynthKit(self.engine.sr)
+            self.vst.close()
+            self.vst = None
+
     def open_vst_editor(self):
         if not self.vst:
             self.status("先に VST / AU プラグインを読み込んでください")
             return
-        self.stop()
-        if self.engine:
-            self.engine.paused = True
-        self.status("プラグインのエディタを表示中… 閉じると操作に戻ります")
-        self.root.update()
+        if self.vst.editor_open:
+            self.status("エディタはすでに開いています")
+            return
+        self.vst.open_editor()
+        self.status("プラグインのエディタを開きました (開いたまま DrumSeq を操作できます)")
+
+    def watchdog(self):
+        """プラグインの異常終了・エディタが閉じたことを見張る"""
         try:
-            self.vst.show_editor()
-        except Exception as ex:
-            messagebox.showwarning(APP, "この環境ではエディタを表示できませんでした:\n%s" % ex)
-        if self.engine and self.out[0] == "vst":
-            self.engine.paused = False
-        self.set_dirty()
-        self.status("")
+            if self.vst:
+                if self.vst.poll_ctrl():
+                    self.set_dirty()
+                    if self.vst.editor_err:
+                        messagebox.showwarning(APP, "この環境ではエディタを表示できませんでした:\n%s" % self.vst.editor_err)
+                    self.status("エディタを閉じました")
+                if not self.vst.alive():
+                    name = self.vst_name
+                    self.stop()
+                    self.unload_vst()
+                    self.cfg.pop("vst_path", None)
+                    save_config(self.cfg)
+                    if self.out[0] == "vst":
+                        self.set_output(("synth",), quiet=True)
+                    self.update_out_label()
+                    messagebox.showwarning(APP, "プラグイン「%s」が停止しました。\n内蔵ドラム音源に切り替えました。" % name)
+        finally:
+            self.root.after(400, self.watchdog)
 
     def preview(self, n, v=100):
         if self.is_playing():
@@ -2459,10 +2709,11 @@ class App:
         s = self.song
         if self.out[0] == "vst" and self.vst:
             s.vst = {"path": self.vst_path}
-            try:
-                s.vst["state"] = base64.b64encode(bytes(self.vst.raw_state)).decode("ascii")
-            except Exception:
-                pass
+            st = self.vst.get_state()
+            if st:
+                s.vst["state"] = st
+            elif self.vst.editor_open:
+                self.status("エディタを開いている間は音色の設定を保存できません (閉じてから保存してください)")
         try:
             with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(s.to_json(), f, ensure_ascii=False)
@@ -2512,8 +2763,17 @@ class App:
         use_vst = self.out[0] == "vst" and self.vst is not None
         if use_vst:
             self.engine.paused = True
-            instr = VSTInstrument(self.vst, sr)
-            instr.reset()
+            vp = self.vst
+            vp.sync()
+            vp.reset()
+
+            class _Offline:
+                def render(self, ev, n):
+                    return vp.render(ev, n, wait=10.0)
+
+                def reset(self):
+                    vp.reset()
+            instr = _Offline()
         else:
             instr = SynthKit(sr)
             if self.out[0] == "midi":
@@ -2617,6 +2877,7 @@ class App:
         self.midi.close()
         if self.engine:
             self.engine.close()
+        self.unload_vst()
         self.root.destroy()
 
 
@@ -2635,4 +2896,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()      # VST用の別プロセス (アプリ化したとき必要)
     main()
