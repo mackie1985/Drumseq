@@ -23,8 +23,10 @@ jobs:
             name: Windows
           - os: macos-26
             name: macOS-AppleSilicon
+            np_platform: macosx_11_0_arm64
           - os: macos-15-intel
             name: macOS-Intel
+            np_platform: macosx_10_13_x86_64
           - os: ubuntu-22.04
             name: Linux
     runs-on: ${{ matrix.os }}
@@ -46,14 +48,34 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
+      - name: 古い macOS でも動く numpy に入れ替え (macOS)
+        # 普通に入れるとビルド環境 (macOS 14 以降) 専用の numpy になり、Ventura などで読み込めない
+        if: runner.os == 'macOS'
+        run: |
+          SITE=$(python -c 'import sysconfig; print(sysconfig.get_paths()["platlib"])')
+          pip install --upgrade --no-deps --only-binary=:all: --platform ${{ matrix.np_platform }} --target "$SITE" numpy
+          python -c "import numpy; print('numpy', numpy.__version__)"
+
+      - name: 対応 macOS バージョンの確認 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          SITE=$(python -c 'import sysconfig; print(sysconfig.get_paths()["platlib"])')
+          echo "macOS 12 より新しい OS を必要とする部品 (なければ空):"
+          find "$SITE" \( -name '*.so' -o -name '*.dylib' \) | while read f; do
+            v=$(otool -l "$f" 2>/dev/null | awk '$1=="minos"{print $2; exit} /LC_VERSION_MIN_MACOSX/{f=1} f && $1=="version"{print $2; exit}')
+            if [ -n "$v" ] && [ "${v%%.*}" -gt 12 ]; then echo "  $v  ${f#$SITE/}"; fi
+          done
+
       - name: テスト
         run: python tests/test_core.py
 
       - name: ビルド
         shell: bash
         run: |
+          EXTRA=""
+          if [ "$RUNNER_OS" = "macOS" ]; then EXTRA="--exclude-module rtmidi"; fi
           pyinstaller --noconfirm --clean --onefile --windowed --name DrumSeq \
-            --collect-all pedalboard \
+            --collect-all pedalboard $EXTRA \
             DrumSeq.py
 
       - name: パッケージ (Windows)
