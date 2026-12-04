@@ -1,4 +1,4 @@
-name: Build DrumSeq
+name: Build Tsucchi
 
 # main へのプッシュ / 手動実行 … 3OS分をビルドして Actions の「Artifacts」に置く
 # Releases ページでリリースを公開 (タグ例: v1.0.0) … 各OSのファイルが出来しだいリリースに添付される
@@ -73,9 +73,13 @@ jobs:
       - name: ビルド
         shell: bash
         run: |
-          EXTRA=""
-          if [ "$RUNNER_OS" = "macOS" ]; then EXTRA="--exclude-module rtmidi"; fi
-          pyinstaller --noconfirm --clean --onefile --windowed --name DrumSeq \
+          case "$RUNNER_OS" in
+            Windows) EXTRA="--icon assets/icon.ico" ;;
+            macOS)   EXTRA="--icon assets/icon.icns --osx-bundle-identifier com.mackie1985.tsucchi --exclude-module rtmidi" ;;
+            *)       EXTRA="" ;;
+          esac
+          pyinstaller --noconfirm --clean --onefile --windowed --name Tsucchi \
+            --add-data "assets/icon.png:assets" \
             --collect-all pedalboard $EXTRA \
             DrumSeq.py
 
@@ -84,28 +88,28 @@ jobs:
         shell: bash
         run: |
           mkdir out
-          cp dist/DrumSeq.exe out/
+          cp dist/Tsucchi.exe out/
           cp README.md out/
-          cd out && 7z a ../DrumSeq-Windows.zip .
+          cd out && 7z a ../Tsucchi-Windows.zip .
 
       - name: パッケージ (macOS)
         if: runner.os == 'macOS'
         run: |
-          ditto -c -k --keepParent dist/DrumSeq.app DrumSeq-${{ matrix.name }}.zip
+          ditto -c -k --keepParent dist/Tsucchi.app Tsucchi-${{ matrix.name }}.zip
 
       - name: パッケージ (Linux)
         if: runner.os == 'Linux'
         run: |
-          mkdir out && cp dist/DrumSeq README.md out/
-          chmod +x out/DrumSeq
-          tar -czf DrumSeq-Linux.tar.gz -C out .
+          mkdir out && cp dist/Tsucchi README.md assets/icon.png out/
+          chmod +x out/Tsucchi
+          tar -czf Tsucchi-Linux.tar.gz -C out .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DrumSeq-${{ matrix.name }}
+          name: Tsucchi-${{ matrix.name }}
           path: |
-            DrumSeq-*.zip
-            DrumSeq-*.tar.gz
+            Tsucchi-*.zip
+            Tsucchi-*.tar.gz
           if-no-files-found: error
 
       # リリース公開時: 各OSのビルドが終わりしだい、そのファイルをリリースに添付する
@@ -116,5 +120,5 @@ jobs:
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: |
-            DrumSeq-*.zip
-            DrumSeq-*.tar.gz
+            Tsucchi-*.zip
+            Tsucchi-*.tar.gz
