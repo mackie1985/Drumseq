@@ -1,0 +1,99 @@
+name: Build DrumSeq
+
+# main へのプッシュ / 手動実行 … 3OS分をビルドして Actions の「Artifacts」に置く
+# v で始まるタグ (例: v1.0.0) をプッシュ … さらに Releases ページにも公開する
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-15
+            name: macOS-AppleSilicon
+          - os: macos-15-intel
+            name: macOS-Intel
+          - os: ubuntu-22.04
+            name: Linux
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Linux の依存ライブラリ
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk libportaudio2 libasound2-dev
+
+      - name: Python パッケージ
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: テスト
+        run: python tests/test_core.py
+
+      - name: ビルド
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name DrumSeq \
+            --collect-all pedalboard \
+            DrumSeq.py
+
+      - name: パッケージ (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir out
+          cp dist/DrumSeq.exe out/
+          cp README.md out/
+          cd out && 7z a ../DrumSeq-Windows.zip .
+
+      - name: パッケージ (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          ditto -c -k --keepParent dist/DrumSeq.app DrumSeq-${{ matrix.name }}.zip
+
+      - name: パッケージ (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir out && cp dist/DrumSeq README.md out/
+          chmod +x out/DrumSeq
+          tar -czf DrumSeq-Linux.tar.gz -C out .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrumSeq-${{ matrix.name }}
+          path: |
+            DrumSeq-*.zip
+            DrumSeq-*.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dl/*
+          generate_release_notes: true
