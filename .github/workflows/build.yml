@@ -1,13 +1,14 @@
 name: Build DrumSeq
 
 # main へのプッシュ / 手動実行 … 3OS分をビルドして Actions の「Artifacts」に置く
-# v で始まるタグ (例: v1.0.0) をプッシュ … さらに Releases ページにも公開する
+# Releases ページで v で始まるタグ (例: v1.0.0) のリリースを公開 … そのリリースに4つのファイルを添付する
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -84,8 +85,8 @@ jobs:
             DrumSeq-*.tar.gz
           if-no-files-found: error
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  publish:
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -95,5 +96,5 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name }}
           files: dl/*
-          generate_release_notes: true
