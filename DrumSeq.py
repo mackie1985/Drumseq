@@ -854,18 +854,44 @@ class VSTInstrument:
             pass
 
 
+def _run_loop_pumper():
+    """macOS: メインスレッドの処理ループ (CFRunLoop) を少しずつ回す関数を返す。
+    BFD など、準備の続きを処理ループに任せるプラグインはこれが回っていないと動かない。"""
+    if not IS_MAC:
+        return lambda sec: time.sleep(sec)
+    try:
+        import ctypes as c
+        cf = c.cdll.LoadLibrary("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+        cf.CFRunLoopRunInMode.argtypes = [c.c_void_p, c.c_double, c.c_bool]
+        cf.CFRunLoopRunInMode.restype = c.c_int32
+        mode = c.c_void_p.in_dll(cf, "kCFRunLoopDefaultMode").value
+
+        def pump(sec):
+            cf.CFRunLoopRunInMode(mode, sec, False)
+        return pump
+    except Exception:
+        return lambda sec: time.sleep(sec)
+
+
 def _vst_child(aconn, cconn, path, state, sr):
     """別プロセス側: プラグインを読み込んで音を作る。ここで落ちても本体は落ちない。"""
+    pump = _run_loop_pumper()
     try:
         pb = pedalboard()
         if not pb:
             raise RuntimeError("pedalboard が見つかりません")
-        plug = pb.load_plugin(path)
+        try:     # 裏で準備を続けるプラグインのために長めに待つ
+            plug = pb.load_plugin(path, initialization_timeout=60)
+        except TypeError:
+            plug = pb.load_plugin(path)
         if state:
             try:
                 plug.raw_state = base64.b64decode(state)
             except Exception:
                 pass
+        t0 = time.time()
+        while time.time() - t0 < 1.5:         # 準備の続きを処理させる
+            pump(0.05)
         inst = bool(getattr(plug, "is_instrument", True))
         cconn.send(("ready", getattr(plug, "name", "") or "", inst))
         if not inst:
@@ -899,8 +925,11 @@ def _vst_child(aconn, cconn, path, state, sr):
                 os._exit(0)
 
     threading.Thread(target=audio_loop, daemon=True).start()
-    while True:                      # エディタはこのプロセスのメインスレッドで開く
+    while True:                      # メインスレッド: 処理ループを回しつつ、エディタなどの指示を待つ
         try:
+            if not cconn.poll(0):
+                pump(0.02)
+                continue
             msg = cconn.recv()
         except (EOFError, OSError):
             os._exit(0)
@@ -1829,6 +1858,7 @@ class App:
                     self.status("エディタを閉じました")
                 if not self.vst.alive():
                     name = self.vst_name
+                    code = self.vst.proc.exitcode
                     self.stop()
                     self.unload_vst()
                     self.cfg.pop("vst_path", None)
@@ -1836,7 +1866,7 @@ class App:
                     if self.out[0] == "vst":
                         self.set_output(("synth",), quiet=True)
                     self.update_out_label()
-                    messagebox.showwarning(APP, "プラグイン「%s」が停止しました。\n内蔵ドラム音源に切り替えました。" % name)
+                    messagebox.showwarning(APP, "プラグイン「%s」が停止しました (終了コード %s)。\n内蔵ドラム音源に切り替えました。" % (name, code))
         finally:
             self.root.after(400, self.watchdog)
 
