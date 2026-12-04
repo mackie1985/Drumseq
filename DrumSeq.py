@@ -1072,7 +1072,7 @@ class App:
         main.grid(row=2, column=0, sticky="nsew")
         r.rowconfigure(2, weight=1)
         r.columnconfigure(0, weight=1)
-        mk = lambda **kw: tk.Canvas(main, bg=C_BG, highlightthickness=0, bd=0, **kw)
+        mk = lambda **kw: tk.Canvas(main, **dict(dict(bg=C_BG, highlightthickness=0, bd=0), **kw))
         self.corner = mk(width=self.HW, height=self.RUL, bg=C_PANEL)
         self.ruler = mk(height=self.RUL, xscrollincrement=20)
         self.header = mk(width=self.HW, yscrollincrement=self.RH, bg=C_PANEL)
@@ -1247,6 +1247,8 @@ class App:
             ok = self.set_output(("synth",), quiet=True)
         if not ok and IS_WIN:
             ok = self.set_output(("midi", ("win", -1)), quiet=True)
+        if not ok and self.midi.available and not IS_WIN:
+            ok = self.set_output(("midi", ("virtual",)), quiet=True)
         if not ok:
             self.out = ("none",)
             self.status("音が出せる環境がありません。「ヘルプ → 音源の準備」を見てください (打ち込みと書き出しはできます)")
