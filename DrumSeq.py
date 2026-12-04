@@ -10,8 +10,8 @@ DrumSeq - ドラムトラック専用 MIDI シーケンサー (Windows / macOS /
     * VST3 / AU プラグイン …… pip install numpy sounddevice pedalboard
     * MIDI出力
         - Windows: 追加インストール不要 (Microsoft GS Wavetable Synth / loopMIDI など)
-        - macOS / Linux: pip install python-rtmidi
-          (仮想ポート「DrumSeq」を作って GarageBand / Logic / DAW / FluidSynth で鳴らせます)
+        - macOS: 追加インストール不要 (仮想ポート「DrumSeq」を GarageBand / Logic / DAW で受け取れます)
+        - Linux: pip install python-rtmidi (仮想ポートを FluidSynth / DAW で受け取れます)
   どれも入っていなくても、打ち込み・保存・MIDI書き出しはできます。
   Linux で tkinter が無い場合は  sudo apt install python3-tk  などで入れてください。
 """
@@ -38,10 +38,12 @@ try:
     import sounddevice as sd
 except Exception:          # 未インストール / PortAudio が無い
     sd = None
-try:
-    import rtmidi
-except Exception:
-    rtmidi = None
+rtmidi = None
+if sys.platform.startswith("linux"):      # macOS は CoreMIDI を直接使う
+    try:
+        import rtmidi
+    except Exception:
+        rtmidi = None
 _pedalboard = None
 
 
@@ -349,16 +351,104 @@ def parse_smf(data):
 
 
 # ================================================================ MIDI出力
+class CoreMIDI:
+    """macOS 標準の CoreMIDI を ctypes で直接使う (追加インストール不要)"""
+    UTF8 = 0x08000100
+
+    def __init__(self):
+        import ctypes as c
+        self.c = c
+        cm = c.cdll.LoadLibrary("/System/Library/Frameworks/CoreMIDI.framework/CoreMIDI")
+        cf = c.cdll.LoadLibrary("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+        self.cm, self.cf = cm, cf
+        u32, vp = c.c_uint32, c.c_void_p
+        cf.CFStringCreateWithCString.argtypes = [vp, c.c_char_p, u32]
+        cf.CFStringCreateWithCString.restype = vp
+        cf.CFStringGetCString.argtypes = [vp, c.c_char_p, c.c_long, u32]
+        cf.CFStringGetCString.restype = c.c_bool
+        cf.CFRelease.argtypes = [vp]
+        cm.MIDIClientCreate.argtypes = [vp, vp, vp, c.POINTER(u32)]
+        cm.MIDIClientCreate.restype = c.c_int32
+        cm.MIDISourceCreate.argtypes = [u32, vp, c.POINTER(u32)]
+        cm.MIDISourceCreate.restype = c.c_int32
+        cm.MIDIOutputPortCreate.argtypes = [u32, vp, c.POINTER(u32)]
+        cm.MIDIOutputPortCreate.restype = c.c_int32
+        cm.MIDIGetNumberOfDestinations.argtypes = []
+        cm.MIDIGetNumberOfDestinations.restype = c.c_ulong
+        cm.MIDIGetDestination.argtypes = [c.c_ulong]
+        cm.MIDIGetDestination.restype = u32
+        cm.MIDIObjectGetStringProperty.argtypes = [u32, vp, c.POINTER(vp)]
+        cm.MIDIObjectGetStringProperty.restype = c.c_int32
+        cm.MIDIPacketListInit.argtypes = [vp]
+        cm.MIDIPacketListInit.restype = vp
+        cm.MIDIPacketListAdd.argtypes = [vp, c.c_ulong, vp, c.c_uint64, c.c_ulong, c.c_char_p]
+        cm.MIDIPacketListAdd.restype = vp
+        cm.MIDIReceived.argtypes = [u32, vp]
+        cm.MIDIReceived.restype = c.c_int32
+        cm.MIDISend.argtypes = [u32, u32, vp]
+        cm.MIDISend.restype = c.c_int32
+        self.k_name = vp.in_dll(cm, "kMIDIPropertyDisplayName").value
+        self.client = u32()
+        if cm.MIDIClientCreate(self.cfstr("DrumSeq"), None, None, c.byref(self.client)) != 0:
+            raise OSError("MIDIClientCreate に失敗しました")
+        self.port = u32()
+        if cm.MIDIOutputPortCreate(self.client, self.cfstr("DrumSeq Out"), c.byref(self.port)) != 0:
+            raise OSError("MIDIOutputPortCreate に失敗しました")
+        self.source = None
+        self.buf = c.create_string_buffer(1024)
+
+    def cfstr(self, text):
+        return self.cf.CFStringCreateWithCString(None, text.encode("utf-8"), self.UTF8)
+
+    def destinations(self):
+        out = []
+        for i in range(self.cm.MIDIGetNumberOfDestinations()):
+            ep = self.cm.MIDIGetDestination(i)
+            ref = self.c.c_void_p()
+            name = "MIDI %d" % (i + 1)
+            if self.cm.MIDIObjectGetStringProperty(ep, self.k_name, self.c.byref(ref)) == 0 and ref.value:
+                b = self.c.create_string_buffer(512)
+                if self.cf.CFStringGetCString(ref, b, 512, self.UTF8):
+                    name = b.value.decode("utf-8", "replace")
+                self.cf.CFRelease(ref)
+            out.append((ep, name))
+        return out
+
+    def virtual_source(self):
+        if self.source is None:
+            src = self.c.c_uint32()
+            if self.cm.MIDISourceCreate(self.client, self.cfstr("DrumSeq"), self.c.byref(src)) != 0:
+                raise OSError("仮想ポートを作れませんでした")
+            self.source = src.value
+        return self.source
+
+    def send(self, data, dest=None):
+        pl = self.buf
+        pkt = self.cm.MIDIPacketListInit(pl)
+        self.cm.MIDIPacketListAdd(pl, len(pl), pkt, 0, len(data), bytes(data))
+        if dest is None:
+            self.cm.MIDIReceived(self.source, pl)
+        else:
+            self.cm.MIDISend(self.port.value, dest, pl)
+
+
 class MidiOut:
-    """Windows: winmm (追加インストール不要) / それ以外: python-rtmidi"""
+    """Windows: winmm / macOS: CoreMIDI (どちらも追加インストール不要) / Linux: python-rtmidi"""
 
     def __init__(self):
         self.h = None
         self.rt = None
+        self.cm = None
+        self.cm_dest = None          # None = 仮想ポート, int = 送り先
         self.key = None
         self.name = ""
         self.lock = threading.Lock()
-        self.available = IS_WIN or rtmidi is not None
+        if IS_MAC:
+            try:
+                self.cm = CoreMIDI()
+            except Exception:
+                self.cm = None
+        self.available = IS_WIN or self.cm is not None or (rtmidi is not None and not IS_MAC)
         if IS_WIN:
             c = ctypes
             w = c.windll.winmm
@@ -391,7 +481,14 @@ class MidiOut:
                 caps = self.CAPS()
                 if self.w.midiOutGetDevCapsW(i, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
                     out.append((("win", i), caps.szPname))
-        elif rtmidi is not None:
+        elif self.cm is not None:
+            try:
+                for i, (ep, nm) in enumerate(self.cm.destinations()):
+                    out.append((("cm", i, nm), nm))
+            except Exception:
+                pass
+            out.append((("virtual",), "仮想ポート「DrumSeq」を作成"))
+        elif rtmidi is not None and not IS_MAC:
             try:
                 m = rtmidi.MidiOut()
                 for i, nm in enumerate(m.get_ports()):
@@ -416,7 +513,17 @@ class MidiOut:
                 idx = ports.index(key[2]) if key[2] in ports else key[1]
                 m.open_port(idx)
                 self.rt = m
-            elif key[0] == "virtual":
+            elif key[0] == "cm" and self.cm is not None:
+                dests = self.cm.destinations()
+                names = [d[1] for d in dests]
+                i = names.index(key[2]) if key[2] in names else key[1]
+                if not 0 <= i < len(dests):
+                    return False
+                self.cm_dest = dests[i][0]
+            elif key[0] == "virtual" and self.cm is not None:
+                self.cm.virtual_source()
+                self.cm_dest = None
+            elif key[0] == "virtual" and rtmidi is not None:
                 m = rtmidi.MidiOut()
                 m.open_virtual_port("DrumSeq")
                 self.rt = m
@@ -426,11 +533,11 @@ class MidiOut:
             self.close()
             return False
         self.key = key
-        self.name = dict(self.devices()).get(key, "仮想ポート DrumSeq" if key[0] == "virtual" else "MIDI")
+        self.name = "仮想ポート DrumSeq" if key[0] == "virtual" else dict(self.devices()).get(key, "MIDI")
         return True
 
     def is_open(self):
-        return bool(self.h or self.rt)
+        return bool(self.h or self.rt) or (self.cm is not None and self.key is not None)
 
     def send(self, st, d1, d2=None):
         msg = [st & 0xFF, d1 & 0x7F] + ([] if d2 is None else [d2 & 0x7F])
@@ -439,6 +546,11 @@ class MidiOut:
                 self.w.midiOutShortMsg(self.h, msg[0] | (msg[1] << 8) | ((msg[2] if len(msg) > 2 else 0) << 16))
             elif self.rt:
                 self.rt.send_message(msg)
+            elif self.cm is not None and self.key is not None:
+                try:
+                    self.cm.send(msg, self.cm_dest)
+                except Exception:
+                    pass
 
     def close(self):
         with self.lock:
@@ -453,6 +565,7 @@ class MidiOut:
                     pass
                 self.rt = None
         self.key = None
+        self.cm_dest = None
 
 
 class MidiPlayer(threading.Thread):
@@ -879,6 +992,7 @@ HELP = """■ 打ち込み (グリッド)
   内蔵ドラム音源 / VST3・AUプラグイン / MIDI出力 を切り替え。
   VST を読み込むと「エディタ」で音色を設定できます (エディタを閉じると操作に戻ります)。
   macOS/Linux の MIDI出力は「仮想ポート DrumSeq」を選ぶと GarageBand や DAW から受け取れます。
+  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
 ■ その他
   Space … 再生 / 停止   Home … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し
@@ -1339,7 +1453,7 @@ class App:
                 mm.add_radiobutton(label=nm, value=nm, variable=self._src_var,
                                    command=lambda o=out: self.set_output(o))
         if not self.midi.available:
-            mm.add_command(label="(MIDI出力には python-rtmidi が必要)", state="disabled")
+            mm.add_command(label="(Linux の MIDI出力には python-rtmidi が必要)", state="disabled")
 
     def fill_adev_menu(self):
         mm = self.adev_menu
@@ -1494,7 +1608,7 @@ class App:
                "入れ方:  pip install numpy sounddevice pedalboard python-rtmidi\n"
                "(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)") % (
             yn(self.audio_ok()), yn(bool(pedalboard())),
-            "OK (Windows標準)" if IS_WIN else yn(rtmidi is not None))
+            "OK (Windows標準)" if IS_WIN else ("OK (CoreMIDI)" if IS_MAC and self.midi.cm else yn(rtmidi is not None)))
         messagebox.showinfo(APP, txt)
 
     # ------------------------------------------------ 状態
