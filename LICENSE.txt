@@ -1,0 +1,100 @@
+Tsucchi — Simple Drum Seq  利用規約 / License
+Copyright (c) 2026 Studio Doreddo (mackie1985). All rights reserved.
+
+────────────────────────────────────────
+日本語
+────────────────────────────────────────
+本ソフトウェア「Tsucchi」(以下「本ソフト」) の著作権は作者が保有しています。
+本ソフトを入手・使用した時点で、以下の条件に同意したものとみなします。
+
+1. 使用
+   本ソフトは無料で使用できます。個人・法人、趣味・仕事を問わず、
+   音楽制作などの目的で自由にお使いください。
+
+2. 作ったもの
+   本ソフトで作成した曲データ、MIDI ファイル、WAV ファイル、プロジェクトファイル、
+   キットファイルなどの権利は、作成した利用者に帰属します。自由に使用・公開・販売できます。
+
+3. 禁止事項
+   次のことは禁止します。
+   (1) 本ソフトの改変、および改変したものの配布
+   (2) 本ソフトの再配布 (作者が公開している場所以外での配布。ほかの人に紹介するときは、
+       作者の配布ページへのリンクをお使いください)
+   (3) 本ソフトそのものの販売、有料での提供、他の製品への組み込み
+   (4) 本ソフトのリバースエンジニアリング、逆コンパイル、逆アセンブル
+   (5) 本ソフトのソースコードの全部または一部を、ほかのソフトウェアに流用すること
+   ソースコードは GitHub で閲覧できるように公開していますが、オープンソースではありません。
+   閲覧と、GitHub の利用規約の範囲での表示・フォークのほかは、上記の禁止事項が適用されます。
+
+4. 同梱しているほかのソフトウェア
+   本ソフトには、ほかの作者によるソフトウェア (Python、numpy など) が含まれています。
+   それらには、THIRD_PARTY_NOTICES.txt に記載したそれぞれのライセンスが適用されます。
+
+5. 無保証・免責
+   本ソフトは現状のまま提供され、明示・黙示を問わず、いかなる保証もありません。
+   本ソフトの使用または使用できなかったことによって生じたいかなる損害
+   (データの消失、機器の故障、利益の損失などを含む) についても、作者は責任を負いません。
+
+6. 寄付 (カンパ)
+   本ソフトは無料です。寄付をいただいても、追加の権利や保証が生じるものではありません。
+
+7. 変更
+   作者は本規約を変更することがあります。変更後の規約は、変更後に公開した版から適用します。
+   将来の版を有料にすることがありますが、すでに入手した無料の版は、その版の規約のまま使用できます。
+
+8. 修正の提案
+   プルリクエストなどによるコードの提供は、現在受け付けていません。
+   不具合の報告や要望は歓迎します。
+
+9. 準拠法
+   本規約は日本法に準拠します。
+
+────────────────────────────────────────
+English
+────────────────────────────────────────
+"Tsucchi" (the "Software") is copyrighted by its author. By obtaining or using the Software,
+you agree to the following terms. If the Japanese and English texts differ, the Japanese text prevails.
+
+1. Use
+   You may use the Software free of charge, for personal or commercial purposes,
+   such as making music.
+
+2. Your work
+   Songs, MIDI files, WAV files, project files, kit files and other data you create with
+   the Software belong to you. You may use, publish and sell them freely.
+
+3. Restrictions
+   You may not:
+   (1) modify the Software, or distribute modified versions;
+   (2) redistribute the Software (anywhere other than the author's own distribution pages;
+       please link to the author's page instead);
+   (3) sell the Software itself, offer it for a fee, or bundle it with other products;
+   (4) reverse engineer, decompile or disassemble the Software;
+   (5) reuse all or part of the Software's source code in other software.
+   The source code is published on GitHub for viewing only; it is not open source.
+   Apart from viewing, and the display and forking allowed by GitHub's Terms of Service,
+   the restrictions above apply.
+
+4. Third-party software
+   The Software includes software by other authors (Python, numpy, etc.), which is governed
+   by its own licenses as listed in THIRD_PARTY_NOTICES.txt.
+
+5. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DAMAGES (INCLUDING LOSS OF DATA,
+   DAMAGE TO EQUIPMENT OR LOSS OF PROFITS) ARISING FROM THE USE OF, OR INABILITY TO USE,
+   THE SOFTWARE.
+
+6. Donations
+   The Software is free. A donation does not grant any additional rights or warranty.
+
+7. Changes
+   The author may change these terms. Changed terms apply to versions released afterwards.
+   Future versions may be paid; free versions you already have remain usable under their own terms.
+
+8. Contributions
+   Code contributions (pull requests, etc.) are not accepted at this time.
+   Bug reports and feature requests are welcome.
+
+9. Governing law
+   These terms are governed by the laws of Japan.

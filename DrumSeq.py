@@ -49,6 +49,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
+APP_VERSION = "1.0.0"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
@@ -94,6 +95,8 @@ if LANG not in ("ja", "en"):
 
 
 EN = {
+    'ライセンス情報': 'Licenses',
+    '(同梱ライブラリのライセンス一覧は、配布用のビルドに含まれます)': '(The list of bundled library licenses is included in release builds)',
     'クリックで選択・試聴 / 右クリックで部位を追加': 'Click to select and listen / right-click to add a part',
     '＋ 叩き方を追加…': '+ Add articulation…',
     'ここに部位を追加': 'Add a part here',
@@ -4262,8 +4265,10 @@ class App:
         h.add_command(label=tr("操作方法"), command=self.show_help)
         h.add_command(label=tr("音源の準備 (インストール状況)"), command=self.show_deps)
         h.add_separator()
+        h.add_command(label=tr("ライセンス情報"), command=self.show_licenses)
         h.add_command(label=tr("%s について") % APP, command=lambda: messagebox.showinfo(
-            APP, tr("%s — %s\n\nドラムトラック専用の MIDI シーケンサー\nhttps://github.com/mackie1985/Drumseq") % (APP, APP_SUB)))
+            APP, tr("%s — %s\n\nドラムトラック専用の MIDI シーケンサー\nhttps://github.com/mackie1985/Drumseq") % (APP, APP_SUB)
+            + "\n\nVersion %s\nCopyright (c) 2026 Studio Doreddo" % APP_VERSION))
         m.add_cascade(label=tr("ヘルプ"), menu=h)
         self.root.config(menu=m)
 
@@ -6896,6 +6901,31 @@ class App:
         t.insert("1.0", HELP)
         t.config(state="disabled")
         t.pack(fill="both", expand=True)
+
+    def show_licenses(self):
+        """Tsucchi の利用規約と、同梱ライブラリのライセンス (アプリに同梱した LICENSE.txt / THIRD_PARTY_NOTICES.txt)"""
+        base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        txt = []
+        for nm in ("LICENSE.txt", "THIRD_PARTY_NOTICES.txt"):
+            try:
+                with open(os.path.join(base, nm), encoding="utf-8") as f:
+                    txt.append(f.read())
+            except OSError:
+                if nm == "THIRD_PARTY_NOTICES.txt":
+                    txt.append(tr("(同梱ライブラリのライセンス一覧は、配布用のビルドに含まれます)"))
+        top = tk.Toplevel(self.root, bg=C_BAR)
+        top.title(tr("ライセンス情報"))
+        top.transient(self.root)
+        fr = ttk.Frame(top)
+        fr.pack(fill="both", expand=True)
+        t = tk.Text(fr, width=90, height=36, wrap="word", font=FONT, padx=16, pady=12,
+                    bg=C_PANEL, fg=C_TEXT, highlightthickness=0, bd=0)
+        sb = ttk.Scrollbar(fr, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=sb.set)
+        t.insert("1.0", ("\n\n").join(txt))
+        t.config(state="disabled")
+        sb.pack(side="right", fill="y")
+        t.pack(side="left", fill="both", expand=True)
 
     def set_pref(self, key, val):
         """テーマ / 言語。画面を作り直す必要があるので再起動して切り替える"""
