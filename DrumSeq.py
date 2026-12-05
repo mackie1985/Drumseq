@@ -2474,6 +2474,14 @@ def setup_style(root):
     st.configure("Accent.TButton", background=C_ACC, foreground=C_ON_ACC, bordercolor=C_ACC,
                  lightcolor=C_ACC, darkcolor=C_ACC, font=FONTB, padding=(10, 2))
     st.map("Accent.TButton", background=[("pressed", C_ACC_PRESS), ("active", C_ACC_HOVER)])
+    # タップ系: ふだんはオレンジの枠と文字だけ、押している間 (タップ中・入力中) は塗りつぶす
+    st.configure("Tap.TButton", background=C_FIELD, foreground=C_ACC, bordercolor=C_ACC,
+                 lightcolor=C_FIELD, darkcolor=C_FIELD, font=FONTB, padding=(10, 2))
+    st.map("Tap.TButton", background=[("pressed", C_ACC), ("active", C_LOOP_BG)],
+           foreground=[("pressed", C_ON_ACC)], lightcolor=[("pressed", C_ACC)], darkcolor=[("pressed", C_ACC)])
+    st.configure("Rec.TButton", background=C_FIELD, foreground="#d9534f", padding=(8, 2))
+    st.map("Rec.TButton", background=[("pressed", "#d9534f"), ("active", C_HOVER)],
+           foreground=[("pressed", "#ffffff")])
     st.configure("Loop.Toolbutton", background=C_FIELD, foreground=C_TEXT, padding=(8, 2), bordercolor=C_BORDER)
     st.map("Loop.Toolbutton", background=[("selected", C_LOOP_BG), ("active", C_HOVER)],
            foreground=[("selected", C_LOOP_FG)], bordercolor=[("selected", C_ACC)])
@@ -2542,7 +2550,7 @@ class FlowBar(ttk.Frame):
             for i, f in enumerate(row):
                 if i:
                     if k >= len(seps):
-                        seps.append(tk.Frame(self, width=1, bg=C_SEP))
+                        seps.append(tk.Frame(self, width=1, bg=C_BORDER))
                     seps[k].place(x=self.pad + x - self.gap // 2, y=self.pad + y + 3, width=1, height=rowh - 6)
                     k += 1
                 f.place(x=self.pad + x, y=self.pad + y + (rowh - f.winfo_reqheight()) // 2)
@@ -2738,7 +2746,8 @@ class App:
             self.loop_btn.config(image=self.icons["loop"], compound="left")
         self.loop_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.loop_btn, tr("ループ再生 (範囲はルーラーをドラッグで選択)"))
-        self.rec_btn = ttk.Button(g_play, text=tr("● 録音"), width=12 if LANG == "en" else 7, takefocus=0, command=self.toggle_rec)
+        self.rec_btn = ttk.Button(g_play, text=tr("● 録音"), width=12 if LANG == "en" else 7, takefocus=0, style="Rec.TButton",
+                                  command=self.toggle_rec)
         self.rec_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.rec_btn, tr("MIDI パッドでリアルタイム録音 (R キー)。再生しながら叩いた音をグリッドに合わせて記録"))
         self.srec_btn = ttk.Button(g_play, text=tr("ステップ録音"), takefocus=0, command=self.toggle_step_rec)
@@ -2750,7 +2759,7 @@ class App:
         lbl(g_tempo, tr("テンポ"), 0)
         self.tempo_var = tk.StringVar()
         spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
-        self.tap_btn = ttk.Button(g_tempo, text=tr("タップテンポ"), takefocus=0, style="Accent.TButton")
+        self.tap_btn = ttk.Button(g_tempo, text=tr("タップテンポ"), takefocus=0, style="Tap.TButton")
         self.tap_btn.pack(side="left", padx=(6, 0))
         self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter()), "break")[1])
         Tooltip(self.tap_btn, tr("タップテンポ (T キー)。4分音符で叩きます。押している間は MIDI パッドでも叩けます"))
@@ -2773,7 +2782,7 @@ class App:
         gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
-        self.meter_btn = ttk.Button(g_meter, text=tr("タップ拍子"), takefocus=0, style="Accent.TButton",
+        self.meter_btn = ttk.Button(g_meter, text=tr("タップ拍子"), takefocus=0, style="Tap.TButton",
                                     command=self.meter_btn_click)
         self.meter_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.meter_btn, tr("拍子とまとまりの入力を始める。J (またはパッド) = まとまりの頭、F = それ以外。"
@@ -2825,10 +2834,12 @@ class App:
         ttk.Button(g_zoom, text="+", width=2, command=lambda: self.zoom(1.25), takefocus=0).pack(side="left", padx=(0, 3))
         ttk.Button(g_zoom, text="−", width=2, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="left")
 
-        g_out = G()
+        tk.Frame(vb, width=1, height=int(18 * self.S), bg=C_BORDER).pack(side="right", padx=int(10 * self.S))
+        g_out = ttk.Frame(vb)
+        g_out.pack(side="right")
         lbl(g_out, tr("音源"), 0)
         self.out_var = tk.StringVar()
-        self.out_combo = ttk.Combobox(g_out, textvariable=self.out_var, width=26, state="readonly",
+        self.out_combo = ttk.Combobox(g_out, textvariable=self.out_var, width=24, state="readonly",
                                       takefocus=0, font=FONT, postcommand=self.fill_out_combo)
         self.out_combo.bind("<<ComboboxSelected>>", lambda e: (self.on_out_combo(), self.grid.focus_set()))
         self.out_combo.pack(side="left")
