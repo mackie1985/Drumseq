@@ -98,6 +98,16 @@ KITS = [("Standard", 0), ("Room", 8), ("Power", 16), ("Electronic", 24), ("TR-80
 GRIDS = [("1/4", 4), ("1/8", 8), ("1/8 3連", 12), ("1/16", 16), ("1/16 3連", 24), ("1/32", 32)]
 DENS = [2, 4, 8, 16]
 
+# ツールバーのアイコン (36px の PNG。通常の画面では半分の大きさにして使う)
+ICONS = {
+    "pencil": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAACwklEQVR42u2Xz2vTYBzGv++bTLo5tnYrruphHbvpSd0QPQtD8Dr/BvH/EEGP4kWPu0jvCiLa69yGKEyE4tgy2iTN72RtE5P2fTysBRnrNnFpPfQ55dAknzzf7/PylGikkUZKV2wQLwHAiIgTERhjYmhfC4ADkIZuOwDWdYWIiEqlkuQ4/gNVtx91IXm/e+UURkOMMRARWVZwjTitCiFWJ6emrke29ZgxJgDIRCRSH0/vulqt37Xc4KtuOL8arRgHzRiqbqu7u7uZP8GPEz8vGMaY2NnR5wzLey5J4lscx99nZnMXPM9vMMaEEOLtwsJCBEDqOZiqM4qi5Ew7WAcA3XBfEBHVTedVFAOmHQjTNJe7v5cGAmPY/kYjTFDTzCjuAFrdeU1EVDfcNVUz94GtsZNGdc4wwUYzTFBVjUTVLdQ0M447gKbbL0ulklQ13Bun7U5P0r/sjKIoufHJ3PuLE+PLruu2OedyN2VSs9mKLhdm78zkC8nVudkSAPkshyI/bxgiIiFEO5vNZgzL+0yCr5UPY945y/PlNGByuZzcbIWbUSu4Pz8/7wJgZ00WTwsmbLgrXRj+NzHnA4D5qxOZ/08wpwINGubEpe6eM0zTtCKXM28GAdPXIQCMcy4YYx0i+eGlfPa253lR2jDHAvUiuvlzc9oLDt7FcfJRqztPC4V8BkCSJkzfYqVpbtG0/K04EXC9Zr1SURZ1w3nWAVDTrLARJjBsf0NRlNzR6pFG5WSqai7Z7kGrbnpt0/bh+E2nUlEWtbr9BAAMO1jf3t6eSQOG9U+WemtyeupDO0mynHPGGbeiMFzJTGTuHfjOWrFY1FIZUx+nJCKi/X112fYajmY4nbYAVN36dLSuDrKoy4f1Ql1y3EZLN50vQRDkAYyltjOnqVwuy0REe3u1mz8U5cpQnDmpvA8d5mj6Rn/0RzpGvwFmRqjJXF3nlwAAAABJRU5ErkJggg==",
+    "select": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADu0lEQVR42u2Yv28jRRTH33dm1rG9a8frOLlLgi4pUEQBxRUpEAVCFGmQkJCgoUGI6GhOoqCko+GoKE+RQEJCCP6ECAUJXXmpUqVB1gY7TvzbXnvXP3bmUdxaSgEkF23iFIw0xe7Orj77ne+bN2+I/m+JNAYzi7uHdQtQ6hIAAGDP81ylsvcAHDOzBKBvCuhKf5xKFS1I+u3k5PRtAJqZ1VyBLGs8YkahUCweVKv1zwBEh4eH1jw8AyIiz/Pc07Nms9Hqcc8fcbVa342fy7koNBurteYwDCJnMb931ug+iqdPzsBvG4iEENBai2A41DnHeVqrt5/GBhdJReB1PgJjjOx2O7rouo9q5+09ABqASQLqWtECgIhINpvNqFhc2m21fVk/r3wBwGdmAcDcpkIXwVS73Ypsx/l0aWXtwPM8N1ZKzgVoBtVqNaZ2Nrudcdz9o6Mjd2b2uQC9gBJWp9OJMun09isbrx6Uy5WH111AE8tNQgjV63W1kuJh3i0cnJycbgOImNmaC1AMJfv9viZm187n92Oo6csolXj2FkLIMAwMMbtZJ79fqdU/ipVScwF6ASVFGIZGm8gtLLq//lWt7151+tQN5D8mIiOEoGg6nQ4GPjs5Z69Wa2oAP9wqEDOTUgrZbFYyEwEkjTEEIWjl/tL3p+ettzgqPl5boxERMQC+MSBmZqUUomja8/v95wxIEDETgYzhQR/Gdpw3hn7zA2D5pzjNJAcUTw0hziOzewvpDJEef1IqlaqXLKgmMVMzs1FKIZVKIQZjAIiiyNi2vTgam2/icRYzi4s98ShjZmNZllhIp/VkOvlYEPZc14UxRgshZLfbNelM+sNqtfEaEUUzNWY9USCttUmnM1II2Rn2/XfW7y//bAx/NxwGY6UUiIiM1iZr2wsM82VsWtzISs1EUT6fFwDawcDfWV9feVYul9Pr68vH4Tj8JZfLC2OMJiI58H1Wynq/1+stEZF5mR3llYBs29bE7EbR9M9Bv7/z4MHac2ZWm5ubE2aG5OhJEASREEIAwGQyMYuLhVJ/MHocqyQSBRoO2YHAH+e1ypsbG2uHcW0WxZ7A6urq8WQ8eubkcmBmDUD4A9+kUqnP4z2SvqpK4pLQjEM77IyDpfe2trYa/1AoAgAb6K+NNrN39GQ8ppVS4Z5KZb+Kx8kbK4v+rcSunNZ/DyeGB8GU683uqNMd/litnu8wM5KsTP4T5mJ9dnbWeNcPJpV6s/ttrdZ6/S4cRkjP89yL13fi1ISZ1Z05vkncK/NufwNXpDT+/lLh9wAAAABJRU5ErkJggg==",
+    "to_start": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADZUlEQVR42u2Xv2scRxTH33szu3t7q1ut7k5yzglyoWBiUOHCsZuoVmJInaRMGqXyX+CgIirSBOKkUmVSBMKR2sa9CTiuBcFE2BKxjE63e7q9n9qdmZciJxDmctKeLhdD9GAYWHa/fN533tuZAbiIi/g/BTPL1wZOQBOr1ap4UxKk097BYRkgIu/u7rqW490hIldrbVzXo3738MdKpfKcmQkRTVa3EVEBAO7VopXK/NzjYRpyhIYLgN+USgH0+wo8V8Je2/oVAJ4PS2SUK4hoEFHt7x++azt4v9NLXES8MSwxGiHEhs1BGB6qOG72D+OeIuIkS60ws0BEs7m5adXq8V0U8DSY9T8gguifvpOnrKdERAkAMJjxjDACETUA6Fev6rfsnHMv73m3ojDkuHOkmVGOBTROBwEAIaLe3t6e9YvzXxPgl0JIKwrrCgCPE4N/HehE0epa2PwIAb+byXtXG40GGNMzRCSZWZ+mIyfVyoiodnZ2Lue94FvHcT5N0xTCMNREJIiIzqonJ+QK7NebnwuEDdfzLjeiyCAiEFHmH+BYQFtbWwIANCKqP2u1q47MfT/jeautVgsaUaTHATm17UfF8vJysr6+LutRfNex3N9yudxqFEUqTVM+D8wYDkkEAHj5cn/VzXsbtuPcaLdbEPd6Gokm0iCZHNKoEJgRhHgPEK+nKgWllAZEmlS3ZhISDAYQ+e23yvfacXhNa/3Q931h2zYyGzV1oBPdZS8uLv5Rnivc7h/1PyOivWKxJJnZMLOZOhAAaGYmZqaFUvBzLY7eb7c793O5HLmuS8aM79bYaz/YwQ0zi2tXruzNl/wvVJJ8aIx5Vi7PSwAAY4yZGtAJMD3Y2eWlS6VHzcbBzU6nvWFZdlooFMgYo5mZpwY0gGJEVMwslpaWmqW5wlcqSVaU0k+KxZIQQqAxRk8NaJhblUr5yS/Vn1a63dYd27abQRAIANDGjHaLzlC8+sTMGdyitbW1tFwMfugm3Zv9/tHDfD5vO7aFzKwyAyEiAkDg+75w3bzj+64wRltZiv74sPbOwsKzcrFwO1XpJyrpR4RYyrx1dDqddNbKP4hbzYJOtWYAIaVzcPwryriMx0eU6u8vXjwtODMfD54xwH97DRLnPny9Ns59UVz/W+fNuChexEVMI/4CQ5nSBnt4lXEAAAAASUVORK5CYII=",
+    "play": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAABr0lEQVR42u2XsYoUQRRFz61q7ZFNnBlYmRZjP0EEM7/EDxDEwMTARBBEDPwAU/0BMdBMcxMxEEOdRNnFzBm66xrYq8PuION2dTvB3LC7oU+9U+8VBbvs0i2x5+97jbYFLAJU49HtajK6C4T2eXEMMkvCppURHhdR9y9OyrfVtLwO1IBbYA0JBIClOiUapKuyXs/Go6eXpucqoFkBGxDIFhBtFgbHwI1kv5tNypvAmRass8Zwyj2lZGpgPyo8qcblm1waQ4fFFAYnu1HQlVwaQ4ZREG1SLo0hY3Nk0Rgyj5HOGgP9TPRTa+wD6F80Dgq0ViPWq9mkfFZNz15uq6ShgX4fPzYESRLXhGZrDm2KAWASQJBisr8n+9H8YPGg3Us6ej8EkIEk/eoqOz0n+N782/Ljip10wm9PMA0Q26q8l9OdL4fLlyv/bNbB9AF0Qs/5gx8PP8ByZb/Wf+2AvvXM/xzIzUYtOZCeZuMZ8T/15AIy0OTQkwOoAYogKYeeTkCSUhAxmcNkP86hpxNQsss68SJE3/r8dfEph55OubC3t39sIYLtuL0G2L6r9C67HOUnolL55DjcOgEAAAAASUVORK5CYII=",
+    "stop": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAABNElEQVR42u2WPU7DQBSEZ96af+FEcoe4BE2OQMMpEOeg4gx0XIBcgGPQc4DQgFIgIRLsNxQ4KAXE9jr8CO1I263mfd43631AUlLS94od9oWetbxePwbdRta3GAGoKLC/rZ0zQQMAkNQKkqQACIDj1ceTp/ndwjMGiAB4mOdDD7MbCzb62qb5s+R6dLPj+4fn29r70/ZlK2wCgNLD/DQEG5WuGSNzJKEMRAH3CwAnq1qXNZpBQ4lew2SRB0QBgrT3YRsdMrJss68lV9U79W0DvK4ba3/tx5iAElACSkAJKBJIa6rX6JN1eIOqHtNjBcAEbfQ5IQdAUdcunxq5RSLELCM2CdDAy6ZHli2A/WCwe4TMzynkrvdJskOLZAaX42oyfRkvPP/NkL9sxB7h5lKWkpKSflVv58RfP2fnGPMAAAAASUVORK5CYII=",
+    "loop": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAFoklEQVR42u1XTYgcxxX+XlV3T0/P7OxOtGijlXbli+M/bCJZ8ilggsGK8kPIweCDfTIEnwRKfLAxQYeccoqvOQQSCCRe8M3IWJiMIASLRIRE3iSODF5rvNM9mp6en57+m+6ufj7sjLxej3ZX0cqEoAfFdNNTr7736r3vqwLu233baUzMLP73YO0TlHavgbiuO+d5wVEi+pCZJRGpe7LQBWbBzJKZtR1D8uQbALTbvcdHUbzZbNqnJ5nSDjLtNFmU9rNFDWbNtm9+Z5wV7Hq+tx9Q2n6BXL58WRJRDiAHAC+KVjhVD6fJ+Cki0pVSbBgGdEO/JiE/BPDxt4nGm7b7WJYpLgpVr9Rq7zab9hki+iszaxN/X7B9RUpExVb620t6qfqiUvmPmPmbplm2dF0DiADe+r9SOcIwVJqUH43T9C0ieqJarf7A9/2sXC7rIOqHvn9mdXV5JijaA4wkInXlypXagw89/hNm9XKlUl2K4whxHBcAFBFJAGLbnAyAMAxDWlYFSRIjSRIIIaBUXpTLlgBRPxj6zx4/vnx1e8C7ApqC2djYPFGr1389N2ed8Lo9KKUy0zR1y7KQ5zmC0ShmYExEDLAol615o1RClqYIgqAgIhDRLcBFURTlclkAGEVB8MOVlSON7aBot226ccM+VZ2vXdI1ve77g6RctkwhJeI4+gCMtwzTfD9R43+rQAbAEJpWl6TnjwkUJwTJ70KIb6ks04otf3LiG8wMy7KCPMv+nKXRC8vLyx4AbAU1u5NoY6O/0Hb71wd+xJv2zSSIMnY9/z8db3h22tJ7c9Dgx8zM/WHILcct7HY37w2CuOV0zzWbg69N1voCYc5iT0lErJeyc0uLCw+GYZjX64dKSRz/ru+1Tx8+NP8OEakp51y4cEFMg5gMycwGM1OSpC1vEJyP4vh8dW6OAMj6fMUE87Orqwu9raR8Xj+7cQ3Zdu94t+f/bOCHvZvu4IOrV69ad0Nsrbb7m6Efep3e8Bc3bPfUfvnsS/Zpt3vso83NlTvRox3B6cws/u44lU6nc+SuWLnRaGjb3w+I7bXdAtuTh7BFeTyzA+4wwMl6BKC4K39ra2ty65fl9PleHD323Pu26z4zGIV/stvdP/y3ftbX1w0AaNrtnw5H4WWn0/u+4ziVfZfApGVly3FfzRSz1x9xkjK3nO65btd/xLY7ZyeFKmc5nXJLo/F5Nzab9tPdnp8NRzGnOXOr3b14u1r6UgsTUQoAjtP9o+9HvSzP5nq9ngT4l6ZVxjgf/5aI3plRG9P5xaTuCmY2XG/4mhDi9TzPRZqmsabpZSr490SUzyJY2nnEeOiRJ86VzNL3xklyjIhWAZhFUQAAa7pOgqiV5+qiYvVmzSpdq9Vq7naHG/3+gpmob0hdOyuEfN40zYeHw0EBoFhaWtTajvurY0cPv7xTVGcBEgDYcTpnDNN62zRNORj0WQhB24SRNU2jarWKLMswTsZDxcV1AMEtlgce1XR9sWJZiKII43GSWlbF0DQdQRi8sbx06PzaGsvnnpvdaTRLVD/5pHVybn7hElAcSpJECSFkURTQdR2mWcZo5ANABkA3zTKkFNP5SJIERVHkAMiyLKkbBtLx+J9RHP382JHDb94uMzO1jIgKZtYeeODo38LR8CyI+qZpSqVUbhgG8jx3RoH/tpAyqM3P6/V6HVLK7Q5Qq9WwsLCgSalxrtT7URi99N6liycnYORe2nW744dGRHmzaZ+u1GrvqjyvG0aJwyhsHP364jOe560I3TyVZ/nJLE2fgiCdGawJAU3Trgkp/qGy4i+Li7V/7Txf3RXFT1r2tOv53Sxnth3vjTshxm3qfyCycwvU5mbnRBDGoX3TewUA1tfXjekVaG1tbXrtmQ6t0dhdrw4E1PWP7adt233yQKTgq7oGf+WgDqwW7tv/k30GB7/ZutTqsukAAAAASUVORK5CYII=",
+}
+
 
 def nname(n):
     return JP.get(n, GM.get(n, "Note %d" % n))
@@ -1095,6 +1105,19 @@ class TapTempo:
         u = sum(x for x, o in zip(iv, ok) if o) / float(sum(kk for kk, o in zip(k, ok) if o))
         return u, k
 
+    @staticmethod
+    def _strong_list(flags, notes, vels):
+        """各タップが「頭」かどうか (TAP 1 / Shift、2つのパッドの低い方、強く叩いたもの)。分からなければ None"""
+        if any(f is not None for f in flags):
+            return [bool(f) for f in flags]
+        if all(v is not None for v in notes) and len(set(notes)) == 2:
+            low = min(notes)
+            return [x == low for x in notes]
+        if all(v is not None for v in vels) and vels and max(vels) - min(vels) >= 20:
+            th = (max(vels) + min(vels)) / 2.0
+            return [v >= th for v in vels]
+        return None
+
     def _period_from_flags(self, pos, flags):
         idx = [p for p, f in zip(pos, flags) if f]
         if len(idx) < 2:
@@ -1173,6 +1196,29 @@ class TapTempo:
             L = self._period_from_flags(pos, [x == low for x in notes])
         elif all(v is not None for v in vels):
             L = self._period_from_vel(pos, vels)
+        # 全部の刻みを均等に叩き、まとまりの頭だけ TAP 1 (強く / 別パッド) にした場合:
+        # 頭どうしの間隔が 3,3,2,3,3,2 … のようにくり返し変われば、それがまとまり (3+3+2)
+        heads = self._strong_list(flags, notes, vels)
+        if uniform and heads:
+            idx = [i for i, f in enumerate(heads) if f]
+            gaps = [b - a for a, b in zip(idx, idx[1:])]
+            if len(gaps) >= 3 and len(set(gaps)) > 1:
+                p = self._period_from_pattern(gaps)
+                if p:
+                    g = gaps[:p]
+                    Lg = sum(g)
+                    cands = [(60.0 / u, "4分"), (30.0 / u, "8分"), (15.0 / u, "16分")]
+                    ok = [c for c in cands if 40 <= c[0] <= 300] or cands
+                    bpm, name = min(ok, key=lambda c: abs(math.log(c[0] / 140.0)))
+                    self.groups, self.unit_name = g, name
+                    if name == "4分":
+                        return bpm, (Lg if Lg <= 32 else None), 4, n
+                    if name == "8分":
+                        if Lg == 8 and sorted(g) == [2, 3, 3]:
+                            return bpm, 4, 4, n
+                        return bpm, (Lg if Lg <= 32 else None), 8, n
+                    num, den = (Lg // 4, 4) if Lg % 4 == 0 else (Lg // 2, 8) if Lg % 2 == 0 else (Lg, 16)
+                    return bpm, (num if num <= 32 else None), den, n
         if uniform and L and any(f is not None for f in flags):
             # 2ボタンで叩いた: 小節ごとの「何番目の間隔が長いか」がそろっていれば、まとまり (例 3+3+2+2) とみなす
             fl = [bool(f) for f in flags]
@@ -1236,14 +1282,14 @@ class TapTempo:
             if spans:
                 u = sum(spans) / len(spans)
         if uniform:                     # 均等なタップ = 4分音符の拍
-            num = L if L and L <= 16 else None
+            num = L if L and L <= 32 else None
             return 60.0 / u, num, (4 if num else None), n
         # まとまりで叩いた: 一番細かい単位が8分音符か16分音符かは、テンポが自然になる方
         # (BPM 140 前後に近い方) で決める。例: 単位0.15秒 → 8分ならBPM200 / 16分ならBPM100 → 16分
         bpm8, bpm16 = 30.0 / u, 15.0 / u
         if bpm8 <= 300 and (bpm16 < 40 or abs(math.log(bpm8 / 140.0)) <= abs(math.log(bpm16 / 140.0))):
             self.unit_name = "8分"
-            num = L if L and L <= 16 else None
+            num = L if L and L <= 32 else None
             if num == 8 and self.groups and sorted(self.groups) == [2, 3, 3]:
                 return 30.0 / u, 4, 4, n      # 8分の 3+3+2 は 4/4 のノリとして扱う
             return 30.0 / u, num, 8, n
@@ -1256,7 +1302,7 @@ class TapTempo:
                 num, den = L // 2, 8
             else:
                 num, den = L, 16
-            if num > 16:
+            if num > 32:
                 num = None
         return 15.0 / u, num, (den if num else None), n
 
@@ -1922,13 +1968,13 @@ HELP = """■ 打ち込み (グリッド)
   右クリック / ドラッグ … 消す
   ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)
 
-■ 編集モード (ツールバー左 / P・S・E キー)
+■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)
   鉛筆 (P) … 上の通り打ち込み
   選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除
              選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱
              {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け
              {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート
-  消しゴム (E) … クリック/ドラッグで消す
+  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます
 
 ■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)
   「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など
@@ -2018,6 +2064,74 @@ def setup_style(root):
     root.configure(bg=C_BAR)
 
 
+class FlowBar(ttk.Frame):
+    """ツールバー: 中身を「まとまり」(group) ごとに左から並べ、入りきらなければ次の段へ折り返す"""
+
+    def __init__(self, master, gap=18, pad=8, vgap=6, **kw):
+        super().__init__(master, **kw)
+        self.groups, self.gap, self.pad, self.vgap = [], gap, pad, vgap
+        self._w = None
+        self.bind("<Configure>", self._on_configure)
+
+    def group(self, newline=False):
+        """newline=True: 広い画面でもここで改行する (今までの2段の区切り)"""
+        f = ttk.Frame(self)
+        self.groups.append((f, newline))
+        return f
+
+    def _on_configure(self, e):
+        if e.width != self._w:
+            self._w = e.width
+            self.layout()
+
+    def layout(self):
+        W = max(1, self.winfo_width()) - 2 * self.pad
+        x = y = rowh = 0
+        for f, nl in self.groups:
+            w, h = f.winfo_reqwidth(), f.winfo_reqheight()
+            if x > 0 and (nl or x + w > W):
+                x, y, rowh = 0, y + rowh + self.vgap, 0
+            f.place(x=self.pad + x, y=self.pad + y)
+            x += w + self.gap
+            rowh = max(rowh, h)
+        self.configure(height=y + rowh + 2 * self.pad)
+
+
+class Tooltip:
+    """アイコンだけのボタンに、マウスを乗せると説明を出す"""
+
+    def __init__(self, widget, text):
+        self.w, self.text, self.tip, self.job = widget, text, None, None
+        try:
+            widget.bind("<Enter>", self.enter, add="+")
+            widget.bind("<Leave>", self.leave, add="+")
+            widget.bind("<ButtonPress>", self.leave, add="+")
+        except Exception:
+            pass
+
+    def enter(self, e=None):
+        self.job = self.w.after(450, self.show)
+
+    def show(self):
+        if self.tip:
+            return
+        x = self.w.winfo_rootx() + 4
+        y = self.w.winfo_rooty() + self.w.winfo_height() + 4
+        self.tip = tk.Toplevel(self.w)
+        self.tip.wm_overrideredirect(True)
+        self.tip.wm_geometry("+%d+%d" % (x, y))
+        tk.Label(self.tip, text=self.text, bg="#2c313b", fg=C_TEXT, font=FONT, padx=8, pady=3,
+                 relief="solid", bd=1).pack()
+
+    def leave(self, e=None):
+        if self.job:
+            self.w.after_cancel(self.job)
+            self.job = None
+        if self.tip:
+            self.tip.destroy()
+            self.tip = None
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -2074,6 +2188,7 @@ class App:
 
         setup_style(root)
         self.build_ui()
+        self.root.after_idle(self.flow.layout)
         self.sync_vars()
         self.redraw_all()
         self.update_title()
@@ -2102,17 +2217,17 @@ class App:
         r.title("%s — %s" % (APP, APP_SUB))
         self.set_window_icon()
         r.geometry("%dx%d" % (int(1280 * self.S), int(780 * self.S)))
-        r.minsize(int(720 * self.S), int(440 * self.S))
+        r.minsize(int(480 * self.S), int(400 * self.S))
         r.protocol("WM_DELETE_WINDOW", self.quit)
         if IS_MAC:
             r.createcommand("tk::mac::Quit", self.quit)
         self.build_menu()
 
-        bar1 = ttk.Frame(r, padding=(12, 8, 12, 4))
-        bar2 = ttk.Frame(r, padding=(12, 2, 12, 8))
-        bar1.grid(row=0, column=0, sticky="ew")
-        bar2.grid(row=1, column=0, sticky="ew")
-        tk.Frame(r, bg="#2c3039", height=1).grid(row=1, column=0, sticky="sew")
+        # ツールバーは「まとまり」ごとに並べ、ウィンドウが狭いときは自動で折り返す
+        self.flow = FlowBar(r, gap=int(18 * self.S), pad=int(8 * self.S))
+        self.flow.grid(row=0, column=0, sticky="ew")
+        tk.Frame(r, bg="#2c3039", height=1).grid(row=1, column=0, sticky="ew")
+        G = self.flow.group
 
         def lbl(p, t, padl=14):
             ttk.Label(p, text=t, style="Dim.TLabel").pack(side="left", padx=(padl, 6))
@@ -2136,34 +2251,43 @@ class App:
             c.pack(side="left")
             return c
 
-        ttk.Button(bar1, text="⏮", width=3, command=self.to_start, takefocus=0).pack(side="left")
-        self.play_btn = ttk.Button(bar1, text="▶ 再生", width=8, command=self.toggle_play, takefocus=0,
-                                   style="Accent.TButton")
+        self.load_icons()
+        g_play = G()
+        b = self.icon_button(g_play, "to_start", "⏮", self.to_start)
+        b.pack(side="left")
+        Tooltip(b, "先頭へ (Home)")
+        self.play_btn = self.icon_button(g_play, "play", "▶", self.toggle_play, style="Accent.TButton", width=5)
         self.play_btn.pack(side="left", padx=(6, 0))
-        self.loop_btn = ttk.Checkbutton(bar1, text="ループ", variable=self.loop, takefocus=0,
+        Tooltip(self.play_btn, "再生 / 停止 (Space)")
+        self.loop_btn = ttk.Checkbutton(g_play, text="全体", variable=self.loop, takefocus=0,
                                         style="Loop.Toolbutton", command=self.update_loop_label)
+        if self.icons.get("loop"):
+            self.loop_btn.config(image=self.icons["loop"], compound="left")
         self.loop_btn.pack(side="left", padx=(6, 0))
+        Tooltip(self.loop_btn, "ループ再生 (範囲はルーラーをドラッグで選択)")
 
-        lbl(bar1, "テンポ", 20)
+        g_tempo = G()
+        lbl(g_tempo, "テンポ", 0)
         self.tempo_var = tk.StringVar()
-        spin(bar1, self.tempo_var, 20, 400, 6, self.on_tempo)
-        self.tap1_btn = ttk.Button(bar1, text="TAP 1", width=6, takefocus=0, style="Accent.TButton")
+        spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
+        self.tap1_btn = ttk.Button(g_tempo, text="TAP 1", width=6, takefocus=0, style="Accent.TButton")
         self.tap1_btn.pack(side="left", padx=(6, 0))
         self.tap1_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=True), "break")[1])
-        self.tap_btn = ttk.Button(bar1, text="TAP", width=5, takefocus=0)
+        self.tap_btn = ttk.Button(g_tempo, text="TAP", width=5, takefocus=0)
         self.tap_btn.pack(side="left", padx=(3, 0))
         self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=bool(e.state & 0x1)),
                                                         "break")[1])
-        lbl(bar1, "拍子")
+        g_meter = G()
+        lbl(g_meter, "拍子", 0)
         self.num_var = tk.StringVar()
-        spin(bar1, self.num_var, 1, 32, 3, self.on_ts)
-        ttk.Label(bar1, text="/").pack(side="left", padx=3)
+        spin(g_meter, self.num_var, 1, 32, 3, self.on_ts)
+        ttk.Label(g_meter, text="/").pack(side="left", padx=3)
         self.den_var = tk.StringVar()
-        combo(bar1, self.den_var, [str(d) for d in DENS], 3, self.on_ts)
-        lbl(bar1, "まとまり", 10)
+        combo(g_meter, self.den_var, [str(d) for d in DENS], 3, self.on_ts)
+        lbl(g_meter, "まとまり", 10)
         self.group_var = tk.StringVar()
         grp_ok = r.register(lambda P: all(c in "0123456789+＋ ," for c in P))
-        gc = ttk.Combobox(bar1, textvariable=self.group_var, width=9, font=FONT, takefocus=0,
+        gc = ttk.Combobox(g_meter, textvariable=self.group_var, width=9, font=FONT, takefocus=0,
                           values=["", "3+3+2", "2+2+3", "3+2+2", "2+3+2", "3+3+2+2", "3+3+3+3+2+2", "3+2", "2+3"],
                           validate="key", validatecommand=(grp_ok, "%P"))
         gc.bind("<Escape>", lambda e: (self.on_grouping(), self.grid.focus_set(), "break")[-1])
@@ -2173,45 +2297,58 @@ class App:
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
         self.sec_var = tk.StringVar()
-        ttk.Label(bar1, textvariable=self.sec_var, style="Dim.TLabel").pack(side="left", padx=(6, 0))
-        lbl(bar1, "小節数")
+        ttk.Label(g_meter, textvariable=self.sec_var, style="Dim.TLabel").pack(side="left", padx=(6, 0))
+        g_meas = G()
+        lbl(g_meas, "小節数", 0)
         self.meas_var = tk.StringVar()
-        spin(bar1, self.meas_var, 1, 999, 5, self.on_measures)
-        lbl(bar1, "グリッド")
+        spin(g_meas, self.meas_var, 1, 999, 5, self.on_measures)
+        g_grid = G()
+        lbl(g_grid, "グリッド", 0)
         self.grid_var = tk.StringVar(value="1/16")
-        combo(bar1, self.grid_var, [g[0] for g in GRIDS], 8, self.on_grid)
-        lbl(bar1, "スウィング")
+        combo(g_grid, self.grid_var, [g[0] for g in GRIDS], 8, self.on_grid)
+        g_sw = G()
+        lbl(g_sw, "スウィング", 0)
         self.swing_var = tk.DoubleVar(value=50)
-        ttk.Scale(bar1, from_=50, to=75, length=int(100 * self.S), variable=self.swing_var,
+        ttk.Scale(g_sw, from_=50, to=75, length=int(100 * self.S), variable=self.swing_var,
                   command=lambda v: self.on_swing(), takefocus=0).pack(side="left")
-        self.swing_lbl = ttk.Label(bar1, text="50%", width=4)
+        self.swing_lbl = ttk.Label(g_sw, text="50%", width=4)
         self.swing_lbl.pack(side="left", padx=(6, 4))
         self.swu_var = tk.StringVar(value="16分")
-        combo(bar1, self.swu_var, ["8分", "16分"], 5, self.on_swing)
+        combo(g_sw, self.swu_var, ["8分", "16分"], 5, self.on_swing)
 
-        for txt, val in (("鉛筆 P", "pencil"), ("選択 S", "select"), ("消しゴム E", "erase")):
-            ttk.Radiobutton(bar2, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
-                            takefocus=0, command=self.on_mode).pack(side="left", padx=(0, 2))
-        lbl(bar2, "ベロシティ  通常", 16)
-        spin(bar2, self.v_norm, 1, 127, 4, lambda: None)
-        lbl(bar2, "Shift", 10)
-        spin(bar2, self.v_acc, 1, 127, 4, lambda: None)
-        lbl(bar2, GHOST_KEY, 10)
-        spin(bar2, self.v_ghost, 1, 127, 4, lambda: None)
-        lbl(bar2, "音源", 24)
+        g_mode = G(newline=True)
+        for icon, txt, val, tip in (("pencil", "鉛筆", "pencil", "鉛筆: 打ち込み (P)"),
+                                    ("select", "選択", "select", "選択: 囲んで選ぶ・移動・コピー (S)")):
+            rb = ttk.Radiobutton(g_mode, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
+                                 takefocus=0, command=self.on_mode)
+            if self.icons.get(icon):
+                rb.config(image=self.icons[icon], compound="image", width=0)
+            rb.pack(side="left", padx=(0, 2))
+            Tooltip(rb, tip)
+        g_vel = G()
+        lbl(g_vel, "ベロシティ  通常", 0)
+        spin(g_vel, self.v_norm, 1, 127, 4, lambda: None)
+        lbl(g_vel, "Shift", 10)
+        spin(g_vel, self.v_acc, 1, 127, 4, lambda: None)
+        lbl(g_vel, GHOST_KEY, 10)
+        spin(g_vel, self.v_ghost, 1, 127, 4, lambda: None)
+        g_out = G()
+        lbl(g_out, "音源", 0)
         self.out_var = tk.StringVar()
-        self.out_combo = ttk.Combobox(bar2, textvariable=self.out_var, width=26, state="readonly",
+        self.out_combo = ttk.Combobox(g_out, textvariable=self.out_var, width=26, state="readonly",
                                       takefocus=0, font=FONT, postcommand=self.fill_out_combo)
         self.out_combo.bind("<<ComboboxSelected>>", lambda e: (self.on_out_combo(), self.grid.focus_set()))
         self.out_combo.pack(side="left")
-        self.edit_btn = ttk.Button(bar2, text="エディタ", command=self.open_vst_editor, takefocus=0)
+        self.edit_btn = ttk.Button(g_out, text="エディタ", command=self.open_vst_editor, takefocus=0)
         self.edit_btn.pack(side="left", padx=(6, 0))
-        lbl(bar2, "GMキット", 14)
+        g_kit = G()
+        lbl(g_kit, "GMキット", 0)
         self.kit_var = tk.StringVar()
-        combo(bar2, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
-        ttk.Button(bar2, text="－", width=3, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="right")
-        ttk.Button(bar2, text="＋", width=3, command=lambda: self.zoom(1.25), takefocus=0).pack(side="right", padx=(0, 4))
-        ttk.Label(bar2, text="ズーム", style="Dim.TLabel").pack(side="right", padx=(12, 6))
+        combo(g_kit, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
+        g_zoom = G()
+        ttk.Label(g_zoom, text="ズーム", style="Dim.TLabel").pack(side="left", padx=(0, 6))
+        ttk.Button(g_zoom, text="＋", width=3, command=lambda: self.zoom(1.25), takefocus=0).pack(side="left", padx=(0, 4))
+        ttk.Button(g_zoom, text="－", width=3, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="left")
 
         main = tk.Frame(r, bg=C_BG)
         main.grid(row=2, column=0, sticky="nsew")
@@ -2276,7 +2413,6 @@ class App:
         keys = {"<space>": self.toggle_play, "<Home>": self.to_start, "<Delete>": self.delete_any,
                 "<BackSpace>": self.delete_any, "<Escape>": self.escape,
                 "<KeyPress-p>": lambda: self.set_mode("pencil"), "<KeyPress-s>": lambda: self.set_mode("select"),
-                "<KeyPress-e>": lambda: self.set_mode("erase"),
                 "<Left>": lambda: self.nudge(-1), "<Right>": lambda: self.nudge(1),
                 "<Up>": lambda: self.vel_sel(5), "<Down>": lambda: self.vel_sel(-5),
                 "<KeyPress-t>": lambda: self.do_tap(time.perf_counter(), strong=False),
@@ -2290,12 +2426,38 @@ class App:
             r.bind_all(k, self._key(fn))
         # 数字の欄に入力中でも、タップ・再生・モード切替のキーはグリッドに戻して実行する
         passthru = ("<space>", "<KeyPress-t>", "<KeyPress-T>", "<KeyPress-j>", "<KeyPress-f>",
-                    "<KeyPress-p>", "<KeyPress-s>", "<KeyPress-e>")
+                    "<KeyPress-p>", "<KeyPress-s>")
         for w in self._fields:
             for k in passthru:
                 w.bind(k, lambda e, fn=keys[k], w=w: self._field_key(w, fn))
         for k, fn in mods.items():
             r.bind_all("<%s-%s>" % (MOD, k), self._key(fn, k in "soneZ"))
+
+    def relayout_toolbar(self):
+        """ツールバーの中身の幅が変わったら並べ直す"""
+        if getattr(self, "flow", None) is not None:
+            self.root.after_idle(self.flow.layout)
+
+    def load_icons(self):
+        self.icons = {}
+        for k, v in ICONS.items():
+            try:
+                im = tk.PhotoImage(data=v)
+                self.icons[k] = im if self.S >= 1.5 else im.subsample(2)
+            except Exception:           # 古い Tk などで PNG が読めないときは文字で代用
+                self.icons = {}
+                break
+
+    def icon_button(self, parent, icon, fallback, cmd, style="TButton", width=3):
+        if self.icons.get(icon):
+            return ttk.Button(parent, image=self.icons[icon], command=cmd, takefocus=0, style=style, width=0)
+        return ttk.Button(parent, text=fallback, width=width, command=cmd, takefocus=0, style=style)
+
+    def set_play_icon(self, playing):
+        if self.icons.get("play"):
+            self.play_btn.config(image=self.icons["stop" if playing else "play"])
+        else:
+            self.play_btn.config(text="■" if playing else "▶")
 
     def set_window_icon(self):
         """assets/icon.png をウィンドウ (と Linux のタスクバー) のアイコンにする"""
@@ -2422,6 +2584,7 @@ class App:
             self.sec_var.set("← %d小節目からの区間%s" % (max(mk, tk) + 1, " (拍子の並び)" if s.is_cycle() else ""))
         else:
             self.sec_var.set("")
+        self.relayout_toolbar()
         self.tempo_var.set("%g" % s.tempo)
         self.num_var.set(str(s.num))
         self.den_var.set(str(s.den))
@@ -3035,10 +3198,11 @@ class App:
     def update_loop_label(self):
         if self.sel:
             a, b = self.sel[0] + 1, self.sel[1]
-            txt = "ループ %d" % a if a == b else "ループ %d–%d" % (a, b)
+            txt = "%d" % a if a == b else "%d–%d" % (a, b)
         else:
-            txt = "ループ 全体"
+            txt = "全体"
         self.loop_btn.config(text=txt)
+        self.relayout_toolbar()
 
     def draw_lane(self):
         L, s, ppx, LH = self.lane, self.song, self.ppx, self.LH
@@ -3135,8 +3299,6 @@ class App:
         m = self.mode.get()
         if m == "select":
             return self.s_press(e) if btn == 1 else self.s_menu(e)
-        if m == "erase":
-            btn = 3
         p = self.g_pos(e)
         if not p:
             return
@@ -3176,7 +3338,7 @@ class App:
     # ------------------------------------------------ 編集モード / 選択モード
     def on_mode(self):
         m = self.mode.get()
-        cur = {"pencil": "pencil", "select": "arrow", "erase": "X_cursor"}[m]
+        cur = {"pencil": "pencil", "select": "arrow"}.get(m, "")
         try:
             self.grid.config(cursor=cur)
         except Exception:
@@ -3186,8 +3348,7 @@ class App:
         self.draw_overlays()
         self.status({"pencil": "鉛筆: クリック/ドラッグで置く (置いてある所から始めると消す)。右クリックで消す",
                      "select": "選択: ドラッグで囲んで選ぶ / Shift+クリックで追加 / 選んだノートをドラッグで移動。"
-                               "空いた所をクリックした位置に貼り付け",
-                     "erase": "消しゴム: クリック/ドラッグで消す"}[m])
+                               "空いた所をクリックした位置に貼り付け"}.get(m, ""))
 
     def set_mode(self, m):
         self.mode.set(m)
@@ -4213,7 +4374,7 @@ class App:
             self.player = MidiPlayer(s, self.midi, start, a, b, self.loop.get())
             self.player.start()
         self.play_start = start
-        self.play_btn.config(text="■ 停止")
+        self.set_play_icon(True)
         if self._poll_id:
             self.root.after_cancel(self._poll_id)
         self.poll()
@@ -4258,7 +4419,7 @@ class App:
             self._poll_id = None
             self.player = None
             self.playing_audio = False
-            self.play_btn.config(text="▶ 再生")
+            self.set_play_icon(False)
             for c in (self.grid, self.ruler, self.lane):
                 c.delete("ph")
 
