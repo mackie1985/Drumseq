@@ -2062,18 +2062,26 @@ HELP = """■ 打ち込み (グリッド)
   (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
 ■ タップテンポ
-  「TAP テンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。
-  MIDI パッドは、TAP テンポを1回押して「タップ中」になってから叩いたときだけテンポに使います
+  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。
+  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います
   (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。
   間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。
 
+■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)
+  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。
+  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。
+    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。
+  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。
+    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。
+  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。
+
 ■ 拍子とまとまりの入力
-  「TAP 拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を
+  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を
   J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。
-  手を止めると決定します (TAP 拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。
+  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。
   例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8
   1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。
-  MIDI パッドは、TAP 拍子を押して入力を始めてから叩いたときだけ使います。
+  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。
   登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。
   決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。
 
@@ -2234,6 +2242,11 @@ class App:
         self.midi = MidiOut()
         self.midi_in = MidiIn(self.midi.cm)
         self.learn_pad = None
+        self.rec = False
+        self.rec_count = 0
+        self.step_rec = False
+        self.srec_pos = None
+        self.srec_t = None
         self.row_drag = None
         self.tap_last = None
         self._tap_after = None
@@ -2339,12 +2352,19 @@ class App:
             self.loop_btn.config(image=self.icons["loop"], compound="left")
         self.loop_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.loop_btn, "ループ再生 (範囲はルーラーをドラッグで選択)")
+        self.rec_btn = ttk.Button(g_play, text="● 録音", width=7, takefocus=0, command=self.toggle_rec)
+        self.rec_btn.pack(side="left", padx=(6, 0))
+        Tooltip(self.rec_btn, "MIDI パッドでリアルタイム録音 (R キー)。再生しながら叩いた音をグリッドに合わせて記録")
+        self.srec_btn = ttk.Button(g_play, text="ステップ録音", width=10, takefocus=0, command=self.toggle_step_rec)
+        self.srec_btn.pack(side="left", padx=(3, 0))
+        Tooltip(self.srec_btn, "MIDI パッドでステップ録音。叩くたびにカーソル位置に置いてグリッド1つ分進む "
+                               "(→ で休符、← で戻る、同時に叩くと和音)")
 
         g_tempo = G()
         lbl(g_tempo, "テンポ", 0)
         self.tempo_var = tk.StringVar()
         spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
-        self.tap_btn = ttk.Button(g_tempo, text="TAP テンポ", width=9, takefocus=0, style="Accent.TButton")
+        self.tap_btn = ttk.Button(g_tempo, text="タップテンポ", width=10, takefocus=0, style="Accent.TButton")
         self.tap_btn.pack(side="left", padx=(6, 0))
         self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter()), "break")[1])
         Tooltip(self.tap_btn, "タップテンポ (T キー)。4分音符で叩きます。押している間は MIDI パッドでも叩けます")
@@ -2367,7 +2387,7 @@ class App:
         gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
-        self.meter_btn = ttk.Button(g_meter, text="TAP 拍子", width=9, takefocus=0, style="Accent.TButton",
+        self.meter_btn = ttk.Button(g_meter, text="タップ拍子", width=10, takefocus=0, style="Accent.TButton",
                                     command=self.meter_btn_click)
         self.meter_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.meter_btn, "拍子とまとまりの入力を始める。J (またはパッド) = まとまりの頭、F = それ以外。"
@@ -2491,7 +2511,9 @@ class App:
         keys = {"<space>": self.toggle_play, "<Home>": self.to_start, "<Delete>": self.delete_any,
                 "<BackSpace>": self.delete_any, "<Escape>": self.escape,
                 "<KeyPress-p>": lambda: self.set_mode("pencil"), "<KeyPress-s>": lambda: self.set_mode("select"),
-                "<Left>": lambda: self.nudge(-1), "<Right>": lambda: self.nudge(1),
+                "<Left>": lambda: self.step_rec_move(-1) if self.step_rec else self.nudge(-1),
+                "<Right>": lambda: self.step_rec_move(1) if self.step_rec else self.nudge(1),
+                "<KeyPress-r>": self.toggle_rec,
                 "<Up>": lambda: self.vel_sel(5), "<Down>": lambda: self.vel_sel(-5),
                 "<KeyPress-t>": lambda: self.do_tap(time.perf_counter()),
                 "<KeyPress-T>": lambda: self.do_tap(time.perf_counter()),
@@ -2601,7 +2623,7 @@ class App:
         e.add_separator()
         e.add_command(label="小節を挿入…", command=self.insert_measures)
         e.add_command(label="選択した小節を削除 (詰める)", command=self.delete_measures)
-        e.add_command(label="ベロシティをばらつかせる…", command=self.humanize)
+        e.add_command(label="ヒューマナイズ (ベロシティを人間らしく)…", command=self.humanize)
         e.add_command(label="ベロシティを一括で増減…", command=self.scale_vel)
         m.add_cascade(label="編集", menu=e)
         k = tk.Menu(m, tearoff=0)
@@ -2625,7 +2647,7 @@ class App:
         self.src_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_src_menu)
         p.add_cascade(label="音源", menu=self.src_menu)
         self.min_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_min_menu)
-        p.add_cascade(label="MIDI入力 (タップテンポ)", menu=self.min_menu)
+        p.add_cascade(label="MIDI入力", menu=self.min_menu)
         self.adev_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_adev_menu)
         p.add_cascade(label="オーディオ出力デバイス", menu=self.adev_menu)
         p.add_command(label="VST / AU プラグインを読み込む…", command=self.vst_dialog)
@@ -3090,7 +3112,7 @@ class App:
         if g:
             num, den, grp = self.step_meter(g)
             msg += "  → %d/%d" % (num, den) + (" (%s)" % "+".join(map(str, grp)) if grp else "")
-            msg += "    手を止めると決定 (TAP 拍子 / Enter ですぐ決定、BackSpace 1つ戻す、Esc やめる)"
+            msg += "    手を止めると決定 (タップ拍子 / Enter ですぐ決定、BackSpace 1つ戻す、Esc やめる)"
         else:
             msg += "    J (またはパッド) = まとまりの頭   F = それ以外"
         self.status(msg)
@@ -3170,8 +3192,170 @@ class App:
                     self.step_add(note == head if head is not None else note != sub)
                 elif self.tapping(t):
                     self.do_tap(t, None, note, vel)
+                else:
+                    self.midi_note_in(t, note, vel)
         finally:
             self.root.after(15, self.poll_midi_in)
+
+    # ------------------------------------------------ MIDI パッドの演奏・録音
+    def set_cfg(self, k, v):
+        self.cfg[k] = v
+        save_config(self.cfg)
+
+    def row_for_input(self, note):
+        """入ってきたノート番号 → 行。ドラムマップで送り先がその番号の行があればそれ"""
+        s = self.song
+        if note in s.rows and s.out_note(note) == note:
+            return note
+        for r in s.rows:
+            if s.out_note(r) == note:
+                return r
+        return note
+
+    def monitor(self, n, v):
+        """再生中でも鳴らす (パッドの音)"""
+        if self.out[0] in ("synth", "vst") and self.engine:
+            self.engine.preview(self.song.out_note(n) if self.out[0] == "vst" else self.song.synth_note(n), v)
+        elif self.out[0] == "midi":
+            nn = self.song.out_note(n)
+            self.midi.send(0x90 | CH, nn, v)
+            self.root.after(150, lambda: self.midi.send(0x80 | CH, nn, 0))
+
+    def ensure_row(self, n):
+        s = self.song
+        if n not in s.rows:
+            s.rows.append(n)
+            self.draw_header()
+            return True
+        return False
+
+    def midi_note_in(self, t, note, vel):
+        s = self.song
+        n = self.row_for_input(note)
+        if self.cfg.get("midi_monitor", True):
+            self.monitor(n, vel)
+        if self.step_rec:
+            self.step_rec_hit(t, n, vel)
+        elif self.rec and self.is_playing():
+            cur = self.current_tick()
+            if cur is None:
+                return
+            tick = cur - (time.perf_counter() - t) * s.tempo_at(int(cur)) * PPQ / 60.0
+            if self.cfg.get("rec_quantize", True):
+                st = self.step()
+                bs = s.bar_start(s.bar_at(int(max(0, tick))))
+                tick = bs + round((tick - bs) / st) * st
+            tick = int(max(0, tick))
+            if self.loop.get() and self.sel:
+                a, b = self.sel_ticks()
+                if tick >= b:
+                    tick = a + (tick - b)
+            if tick >= s.total():
+                return
+            grew = self.ensure_row(n)
+            s.put(n, tick, vel)
+            self.rec_count += 1
+            self.set_dirty()
+            if grew:
+                self.redraw_all()
+            else:
+                self.draw_note(n, tick)
+                self.draw_lane()
+            self.status("録音中 … %d 音  (%s)" % (self.rec_count, s.row_name(n)))
+        else:
+            self.sel_row = n if n in s.rows else self.sel_row
+
+    def toggle_rec(self):
+        if self.rec:
+            self.stop()
+            return
+        if not self.midi_in.key:
+            messagebox.showinfo(APP, "先に「再生 → MIDI入力」で MIDI 入力 (パッド) を選んでください")
+            return
+        if self.step_rec:
+            self.toggle_step_rec()
+        self.push_undo()
+        self.rec, self.rec_count = True, 0
+        self.rec_btn.state(["pressed"])
+        self.rec_btn.config(text="● 録音中")
+        if not self.is_playing():
+            self.play()
+        if not self.is_playing():
+            self.rec = False
+            self.rec_btn.state(["!pressed"])
+            self.rec_btn.config(text="● 録音")
+            return
+        self.status("録音中: パッドを叩くと記録します。止めるには もう一度「録音」か Space")
+
+    def end_rec(self):
+        if self.rec:
+            self.rec = False
+            self.rec_btn.state(["!pressed"])
+            self.rec_btn.config(text="● 録音")
+            if self.rec_count:
+                self.status("録音: %d 音を記録しました (元に戻すは %sZ)" % (self.rec_count, MODL))
+            elif self.undo_stack:
+                self.undo_stack.pop()                   # 何も録れなかったら取り消しの履歴も残さない
+                self.status("録音を止めました")
+
+    def toggle_step_rec(self):
+        if not self.step_rec and not self.midi_in.key:
+            messagebox.showinfo(APP, "先に「再生 → MIDI入力」で MIDI 入力 (パッド) を選んでください")
+            return
+        self.step_rec = not self.step_rec
+        self.srec_t = None
+        if self.step_rec:
+            self.stop()
+            self.srec_pos = self.start_tick
+            self.srec_btn.state(["pressed"])
+            self.status("ステップ録音: パッドを叩くとカーソル位置に置いてグリッド1つ分進みます "
+                        "(→ 休符 / ← 戻る / Esc 終了)")
+        else:
+            self.srec_btn.state(["!pressed"])
+            self.status("ステップ録音を終了しました")
+
+    def step_rec_move(self, d):
+        s = self.song
+        self.srec_t = None
+        self.start_tick = int(clamp(self.start_tick + d * self.step(), 0, s.total() - 1))
+        self.srec_show()
+
+    def srec_show(self):
+        s = self.song
+        self.focus_changed()
+        self.draw_overlays()
+        self.draw_ruler()
+        W = self.dims()[0]
+        x = self.start_tick * self.ppx
+        x0, x1 = self.grid.xview() or (0.0, 1.0)
+        if not (x0 * W <= x <= x1 * W - 40):
+            self.xview("moveto", max(0, x - 80) / W)
+        bar = s.bar_at(self.start_tick)
+        self.status("ステップ録音: %d小節 %d/%d   (→ 休符 / ← 戻る / Esc 終了)"
+                    % (bar + 1, (self.start_tick - s.bar_start(bar)) // self.step() + 1,
+                       max(1, (s.bar_start(bar + 1) - s.bar_start(bar)) // self.step())))
+
+    def step_rec_hit(self, t, n, vel):
+        s = self.song
+        if self.srec_t is not None and t - self.srec_t < 0.07:
+            pos = self.srec_pos                         # ほぼ同時: 和音として同じ位置
+        else:
+            pos = self.start_tick
+            self.push_undo()
+        if pos >= s.total():
+            self.status("ステップ録音: 最後の小節まで来ました。小節数を増やしてください")
+            return
+        grew = self.ensure_row(n)
+        s.put(n, pos, vel)
+        self.srec_pos, self.srec_t = pos, t
+        self.set_dirty()
+        if grew:
+            self.redraw_all()
+        else:
+            self.draw_note(n, pos)
+            self.draw_lane()
+        self.start_tick = min(pos + self.step(), s.total() - 1)
+        self.srec_show()
 
     def fill_min_menu(self):
         mm = self.min_menu
@@ -3189,6 +3373,13 @@ class App:
                                command=lambda k=key: self.set_midi_in(k))
         if not devs:
             mm.add_command(label="(MIDI入力が見つかりません)", state="disabled")
+        mm.add_separator()
+        self._mon_var = tk.BooleanVar(value=self.cfg.get("midi_monitor", True))
+        mm.add_checkbutton(label="叩いたパッドの音を鳴らす", variable=self._mon_var,
+                           command=lambda: self.set_cfg("midi_monitor", self._mon_var.get()))
+        self._quant_var = tk.BooleanVar(value=self.cfg.get("rec_quantize", True))
+        mm.add_checkbutton(label="リアルタイム録音をグリッドに合わせる", variable=self._quant_var,
+                           command=lambda: self.set_cfg("rec_quantize", self._quant_var.get()))
         mm.add_separator()
         head, sub = self.cfg.get("tap_head_note"), self.cfg.get("tap_sub_note")
         cur = lambda v: "" if v is None else " (今: ノート %d)" % v
@@ -3871,6 +4062,9 @@ class App:
             self.select_all()
 
     def escape(self):
+        if self.step_rec:
+            self.toggle_step_rec()
+            return
         if self.step_on:
             self.step_toggle(False)
             return
@@ -4003,6 +4197,7 @@ class App:
         m.add_command(label="名前を変更…", command=lambda: self.rename_row(n))
         m.add_command(label="この下に行を追加…", command=lambda: self.add_row(i))
         m.add_separator()
+        m.add_command(label="この行をヒューマナイズ…", command=lambda: self.humanize_row(n))
         m.add_command(label="この行のノートをクリア (選択範囲 / 全体)", command=lambda: self.clear_row(n))
         m.add_command(label="この行を非表示", command=lambda: self.hide_row(n))
         m.tk_popup(e.x_root, e.y_root)
@@ -4479,24 +4674,158 @@ class App:
         self.focus_changed()
         self.redraw_all()
 
-    def humanize(self):
-        amt = simpledialog.askinteger(APP, "ベロシティを ± いくつの範囲でばらつかせますか?\n(選択範囲、なければ全体)",
-                                      initialvalue=8, minvalue=1, maxvalue=64, parent=self.root)
-        if not amt:
-            return
-        self.push_undo()
+    # ------------------------------------------------ ヒューマナイズ (ベロシティ)
+    HUM_DEF = {"hh": (10, 12), "ride": (8, 10), "crash": (4, 0), "snare": (6, 0), "kick": (4, 0),
+               "tom": (6, 0), "perc": (8, 0)}
+
+    def hum_kind(self, n):
+        g = n if n < 128 else self.song.out_note(n)
+        if g in (42, 44, 46):
+            return "hh"
+        if g in (51, 53, 59):
+            return "ride"
+        if g in (49, 52, 55, 57):
+            return "crash"
+        if g in (37, 38, 39, 40):
+            return "snare"
+        if g in (35, 36):
+            return "kick"
+        if g in (41, 43, 45, 47, 48, 50):
+            return "tom"
+        return "perc"
+
+    def hum_targets(self):
+        """(説明, {行: [tick,...]})  選んだノート → 選択範囲 → 曲全体"""
+        s = self.song
+        tg = {}
         if self.selnotes:
             for n, t in self.selnotes:
-                d = self.song.notes[n]
-                d[t] = clamp(d[t] + random.randint(-amt, amt), 1, 127)
-            self.redraw_all()
+                tg.setdefault(n, []).append(t)
+            return "選んだ %d 音" % len(self.selnotes), tg
+        a, b = self.sel_ticks() if self.sel else (0, s.total())
+        for n in s.rows:
+            ts = [t for t in s.notes.get(n, {}) if a <= t < b]
+            if ts:
+                tg[n] = ts
+        if self.sel:
+            return "選択範囲 (%d〜%d小節)" % (s.bar_at(a) + 1, s.bar_at(max(a, b - 1)) + 1), tg
+        return "曲全体", tg
+
+    def is_beat_head(self, t):
+        s = self.song
+        bar = s.bar_at(t)
+        return (t - s.bar_start(bar)) in s.beat_ticks(bar)
+
+    def humanize(self):
+        s = self.song
+        label, tg = self.hum_targets()
+        if not tg:
+            self.status("ヒューマナイズ: 対象のノートがありません")
             return
+        orig = {n: {t: s.notes[n][t] for t in ts} for n, ts in tg.items()}
+        self.push_undo()
+        saved = self.cfg.get("humanize", {})
+        seed = [random.randrange(1 << 30)]
+        top = tk.Toplevel(self.root, bg=C_BAR)
+        top.title("ヒューマナイズ (ベロシティ)")
+        top.transient(self.root)
+        fr = ttk.Frame(top, padding=14)
+        fr.pack(fill="both", expand=True)
+        ttk.Label(fr, text="対象: %s" % label, font=FONTB).grid(row=0, column=0, columnspan=4, sticky="w")
+        ttk.Label(fr, text="ばらつき = 強さを ± どのくらい揺らすか / 拍の頭の強調 = まとまりの頭を強く、それ以外を弱く",
+                  style="Dim.TLabel").grid(row=1, column=0, columnspan=4, sticky="w", pady=(2, 10))
+        for c, h in enumerate(("音色", "ばらつき ±", "拍の頭の強調", "")):
+            ttk.Label(fr, text=h, style="Dim.TLabel").grid(row=2, column=c, sticky="w", padx=(0, 12))
+        rows = {}
+        pending = [None]
+
+        def apply_now():
+            pending[0] = None
+            rnd = random.Random(seed[0])
+            for n, ts in tg.items():
+                on, va, ac = rows[n]
+                try:
+                    amt, acc = int(va.get()), int(ac.get())
+                except (ValueError, tk.TclError):
+                    continue
+                d = s.notes[n]
+                for t in sorted(ts):
+                    v = orig[n][t]
+                    j = rnd.gauss(0, amt / 2.0)             # 人の手の揺れに近い (中心付近が多い)
+                    if on.get():
+                        v += max(-amt, min(amt, j))
+                        if acc:
+                            v += acc / 2.0 if self.is_beat_head(t) else -acc / 2.0
+                    d[t] = int(clamp(round(v), 1, 127))
+            s.rev += 1
+            self.redraw_all()
+
+        def later(*_):
+            if pending[0] is None:
+                pending[0] = self.root.after(60, apply_now)
+
+        for i, n in enumerate(sorted(tg, key=lambda x: s.rows.index(x) if x in s.rows else 999)):
+            k = self.hum_kind(n)
+            dv = saved.get(str(n), self.HUM_DEF[k])
+            on = tk.BooleanVar(value=True)
+            va, ac = tk.StringVar(value=str(dv[0])), tk.StringVar(value=str(dv[1]))
+            rows[n] = (on, va, ac)
+            r = i + 3
+            ttk.Checkbutton(fr, text="%s (%d音)" % (s.row_name(n), len(tg[n])), variable=on,
+                            command=later).grid(row=r, column=0, sticky="w", padx=(0, 12), pady=1)
+            for c, var, hi in ((1, va, 40), (2, ac, 40)):
+                sp = ttk.Spinbox(fr, from_=0, to=hi, textvariable=var, width=4, font=FONT, command=later)
+                sp.grid(row=r, column=c, sticky="w", padx=(0, 12))
+                sp.bind("<KeyRelease>", later)
+            ttk.Button(fr, text="試聴", width=4, command=lambda n=n: self.monitor(n, 100)).grid(row=r, column=3)
+
+        bf = ttk.Frame(top, padding=(14, 0, 14, 14))
+        bf.pack(fill="x")
+
+        def reroll():
+            seed[0] = random.randrange(1 << 30)
+            apply_now()
+
+        def finish(ok):
+            if pending[0] is not None:
+                self.root.after_cancel(pending[0])
+                apply_now()
+            if ok:
+                self.cfg["humanize"] = dict(saved, **{str(n): [int(v[1].get() or 0), int(v[2].get() or 0)]
+                                                     for n, v in rows.items()
+                                                     if v[1].get().isdigit() and v[2].get().isdigit()})
+                save_config(self.cfg)
+                self.set_dirty()
+                self.status("ヒューマナイズしました (%s)。元に戻すは %sZ" % (label, MODL))
+            else:
+                for n, d in orig.items():
+                    s.notes[n].update(d)
+                s.rev += 1
+                if self.undo_stack:
+                    self.undo_stack.pop()
+                self.redraw_all()
+            top.destroy()
+
+        ttk.Button(bf, text="振り直す", command=reroll).pack(side="left")
+        ttk.Button(bf, text="▶ 再生 / 停止", command=self.toggle_play).pack(side="left", padx=6)
+        ttk.Button(bf, text="OK", style="Accent.TButton", command=lambda: finish(True)).pack(side="right")
+        ttk.Button(bf, text="キャンセル", command=lambda: finish(False)).pack(side="right", padx=6)
+        top.protocol("WM_DELETE_WINDOW", lambda: finish(False))
+        apply_now()
+        top.grab_set()
+
+    def humanize_row(self, n):
+        keep = self.selnotes
         a, b = self.sel_ticks() if self.sel else (0, self.song.total())
-        for d in self.song.notes.values():
-            for t in d:
-                if a <= t < b:
-                    d[t] = clamp(d[t] + random.randint(-amt, amt), 1, 127)
-        self.redraw_all()
+        self.selnotes = {(n, t) for t in self.song.notes.get(n, {}) if a <= t < b}
+        if not self.selnotes:
+            self.selnotes = keep
+            self.status("この行にはノートがありません")
+            return
+        try:
+            self.humanize()
+        finally:
+            self.selnotes = keep
 
     def scale_vel(self):
         if self.selnotes:
@@ -4681,6 +5010,7 @@ class App:
         self.poll()
 
     def stop(self):
+        self.end_rec()
         if self.player:
             self.player.stop()
             self.player.join(timeout=1)
@@ -4718,6 +5048,7 @@ class App:
             self._poll_id = self.root.after(25, self.poll)
         else:
             self._poll_id = None
+            self.end_rec()
             self.player = None
             self.playing_audio = False
             self.set_play_icon(False)
