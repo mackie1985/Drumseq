@@ -847,17 +847,28 @@ class TapTempo:
         del self.taps[:-49]
         return self.result()
 
-    def _unit(self, iv):
-        """すべての間隔がほぼ整数倍になる、いちばん大きい単位 u と、最小間隔を何分割したか"""
+    def _quantize(self, iv):
+        """間隔を「何単位か」に分ける。戻り値 (単位の秒数, 各間隔の単位数のリスト)
+        まず長い/短いの2グループに分け、その比で 2:3 / 1:2 / 1:3 を判断する
+        (人が叩くと 3:2 の差は縮みがちなので、比率は広めにとる)"""
         med = sorted(iv)[len(iv) // 2]
-        iv = [x for x in iv if 0.3 * med <= x <= 3.5 * med] or iv      # 押し損ねなどの外れ値を除く
-        m = min(iv)
-        for div in (1, 2, 3, 4):
-            u = m / div
-            if all(abs(x / u - round(x / u)) <= self.TOL for x in iv):
-                k = [max(1, int(round(x / u))) for x in iv]
-                return sum(iv) / float(sum(k)), div
-        return med, 1
+        ok = [0.3 * med <= x <= 3.5 * med for x in iv]          # 押し損ねなどの外れ値
+        good = [x for x, o in zip(iv, ok) if o] or iv
+        lo, hi = min(good), max(good)
+        if hi / lo < 1.2:                                       # ほぼ均等
+            u = sum(good) / len(good)
+            return u, [max(1, int(round(x / u))) for x in iv]
+        srt = sorted(good)                                      # いちばん大きく空いた所で2つに分ける
+        cut = max(range(1, len(srt)), key=lambda i: srt[i] / srt[i - 1])
+        short = sum(srt[:cut]) / cut
+        long_ = sum(srt[cut:]) / (len(srt) - cut)
+        r = long_ / short
+        a, b = (2, 3) if r < 1.8 else (1, 2) if r < 2.5 else (1, 3) if r < 3.5 else (1, 4)
+        th = (short * long_) ** 0.5
+        k = [b if x >= th else a for x in iv]
+        k = [max(1, int(round(x / (short / a)))) if not o else kk for x, o, kk in zip(iv, ok, k)]
+        u = sum(x for x, o in zip(iv, ok) if o) / float(sum(kk for kk, o in zip(k, ok) if o))
+        return u, k
 
     def _period_from_flags(self, pos, flags):
         idx = [p for p, f in zip(pos, flags) if f]
@@ -912,8 +923,7 @@ class TapTempo:
             return None, None, None, n
         times = [x[0] for x in self.taps]
         iv = [b - a for a, b in zip(times, times[1:])]
-        u, div = self._unit(iv)
-        k = [max(1, int(round(x / u))) for x in iv]
+        u, k = self._quantize(iv)
         if len(set(k)) > 1 and len(k) >= 4 and self._period_from_pattern(k) is None:
             common = max(set(k), key=k.count)
             if k.count(common) >= len(k) - 1:     # 1回だけもたついた: 均等に叩いたとみなす
@@ -958,6 +968,8 @@ class TapTempo:
             return 60.0 / u, num, (4 if num else None), n
         # まとまりで叩いた: 単位 = 8分音符
         num = L if L and L <= 16 else None
+        if num == 8 and self.groups and sorted(self.groups) == [2, 3, 3]:
+            return 30.0 / u, 4, 4, n      # 3+3+2 は 4/4 のノリとして扱う
         return 30.0 / u, num, 8, n
 
 
@@ -1638,7 +1650,8 @@ HELP = """■ 打ち込み (グリッド)
   (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
 ■ タップテンポ
-  ツールバーの「TAP」をクリック / T キー / MIDI キーボードやパッドを叩く (再生 → MIDI入力 で選択)
+  2ボタン式: 1拍目は「TAP 1」(F キー)、それ以外は「TAP」(J キー)。キックとスネアのように左右の手で叩くと確実です。
+  ほかに T キー (Shift+T で1拍目)、MIDI キーボードやパッドも使えます (再生 → MIDI入力 で選択)
   3回以上タップするとテンポが決まります (2.5秒あくとやり直し)。
   1拍目だけ Shift+クリック / Shift+T、MIDI なら1拍目を一番強く叩くか別のパッド (低い音) を叩くと、
   2小節ぶん叩いたところで拍子も自動で設定されます。
@@ -1810,8 +1823,11 @@ class App:
         lbl(bar1, "テンポ", 20)
         self.tempo_var = tk.StringVar()
         spin(bar1, self.tempo_var, 20, 400, 6, self.on_tempo)
+        self.tap1_btn = ttk.Button(bar1, text="TAP 1", width=6, takefocus=0, style="Accent.TButton")
+        self.tap1_btn.pack(side="left", padx=(6, 0))
+        self.tap1_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=True), "break")[1])
         self.tap_btn = ttk.Button(bar1, text="TAP", width=5, takefocus=0)
-        self.tap_btn.pack(side="left", padx=(6, 0))
+        self.tap_btn.pack(side="left", padx=(3, 0))
         self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=bool(e.state & 0x1)),
                                                         "break")[1])
         lbl(bar1, "拍子")
@@ -1917,7 +1933,9 @@ class App:
         keys = {"<space>": self.toggle_play, "<Home>": self.to_start, "<Delete>": self.clear_sel,
                 "<BackSpace>": self.clear_sel, "<Escape>": self.clear_selection,
                 "<KeyPress-t>": lambda: self.do_tap(time.perf_counter(), strong=False),
-                "<KeyPress-T>": lambda: self.do_tap(time.perf_counter(), strong=True)}
+                "<KeyPress-T>": lambda: self.do_tap(time.perf_counter(), strong=True),
+                "<KeyPress-f>": lambda: self.do_tap(time.perf_counter(), strong=True),
+                "<KeyPress-j>": lambda: self.do_tap(time.perf_counter(), strong=False)}
         mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_sel, "x": self.cut_sel,
                 "v": self.paste, "d": self.duplicate, "a": self.select_all, "s": self.save,
                 "o": self.open_file, "n": self.new, "e": self.export_mid}
@@ -2342,7 +2360,7 @@ class App:
     def do_tap(self, t, strong=None, note=None, vel=None):
         bpm, num, den, n = self.tapper.tap(t, strong, note, vel)
         if n == 1:
-            self.status("タップ: あと2回以上 … (1拍目は Shift+クリック / Shift+T / 強く叩く で拍子も判定)")
+            self.status("タップ: あと2回以上 … (1拍目を「TAP 1」/ F キーで叩くと拍子も判定)")
             self.flash_tap()
             return
         if bpm is None:
@@ -2373,8 +2391,9 @@ class App:
         self.flash_tap()
 
     def flash_tap(self):
-        self.tap_btn.state(["pressed"])
-        self.root.after(90, lambda: self.tap_btn.state(["!pressed"]))
+        b = self.tap1_btn if self.tapper.taps and self.tapper.taps[-1][1] else self.tap_btn
+        b.state(["pressed"])
+        self.root.after(90, lambda: b.state(["!pressed"]))
 
     def poll_midi_in(self):
         try:
