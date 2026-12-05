@@ -1996,9 +1996,10 @@ C_PANEL = "#1e2128"
 C_BAR = "#1b1e24"
 C_FIELD = "#242832"
 C_BORDER = "#363b46"
-C_BEAT_A, C_BEAT_B = "#252932", "#181a1f"
+C_BEAT_A, C_BEAT_B = "#1b1d23", "#2a2e38"
 C_SELROW = "#262d39"
-C_STEP, C_BEAT, C_MEAS = "#2b3038", "#464d5b", "#8c95a8"
+C_STEP, C_BEAT, C_MEAS = "#0f1114", "#6a7385", "#b4bccc"
+C_ROWLINE = "#121418"
 C_ACC = "#ff8a3d"
 C_SELRUL = "#3a2d22"
 C_TEXT, C_DIM = "#e6e8ec", "#9aa1ad"
@@ -3318,9 +3319,9 @@ class App:
             steps.update(range(bars[m], bars[m + 1], st))
         for t in sorted(steps | bset | mset):
             col = C_MEAS if t in mset else C_BEAT if t in bset else C_STEP
-            g.create_line(t * ppx, 0, t * ppx, H, fill=col, tags="lines")
+            g.create_line(t * ppx, 0, t * ppx, H, fill=col, tags="lines", width=2 if t in mset else 1)
         for i in range(len(s.rows) + 1):
-            g.create_line(0, i * RH, W, i * RH, fill="#262a32", tags="lines")
+            g.create_line(0, i * RH, W, i * RH, fill=C_ROWLINE, tags="lines")
         self.note_items = {}
         self.selnotes = {k for k in self.selnotes if k[1] in s.notes.get(k[0], {})}
         for n, d in s.notes.items():
