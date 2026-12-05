@@ -2456,6 +2456,158 @@ HELP = tr("""■ 打ち込み (グリッド)
 """).format(g=GHOST_KEY, m=MODL)
 
 
+def _png_rgba(w, h, px):
+    """RGBA の画素 (行ごとの bytes) から PNG を作る (Tk 8.6 は PNG の透明度に対応)"""
+    import struct
+    import zlib
+
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + row for row in px)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def round_rect_image(r, fill, border, bw=1, ss=4):
+    """角の丸い四角 (9分割で伸ばして使う)。ss 倍で計算して縁をなめらかにする"""
+    import base64
+    size = 2 * r + 4
+    hx = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    fc, bc = hx(fill), hx(border)
+    rows = []
+    for y in range(size):
+        row = bytearray()
+        for x in range(size):
+            outer = inner = 0
+            for sy in range(ss):
+                for sx in range(ss):
+                    px_, py_ = x + (sx + 0.5) / ss, y + (sy + 0.5) / ss
+                    for rad, off, acc in ((r, 0.0, 0), (max(0.0, r - bw), float(bw), 1)):
+                        lo, hi = off, size - off
+                        cx = min(max(px_, lo + rad), hi - rad)
+                        cy = min(max(py_, lo + rad), hi - rad)
+                        if lo <= px_ <= hi and lo <= py_ <= hi and (px_ - cx) ** 2 + (py_ - cy) ** 2 <= rad * rad:
+                            if acc == 0:
+                                outer += 1
+                            else:
+                                inner += 1
+            n = ss * ss
+            a_out, a_in = outer / n, inner / n
+            if a_out <= 0:
+                row += bytes((0, 0, 0, 0))
+                continue
+            t = a_in / a_out if a_out else 0          # 内側 (塗り) の割合
+            col = [int(bc[i] + (fc[i] - bc[i]) * t) for i in range(3)]
+            row += bytes(col + [int(255 * a_out)])
+        rows.append(bytes(row))
+    return base64.b64encode(_png_rgba(size, size, rows)).decode()
+
+
+def arrow_image(w, h, color, up=False, ss=4):
+    """小さな三角 (プルダウン・数字の欄の矢印)"""
+    import base64
+    c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    tw, th = w * 0.62, h * 0.42
+    x0, y0 = (w - tw) / 2, (h - th) / 2
+    rows = []
+    for y in range(h):
+        row = bytearray()
+        for x in range(w):
+            n = 0
+            for sy in range(ss):
+                for sx in range(ss):
+                    px_, py_ = x + (sx + 0.5) / ss, y + (sy + 0.5) / ss
+                    t = (py_ - y0) / th
+                    if up:
+                        t = 1 - t
+                    if 0 <= t <= 1 and abs(px_ - w / 2) <= (1 - t) * tw / 2:
+                        n += 1
+            row += bytes(c + [int(255 * n / (ss * ss))])
+        rows.append(bytes(row))
+    return base64.b64encode(_png_rgba(w, h, rows)).decode()
+
+
+def apply_round_style(root, st):
+    """ボタン・入力欄・枠を角丸にする (画像で描く)。うまくいかない環境では四角のまま"""
+    S = max(1.0, root.winfo_fpixels("1i") / 96.0)
+    R, RB = int(round(6 * S)), int(round(9 * S))
+    keep = root._round_imgs = []
+
+    def img(fill, border, r=R):
+        im = tk.PhotoImage(master=root, data=round_rect_image(r, fill, border))
+        keep.append(im)
+        return im
+
+    def elem(name, states, r=R, pad=(3, 2)):
+        base = img(*states[0][1], r=r)
+        spec = [(st_, img(*c, r=r)) for st_, c in states[1:]]
+        st.element_create(name, "image", base, *spec, border=r + 1, padding=pad, sticky="nsew")
+
+    btn_inner = [("Button.padding", {"sticky": "nswe", "children": [("Button.label", {"sticky": "nswe"})]})]
+    looks = {
+        "TButton": [(None, (C_FIELD, C_BORDER)), ("disabled", (C_BAR, C_BORDER)),
+                    ("pressed", (C_PRESSED, C_BORDER)), ("active", (C_HOVER, C_BORDER))],
+        "Accent.TButton": [(None, (C_ACC, C_ACC)), ("pressed", (C_ACC_PRESS, C_ACC_PRESS)),
+                           ("active", (C_ACC_HOVER, C_ACC_HOVER))],
+        "Tap.TButton": [(None, (C_FIELD, C_ACC)), ("pressed", (C_ACC, C_ACC)), ("active", (C_LOOP_BG, C_ACC))],
+        "Rec.TButton": [(None, (C_FIELD, C_BORDER)), ("pressed", ("#d9534f", "#d9534f")),
+                        ("active", (C_HOVER, C_BORDER))],
+    }
+    for i, (style, states) in enumerate(looks.items()):
+        name = "R%d.rbutton" % i
+        elem(name, states)
+        st.layout(style, [(name, {"sticky": "nswe", "children": btn_inner})])
+    elem("R.rtool", [(None, (C_FIELD, C_BORDER)), ("selected", (C_LOOP_BG, C_ACC)),
+                     ("pressed", (C_PRESSED, C_BORDER)), ("active", (C_HOVER, C_BORDER))])
+    st.layout("Loop.Toolbutton", [("R.rtool", {"sticky": "nswe", "children": [
+        ("Toolbutton.padding", {"sticky": "nswe", "children": [("Toolbutton.label", {"sticky": "nswe"})]})]})])
+    for s_ in ("TButton", "Accent.TButton", "Tap.TButton", "Rec.TButton", "Loop.Toolbutton"):
+        st.configure(s_, padding=(7, 1))
+    # 入力欄 (数字・プルダウン)
+    elem("R.rfield", [(None, (C_FIELD, C_BORDER)), ("focus", (C_FIELD, C_ACC)), ("disabled", (C_BAR, C_BORDER))],
+         pad=(4, 1))
+    # 矢印も画像にする (四角い矢印ボタンを描かせない)
+    aw, ah = int(round(12 * S)), int(round(8 * S))
+
+    def arrow(name, up, h):
+        a = tk.PhotoImage(master=root, data=arrow_image(aw, h, C_TEXT, up))
+        d = tk.PhotoImage(master=root, data=arrow_image(aw, h, C_DIM, up))
+        keep.extend((a, d))
+        st.element_create(name, "image", a, ("disabled", d), ("pressed", d), border=0, padding=(2, 0), sticky="")
+    arrow("R.cdown", False, int(round(10 * S)))
+    arrow("R.up", True, ah)
+    arrow("R.down", False, ah)
+    names = {"Spinbox.uparrow": "R.up", "Spinbox.downarrow": "R.down"}
+
+    def swap(layout):
+        out = []
+        for nm, opt in layout:
+            opt = dict(opt)
+            if "children" in opt:
+                opt["children"] = swap(opt["children"])
+            out.append(("R.rfield" if nm.endswith(".field") else names.get(nm, nm), opt))
+        return out
+    for s_ in ("TEntry", "TSpinbox"):
+        st.layout(s_, swap(st.layout(s_)))
+    st.layout("TCombobox", [("R.rfield", {"sticky": "nswe", "children": [
+        ("R.cdown", {"side": "right", "sticky": "ns"}),
+        ("Combobox.padding", {"expand": "1", "sticky": "nswe", "children": [
+            ("Combobox.textarea", {"sticky": "nswe"})]})]})])
+    # 画像のない角は、まわりの色 (ツールバーの色) で見せる
+    for s_ in ("TButton", "Accent.TButton", "Tap.TButton", "Rec.TButton", "Loop.Toolbutton",
+               "TEntry", "TSpinbox", "TCombobox"):
+        st.configure(s_, background=C_BAR)
+    for s_ in ("TButton", "Accent.TButton", "Tap.TButton", "Rec.TButton", "Loop.Toolbutton", "TCombobox",
+               "TSpinbox"):
+        st.map(s_, background=[])
+    # 再生まわりを囲む枠 (中はツールバーと同じ色、フチだけ)
+    elem("R.rbox", [(None, (C_BAR, C_BORDER))], r=RB, pad=(0, 0))
+    st.layout("Box.TFrame", [("R.rbox", {"sticky": "nswe"})])
+    st.configure("Box.TFrame", padding=(int(5 * S), int(4 * S)))
+    return True
+
+
 def setup_style(root):
     st = ttk.Style(root)
     st.theme_use("clam")
@@ -2505,6 +2657,17 @@ def setup_style(root):
     root.option_add("*TCombobox*Listbox.selectForeground", C_ON_ACC)
     root.option_add("*TCombobox*Listbox.font", FONT)
     root.configure(bg=C_BAR)
+    st.configure("Box.TFrame", background=C_PANEL, borderwidth=1, relief="solid", bordercolor=C_BORDER,
+                 padding=4)
+    global ROUNDED
+    try:
+        ROUNDED = _BOOT.get("rounded", True) and apply_round_style(root, st)
+    except Exception as e:                  # 古い Tk など: 四角いまま使う
+        ROUNDED = False
+        print("round style:", e)
+
+
+ROUNDED = False
 
 
 class FlowBar(ttk.Frame):
@@ -2733,7 +2896,10 @@ class App:
             return c
 
         self.load_icons()
-        g_play = G()
+        g_play0 = G()
+        # 再生・録音のボタンはフチで囲んでひとまとめにする
+        g_play = ttk.Frame(g_play0, style="Box.TFrame", padding=(int(5 * self.S), int(4 * self.S)))
+        g_play.pack()
         b = self.icon_button(g_play, "to_start", "⏮", self.to_start)
         b.pack(side="left")
         Tooltip(b, tr("先頭へ (Home / Enter)"))
