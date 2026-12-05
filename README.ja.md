@@ -14,6 +14,11 @@ MIDI パッドからの録音や、自分の WAV を割り当てるドラムサ�
 
 <p align="center"><img src="docs/screenshot-main-ja.png" width="820" alt="Tsucchi のメイン画面"></p>
 
+## タップ拍子の使い方 (動画)
+
+https://github.com/user-attachments/assets/88ee749d-2cc6-4e96-989b-987d8608eb57
+
+
 ## できること
 
 **打ち込み**

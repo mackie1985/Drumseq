@@ -15,6 +15,12 @@ Try Tap Meter in your browser: https://mackie1985.github.io/Drumseq/
 
 <p align="center"><img src="docs/screenshot-main-en.png" width="820" alt="Tsucchi main window"></p>
 
+## How Tap Meter works (video)
+
+<!-- EN_VIDEO: ここに英語の動画の URL (https://github.com/user-attachments/assets/...) を入れる -->
+Watch it on the website: https://mackie1985.github.io/Drumseq/
+
+
 ## What it does
 
 **Programming**
