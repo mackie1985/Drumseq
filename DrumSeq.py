@@ -1055,6 +1055,36 @@ class MidiIn:
         self.key = None
 
 
+class TempoTap:
+    """テンポだけのタップ。間隔が急に変わったら (±30%) そこから数え直すので、ずれてもすぐ戻る"""
+    RESET = 2.0
+
+    def __init__(self):
+        self.times = []
+
+    def tap(self, t):
+        """(BPM か None, 数えているタップ数, 数え直したか)"""
+        reset = False
+        if self.times and t - self.times[-1] > self.RESET:
+            self.times = []
+        self.times.append(t)
+        iv = [b - a for a, b in zip(self.times, self.times[1:])]
+        if len(iv) >= 4:
+            ref = sorted(iv[:-2])[(len(iv) - 2) // 2]
+            d1, d2 = iv[-1] / ref - 1, iv[-2] / ref - 1
+            if abs(d1) > 0.45:                          # 叩き損ね・二度打ち: そこから数え直す
+                self.times = self.times[-1:]
+                reset = True
+            elif abs(d1) > 0.08 and abs(d2) > 0.08 and d1 * d2 > 0:
+                self.times = self.times[-3:]            # 2回続けて同じ向きにずれた: テンポが変わった
+                reset = True
+        self.times = self.times[-7:]
+        n = len(self.times)
+        if n < 3:
+            return None, n, reset
+        return 60.0 * (n - 1) / (self.times[-1] - self.times[0]), n, reset
+
+
 class TapTempo:
     """タップからテンポと拍子を求める。
     ・全部同じ間隔で叩いた場合 … 1タップ = 4分音符。1拍目 (Shift / 強く / 別のパッド) の周期が分子、分母は4
@@ -1966,7 +1996,7 @@ C_PANEL = "#1e2128"
 C_BAR = "#1b1e24"
 C_FIELD = "#242832"
 C_BORDER = "#363b46"
-C_BEAT_A, C_BEAT_B = "#1f2229", "#1b1e24"
+C_BEAT_A, C_BEAT_B = "#252932", "#181a1f"
 C_SELROW = "#262d39"
 C_STEP, C_BEAT, C_MEAS = "#2b3038", "#464d5b", "#8c95a8"
 C_ACC = "#ff8a3d"
@@ -2031,19 +2061,20 @@ HELP = """■ 打ち込み (グリッド)
   (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
 ■ タップテンポ
-  2ボタン式: 1拍目は「TAP 1」(J キー)、それ以外は「TAP」(F キー)。キックとスネアのように左右の手で叩くと確実です。
-  ほかに T キー (Shift+T で1拍目)、MIDI キーボードやパッドも使えます (再生 → MIDI入力 で選択)
-  MIDI パッドは「再生 → MIDI入力 → 1拍目にするパッドを登録」で、そのパッドが TAP 1、ほかが TAP になります
-  ステップ入力: 「ステップ」ボタン (K キー) を押し、1小節分を J (まとまりの頭) と F (それ以外) で入れて Enter。
-    リズムは関係ありません。例: J F F J F F J F → 4/4 (3+3+2)、J F F J F F J F F J F → 3+3+3+2/8。
-    1打 = 8分音符 (Tab で 16分に切替)。BackSpace で1つ戻す、Esc でやめる。MIDI パッドでも入力できます。
-  (登録しなければ強く叩いた音を1拍目と判定)。ステータスバーの ●・ は、どのタップを頭と判定したかです
-  3回以上タップするとテンポが決まります (2.5秒あくとやり直し)。
-  1拍目だけ Shift+クリック / Shift+T、MIDI なら1拍目を一番強く叩くか別のパッド (低い音) を叩くと、
-  2小節ぶん叩いたところで拍子も自動で設定されます。
-  変拍子: 7/8 を 2+2+3 のように「まとまりの頭」だけ叩くと、分母8の拍子として判定します
-  (1拍目の区別がなくても、間隔の並びのくり返しから分かります)。
-  全部を均等に叩いた場合は、1タップ = 4分音符として 5/4・7/4 などになります。
+  「TAP テンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。
+  MIDI パッドは、TAP テンポを1回押して「タップ中」になってから叩いたときだけテンポに使います
+  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。
+  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。
+
+■ 拍子とまとまりの入力
+  「TAP 拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を
+  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。
+  手を止めると決定します (TAP 拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。
+  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8
+  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。
+  MIDI パッドは、TAP 拍子を押して入力を始めてから叩いたときだけ使います。
+  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。
+  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。
 
 ■ その他
   Space … 再生 / 停止   Home … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し
@@ -2201,12 +2232,17 @@ class App:
 
         self.midi = MidiOut()
         self.midi_in = MidiIn(self.midi.cm)
-        self.learn_head = False
+        self.learn_pad = None
+        self.tap_last = None
+        self._tap_after = None
+        self.step_first_note = None
+        self._step_after = None
         self.step_on = False
         self.step_taps = []
         self.step_unit = 8
         self.last_midi = None
         self.tapper = TapTempo()
+        self.tempo_tap = TempoTap()
         self.engine = None          # AudioEngine
         self.vst = None             # pedalboard plugin
         self.vst_name = ""
@@ -2306,13 +2342,10 @@ class App:
         lbl(g_tempo, "テンポ", 0)
         self.tempo_var = tk.StringVar()
         spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
-        self.tap1_btn = ttk.Button(g_tempo, text="TAP 1", width=6, takefocus=0, style="Accent.TButton")
-        self.tap1_btn.pack(side="left", padx=(6, 0))
-        self.tap1_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=True), "break")[1])
-        self.tap_btn = ttk.Button(g_tempo, text="TAP", width=5, takefocus=0)
-        self.tap_btn.pack(side="left", padx=(3, 0))
-        self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter(), strong=bool(e.state & 0x1)),
-                                                        "break")[1])
+        self.tap_btn = ttk.Button(g_tempo, text="TAP テンポ", width=9, takefocus=0, style="Accent.TButton")
+        self.tap_btn.pack(side="left", padx=(6, 0))
+        self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter()), "break")[1])
+        Tooltip(self.tap_btn, "タップテンポ (T キー)。4分音符で叩きます。押している間は MIDI パッドでも叩けます")
         g_meter = G()
         lbl(g_meter, "拍子", 0)
         self.num_var = tk.StringVar()
@@ -2332,9 +2365,11 @@ class App:
         gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
-        self.step_btn = ttk.Button(g_meter, text="ステップ", width=7, takefocus=0, command=self.step_toggle)
-        self.step_btn.pack(side="left", padx=(4, 0))
-        Tooltip(self.step_btn, "拍子とまとまりをステップ入力 (K キー)。J=まとまりの頭 / F=それ以外 → Enter で決定")
+        self.meter_btn = ttk.Button(g_meter, text="TAP 拍子", width=9, takefocus=0, style="Accent.TButton",
+                                    command=self.meter_btn_click)
+        self.meter_btn.pack(side="left", padx=(6, 0))
+        Tooltip(self.meter_btn, "拍子とまとまりの入力を始める。J (またはパッド) = まとまりの頭、F = それ以外。"
+                                "手を止めるか、もう一度押すと決定")
         self.sec_var = tk.StringVar()
         ttk.Label(g_meter, textvariable=self.sec_var, style="Dim.TLabel").pack(side="left", padx=(6, 0))
         g_meas = G()
@@ -2454,18 +2489,17 @@ class App:
                 "<KeyPress-p>": lambda: self.set_mode("pencil"), "<KeyPress-s>": lambda: self.set_mode("select"),
                 "<Left>": lambda: self.nudge(-1), "<Right>": lambda: self.nudge(1),
                 "<Up>": lambda: self.vel_sel(5), "<Down>": lambda: self.vel_sel(-5),
-                "<KeyPress-t>": lambda: self.do_tap(time.perf_counter(), strong=False),
-                "<KeyPress-T>": lambda: self.do_tap(time.perf_counter(), strong=True),
-                "<KeyPress-j>": lambda: self.do_tap(time.perf_counter(), strong=True),
-                "<KeyPress-f>": lambda: self.do_tap(time.perf_counter(), strong=False),
-                "<KeyPress-k>": self.step_toggle}
+                "<KeyPress-t>": lambda: self.do_tap(time.perf_counter()),
+                "<KeyPress-T>": lambda: self.do_tap(time.perf_counter()),
+                "<KeyPress-j>": lambda: self.step_add(True),
+                "<KeyPress-f>": lambda: self.step_add(False)}
         mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_any, "x": self.cut_any,
                 "v": self.paste_any, "d": self.dup_any, "a": self.select_all_any, "s": self.save,
                 "o": self.open_file, "n": self.new, "e": self.export_mid}
         for k, fn in keys.items():
             r.bind_all(k, self._key(fn))
         # 数字の欄に入力中でも、タップ・再生・モード切替のキーはグリッドに戻して実行する
-        passthru = ("<space>", "<KeyPress-t>", "<KeyPress-T>", "<KeyPress-j>", "<KeyPress-f>", "<KeyPress-k>",
+        passthru = ("<space>", "<KeyPress-t>", "<KeyPress-T>", "<KeyPress-j>", "<KeyPress-f>",
                     "<KeyPress-p>", "<KeyPress-s>")
         for w in self._fields:
             for k in passthru:
@@ -2939,19 +2973,16 @@ class App:
         elif self.out[0] == "midi":
             self.preview_raw(self.song.out_note(n), v)
 
-    # ------------------------------------------------ タップテンポ
+    # ------------------------------------------------ タップテンポ (テンポだけ)
     def do_tap(self, t, strong=None, note=None, vel=None):
+        """TAP ボタン / T キー。押すとタップ中になり、2秒あくまでは MIDI パッドもタップとして数える"""
         if self.step_on:
-            self.step_add(strong, note, vel)
-            return
-        bpm, num, den, n = self.tapper.tap(t, strong, note, vel)
-        if n == 1:
-            self.status("タップ: あと2回以上 … (1拍目を「TAP 1」/ J キーで叩くと拍子も判定)")
-            self.flash_tap()
-            return
+            self.step_toggle(False)
+        self.tap_last = t
+        self._tap_end_timer()
+        bpm, n, reset = self.tempo_tap.tap(t)
         if bpm is None:
-            self.status("タップ: %d回 …" % n)
-            self.flash_tap()
+            self.status("タップ: あと%d回 … (4分音符で叩いてください)" % (3 - n))
             return
         s = self.song
         bpm = clamp(bpm, 20, 400)
@@ -2960,72 +2991,80 @@ class App:
             s.tempo = float(bpm)
             self.set_dirty()
         self.tempo_var.set("%g" % bpm)
-        msg = "タップ: %g BPM (%d回)" % (bpm, n)
-        if self.tapper.pending:
-            msg += "  まとまり判定中…"
-        if num:
-            nd = den or s.den
-            if (num, nd) != (s.num, s.den):
-                self.num_var.set(str(num))
-                self.den_var.set(str(nd))
-                self.on_ts()
-                msg += "  拍子を %d/%d にしました" % (num, nd)
-            else:
-                msg += "  拍子 %d/%d" % (num, nd)
-            g = self.tapper.groups
-            if g and len(g) > 1:
-                msg += " (%sで %s)" % (self.tapper.unit_name, "+".join(str(x) for x in g))
-                if s.group_unit(g) and g != s.grouping:      # グリッドの拍の線もまとまりに合わせる
-                    s.grouping = list(g)
-                    self.group_var.set("+".join(map(str, g)))
-                    self.set_dirty()
-                    self.redraw_all()
-        self.status(msg)
-        self.flash_tap()
+        self.status("タップ: %g BPM (%d回)%s" % (bpm, n, "  (間隔が変わったので数え直しました)" if reset else ""))
+
+    def tapping(self, t=None):
+        t = time.perf_counter() if t is None else t
+        return self.tap_last is not None and t - self.tap_last <= TempoTap.RESET
+
+    def _tap_end_timer(self):
+        if getattr(self, "_tap_after", None):
+            try:
+                self.root.after_cancel(self._tap_after)
+            except Exception:
+                pass
+        self.tap_btn.state(["pressed"])
+        self._tap_after = self.root.after(int(TempoTap.RESET * 1000) + 50, self._tap_end)
+
+    def _tap_end(self):
+        self._tap_after = None
+        self.tap_last = None
+        self.tap_btn.state(["!pressed"])
+
+    def flash(self, b):
+        b.state(["pressed"])
+        self.root.after(90, lambda: b.state(["!pressed"]))
 
     # ------------------------------------------------ 拍子とまとまりのステップ入力
+    STEP_WAIT = 1800        # 手を止めてからこの時間 (ms) で決定
+
     def step_toggle(self, on=None):
         on = (not self.step_on) if on is None else on
+        self._step_cancel_timer()
         self.step_on = on
         self.step_taps = []
+        self.step_first_note = None
+        self.meter_btn.state(["pressed"] if on else ["!pressed"])
         if on:
+            if self.tap_last is not None:
+                self._tap_end()
             self.step_unit = 16 if self.song.den == 16 else 8
-            self.step_btn.state(["pressed"])
             self.step_show()
         else:
-            self.step_btn.state(["!pressed"])
-            self.status("ステップ入力をやめました")
+            self.status("拍子の入力をやめました")
+
+    def _step_cancel_timer(self):
+        if getattr(self, "_step_after", None):
+            try:
+                self.root.after_cancel(self._step_after)
+            except Exception:
+                pass
+            self._step_after = None
+
+    def meter_btn_click(self):
+        if self.step_on and self.step_taps:
+            self.step_commit()
+        else:
+            self.step_toggle()
 
     def step_unit_toggle(self):
         self.step_unit = 16 if self.step_unit == 8 else 8
         self.step_show()
-
-    def step_heads(self):
-        st = self.step_taps
-        if not st:
-            return []
-        flags = [x[0] for x in st]
-        if all(f is None for f in flags):
-            notes = [x[1] for x in st]
-            if len(set(notes)) >= 2:          # 2つのパッド: 最初に叩いたパッドが頭
-                return [x == notes[0] for x in notes]
-            vels = [x[2] or 0 for x in st]
-            if max(vels) - min(vels) >= 15:   # 1つのパッド: 強く叩いたものが頭
-                th = (max(vels) + min(vels)) / 2.0
-                return [v >= th for v in vels]
-            return [i == 0 for i in range(len(st))]
-        return self.tapper._strong_list(flags, [x[1] for x in st], [x[2] for x in st])
+        self._step_arm()
 
     def step_groups(self):
-        h = self.step_heads()
+        """●・ の並び → まとまり。2小節以上続けて叩いたときは、くり返しの1回分にする"""
+        h = [True] + [bool(x) for x in self.step_taps[1:]] if self.step_taps else []
         if not h:
             return []
-        h = [True] + list(h[1:])              # 先頭は必ずまとまりの頭
         idx = [i for i, f in enumerate(h) if f] + [len(h)]
         g = [b - a for a, b in zip(idx, idx[1:])]
-        for p in range(1, len(g)):            # 2小節以上続けて入れた場合は1回分にまとめる
-            if len(set(g[:p])) > 1 and len(g) % p == 0 and g == g[:p] * (len(g) // p):
-                return g[:p]
+        closed, last = g[:-1], g[-1]
+        for p in range(2, len(closed) // 2 + 1):
+            pat = closed[:p]
+            if len(set(pat)) > 1 and all(closed[i] == pat[i % p] for i in range(len(closed))) \
+                    and last <= pat[len(closed) % p]:
+                return pat
         return g
 
     def step_meter(self, g):
@@ -3041,37 +3080,52 @@ class App:
         return n, u, grp
 
     def step_show(self):
-        h = self.step_heads()
-        strip = "".join("●" if (f or i == 0) else "・" for i, f in enumerate(h)) or "(まだ空)"
-        msg = "ステップ入力 [%d分単位・Tabで切替]: %s" % (self.step_unit, strip)
+        h = ["●" if (i == 0 or f) else "・" for i, f in enumerate(self.step_taps)]
+        msg = "拍子の入力 [%d分単位・Tabで切替]: %s" % (self.step_unit, "".join(h[-40:]) or "(まだ空)")
         g = self.step_groups()
         if g:
             num, den, grp = self.step_meter(g)
             msg += "  → %d/%d" % (num, den) + (" (%s)" % "+".join(map(str, grp)) if grp else "")
-        msg += "    J=頭 F=それ以外  Enter=決定  BackSpace=1つ戻す  Esc=やめる"
+            msg += "    手を止めると決定 (TAP 拍子 / Enter ですぐ決定、BackSpace 1つ戻す、Esc やめる)"
+        else:
+            msg += "    J (またはパッド) = まとまりの頭   F = それ以外"
         self.status(msg)
 
-    def step_add(self, strong, note, vel):
-        if strong is None and note is not None:
-            head = self.cfg.get("tap_head_note")
-            if head is not None:
-                strong = note == head
-        if len(self.step_taps) >= 64:
-            return
-        self.step_taps.append((strong, note, vel))
+    def _step_arm(self):
+        self._step_cancel_timer()
+        if self.step_on and self.step_taps:
+            self._step_after = self.root.after(self.STEP_WAIT, self.step_commit)
+
+    def step_add(self, head):
+        """J / F / 頭パッド / 刻みパッド。押すと拍子の入力が始まる"""
+        if not self.step_on:
+            self.step_toggle(True)
+        if len(self.step_taps) < 64:
+            self.step_taps.append(bool(head))
         self.step_show()
-        b = self.tap1_btn if self.step_heads()[-1] else self.tap_btn
-        b.state(["pressed"])
-        self.root.after(90, lambda: b.state(["!pressed"]))
+        self._step_arm()
+
+    def step_back(self):
+        if self.step_taps:
+            self.step_taps.pop()
+        self.step_show()
+        self._step_arm()
 
     def step_commit(self):
+        self._step_after = None
+        if not self.step_on:
+            return
         g = self.step_groups()
         if not g:
-            self.status("ステップ入力: J (頭) と F (それ以外) で1小節分を入れてから Enter を押してください")
+            self.step_toggle(False)
             return
         num, den, grp = self.step_meter(g)
+        self.step_on = False
+        self.step_taps = []
+        self.meter_btn.state(["!pressed"])
+        self._step_cancel_timer()
         if num > 32:
-            self.status("ステップ入力: 長すぎます (1小節 32 まで)")
+            self.status("拍子の入力: 長すぎます (1小節 32 まで)")
             return
         s = self.song
         self.stop()
@@ -3079,9 +3133,6 @@ class App:
         s.set_meter(num, den)
         if grp:
             s.grouping = grp
-        self.step_on = False
-        self.step_taps = []
-        self.step_btn.state(["!pressed"])
         self.start_tick = s.bar_start(s.bar_at(self.start_tick))
         self.sel = None
         self.set_dirty()
@@ -3089,38 +3140,31 @@ class App:
         self.focus_changed()
         self.status("拍子を %s にしました" % s.meter_label(s.meter_key(s.focus_bar)))
 
-    def tap_strip(self):
-        """最近のタップの「頭」判定を ●・ で表す"""
-        tp = self.tapper
-        heads = tp._strong_list([x[1] for x in tp.taps], [x[2] for x in tp.taps], [x[3] for x in tp.taps])
-        if not heads:
-            return ""
-        return "   " + "".join("●" if h else "・" for h in heads[-24:])
-
-    def flash_tap(self):
-        strip = self.tap_strip()
-        if strip and not self.status_var.get().endswith(strip):
-            self.status(self.status_var.get() + strip)
-        b = self.tap1_btn if self.tapper.taps and self.tapper.taps[-1][1] else self.tap_btn
-        b.state(["pressed"])
-        self.root.after(90, lambda: b.state(["!pressed"]))
-
     def poll_midi_in(self):
         try:
             q = self.midi_in.q
             while q:
                 t, note, vel = q.popleft()
                 self.last_midi = (note, vel)
-                if self.learn_head:                     # 1拍目のパッドを登録
-                    self.learn_head = False
-                    self.cfg["tap_head_note"] = note
+                if self.learn_pad:                      # パッドの登録
+                    key, self.learn_pad = self.learn_pad, None
+                    other = "tap_sub_note" if key == "tap_head_note" else "tap_head_note"
+                    if self.cfg.get(other) == note:
+                        self.cfg.pop(other, None)
+                    self.cfg[key] = note
                     save_config(self.cfg)
-                    self.status("ノート %d のパッドを1拍目 (TAP 1) にしました。ほかのパッドは TAP になります" % note)
+                    self.status("ノート %d のパッドを「%s」にしました" % (note, "頭 ●" if key == "tap_head_note" else "刻み ・"))
                     continue
-                head = self.cfg.get("tap_head_note")
-                if head is not None:
-                    self.do_tap(t, note == head, note, vel)
-                else:
+                # パッドは、画面で TAP / ● 頭・「・」を押して入力を始めたときだけ使う
+                # (ふだんパッドを叩いてもテンポや拍子は変わらない)
+                if self.step_on:
+                    head, sub = self.cfg.get("tap_head_note"), self.cfg.get("tap_sub_note")
+                    if head is None and sub is None:    # 登録なし: 入力中に最初に叩いたパッドが「頭」
+                        if self.step_first_note is None:
+                            self.step_first_note = note
+                        head = self.step_first_note
+                    self.step_add(note == head if head is not None else note != sub)
+                elif self.tapping(t):
                     self.do_tap(t, None, note, vel)
         finally:
             self.root.after(15, self.poll_midi_in)
@@ -3142,22 +3186,30 @@ class App:
         if not devs:
             mm.add_command(label="(MIDI入力が見つかりません)", state="disabled")
         mm.add_separator()
-        head = self.cfg.get("tap_head_note")
-        mm.add_command(label="1拍目 (TAP 1) にするパッドを登録… (次に叩いたパッド)", command=self.start_learn_head)
-        mm.add_command(label="パッドの登録を解除して強弱で判定" + ("" if head is None else " (今: ノート %d)" % head),
-                       command=self.clear_head_pad, state="normal" if head is not None else "disabled")
+        head, sub = self.cfg.get("tap_head_note"), self.cfg.get("tap_sub_note")
+        cur = lambda v: "" if v is None else " (今: ノート %d)" % v
+        mm.add_command(label="拍子の入力:「頭 ●」にするパッドを登録…" + cur(head),
+                       command=lambda: self.start_learn_pad("tap_head_note"))
+        mm.add_command(label="拍子の入力:「刻み ・」にするパッドを登録…" + cur(sub),
+                       command=lambda: self.start_learn_pad("tap_sub_note"))
+        mm.add_command(label="パッドの登録を解除", command=self.clear_head_pad,
+                       state="normal" if head is not None or sub is not None else "disabled")
+
+    def start_learn_pad(self, key):
+        if not self.midi_in.key:
+            messagebox.showinfo(APP, "先に「再生 → MIDI入力」で MIDI 入力を選んでください")
+            return
+        self.learn_pad = key
+        self.status("「%s」にしたいパッドを叩いてください…" % ("頭 ●" if key == "tap_head_note" else "刻み ・"))
 
     def start_learn_head(self):
-        if not self.midi_in.key:
-            messagebox.showinfo(APP, "先に「再生 → MIDI入力 (タップテンポ)」で MIDI 入力を選んでください")
-            return
-        self.learn_head = True
-        self.status("1拍目 (TAP 1) にしたいパッドを叩いてください…")
+        self.start_learn_pad("tap_head_note")
 
     def clear_head_pad(self):
         self.cfg.pop("tap_head_note", None)
+        self.cfg.pop("tap_sub_note", None)
         save_config(self.cfg)
-        self.status("パッドの登録を解除しました。強く叩いた音を1拍目として判定します")
+        self.status("パッドの登録を解除しました。拍子の入力中は、最初に叩いたパッドが「頭」になります")
 
     def set_midi_in(self, key, quiet=False):
         if key is None:
@@ -3800,9 +3852,7 @@ class App:
 
     def delete_any(self):
         if self.step_on:
-            if self.step_taps:
-                self.step_taps.pop()
-            self.step_show()
+            self.step_back()
             return
         if self.selnotes:
             self.delete_notes()
