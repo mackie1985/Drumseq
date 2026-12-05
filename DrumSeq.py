@@ -1996,10 +1996,10 @@ C_PANEL = "#1e2128"
 C_BAR = "#1b1e24"
 C_FIELD = "#242832"
 C_BORDER = "#363b46"
-C_BEAT_A, C_BEAT_B = "#1b1d23", "#2a2e38"
+C_BEAT_A, C_BEAT_B = "#23262d", "#2f333d"
 C_SELROW = "#262d39"
 C_STEP, C_BEAT, C_MEAS = "#0f1114", "#6a7385", "#b4bccc"
-C_ROWLINE = "#121418"
+C_ROWLINE = "#15171b"
 C_ACC = "#ff8a3d"
 C_SELRUL = "#3a2d22"
 C_TEXT, C_DIM = "#e6e8ec", "#9aa1ad"
@@ -2234,6 +2234,7 @@ class App:
         self.midi = MidiOut()
         self.midi_in = MidiIn(self.midi.cm)
         self.learn_pad = None
+        self.row_drag = None
         self.tap_last = None
         self._tap_after = None
         self.step_first_note = None
@@ -2472,6 +2473,8 @@ class App:
             self.header.bind("<ButtonPress-%d>" % b, self.h_menu)
         g.bind("<Motion>", self.g_hover)
         self.header.bind("<ButtonPress-1>", self.h_press)
+        self.header.bind("<B1-Motion>", self.h_drag)
+        self.header.bind("<ButtonRelease-1>", self.h_release)
         self.ruler.bind("<ButtonPress-1>", self.r_press)
         self.ruler.bind("<B1-Motion>", self.r_drag)
         self.ruler.bind("<ButtonRelease-1>", self.r_release)
@@ -3929,17 +3932,62 @@ class App:
         if i is None:
             return
         n = self.song.rows[i]
+        self.row_drag = None
         if e.x >= self.HW - 30 * self.S:
             self.song.mute ^= {n}
             self.set_dirty()
             self.draw_header()
             return
         self.sel_row = n
+        self.row_drag = {"from": i, "y": e.y, "to": None}
         self.preview(n, self.vget(self.v_norm, 100))
         self.draw_overlays()
         self.draw_header()
         self.draw_lane()
         self.draw_lanelbl()
+
+    # 左の音色の行をドラッグで並べ替え
+    def h_drag(self, e):
+        d = getattr(self, "row_drag", None)
+        if not d:
+            return
+        if d["to"] is None and abs(e.y - d["y"]) < self.RH * 0.4:
+            return
+        h = self.header
+        if e.y < 0:                                  # 端まで行ったらスクロール
+            self.yview("scroll", -1, "units")
+        elif e.y > h.winfo_height():
+            self.yview("scroll", 1, "units")
+        n = len(self.song.rows)
+        to = int(clamp(round(h.canvasy(e.y) / self.RH), 0, n))   # 行と行の間 (0〜n)
+        d["to"] = to
+        h.config(cursor="sb_v_double_arrow")
+        h.delete("dragmark")
+        y = to * self.RH
+        h.create_rectangle(0, d["from"] * self.RH, self.HW, (d["from"] + 1) * self.RH,
+                           outline=C_ACC, width=1, tags="dragmark")
+        h.create_line(0, y, self.HW, y, fill=C_ACC, width=3, tags="dragmark")
+        self.status("%s を移動: 離したところに入ります" % self.song.row_name(self.song.rows[d["from"]]))
+
+    def h_release(self, e):
+        d, self.row_drag = getattr(self, "row_drag", None), None
+        h = self.header
+        h.delete("dragmark")
+        h.config(cursor="")
+        if not d or d["to"] is None:
+            return
+        i, to = d["from"], d["to"]
+        if to > i:
+            to -= 1
+        if to == i:
+            self.draw_header()
+            return
+        self.push_undo()
+        r = self.song.rows
+        r.insert(to, r.pop(i))
+        self.set_dirty()
+        self.redraw_all()
+        self.status("%s を %d 行目に移動しました" % (self.song.row_name(r[to]), to + 1))
 
     def h_menu(self, e):
         i = self.h_row(e)
