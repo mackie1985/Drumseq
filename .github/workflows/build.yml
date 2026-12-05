@@ -80,7 +80,7 @@ jobs:
           esac
           pyinstaller --noconfirm --clean --onefile --windowed --name Tsucchi \
             --add-data "assets/icon.png:assets" \
-            --collect-all pedalboard $EXTRA \
+            $EXTRA \
             DrumSeq.py
 
       - name: パッケージ (Windows)
