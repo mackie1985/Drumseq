@@ -16,7 +16,7 @@ Tsucchi — Simple Drum Seq
   どれも入っていなくても、打ち込み・保存・MIDI書き出しはできます。
   Linux で tkinter が無い場合は  sudo apt install python3-tk  などで入れてください。
 """
-import sys, os, json, time, threading, heapq, random, copy, struct, base64, bisect, wave
+import sys, os, json, time, threading, heapq, random, copy, struct, base64, bisect, wave, math
 from collections import deque
 
 IS_WIN, IS_MAC = sys.platform == "win32", sys.platform == "darwin"
@@ -149,10 +149,17 @@ def save_config(c):
 
 # ================================================================ データ
 class Song:
+    """曲のデータ。拍子とテンポは小節ごとに変えられる。
+    meters = {小節: {"seq": [(分子, 分母), ...], "grouping": [...]}}  seq は次の変更までくり返す並び
+    tempos = {小節: BPM}   (どちらも 0 小節目は必ずある)
+    num / den / tempo / grouping は focus_bar (カーソルのある小節) を含む区間の値として読み書きできる"""
+
     def __init__(self):
-        self.tempo = 120.0
-        self.num, self.den = 4, 4
-        self.measures = 16
+        self.meters = {0: {"seq": [(4, 4)], "grouping": []}}
+        self.tempos = {0: 120.0}
+        self._measures = 16
+        self._bars = None
+        self.focus_bar = 0
         self.rows = list(DEFAULT_ROWS)
         self.kit = 0
         self.swing = 50
@@ -164,48 +171,204 @@ class Song:
         self.outmap = {}         # 行 -> 実際に送るノート番号 (ドラムマップ)。無ければ行の番号そのまま
         self.names = {}          # 行 -> 表示名 (自分で付けた名前)
         self.map_name = "GM (標準)"
-        self.grouping = []       # 拍のまとまり (例 [3,3,2])。空なら均等な拍
 
-    def tpm(self):
-        return PPQ * 4 * self.num // self.den
+    # ---- 小節・拍子・テンポ
+    @property
+    def measures(self):
+        return self._measures
+
+    @measures.setter
+    def measures(self, v):
+        self._measures = max(1, int(v))
+        self._bars = None
+
+    def touch_meter(self):
+        self._bars = None
+        self.rev += 1
+
+    def meter_key(self, bar):
+        return max(k for k in self.meters if k <= max(0, bar))
+
+    def meter_of(self, bar):
+        """(分子, 分母, まとまり) 。まとまりは拍子が1種類の区間だけ"""
+        k = self.meter_key(bar)
+        e = self.meters[k]
+        seq = e["seq"]
+        num, den = seq[(bar - k) % len(seq)]
+        return num, den, (list(e.get("grouping") or []) if len(seq) == 1 else [])
+
+    def bar_len(self, bar):
+        num, den, _ = self.meter_of(bar)
+        return PPQ * 4 * num // den
+
+    def bars(self):
+        """各小節の頭の tick (小節数+1 個。最後は曲の終わり)"""
+        if self._bars is None or len(self._bars) != self._measures + 1:
+            out = [0]
+            for b in range(self._measures):
+                out.append(out[-1] + self.bar_len(b))
+            self._bars = out
+        return self._bars
+
+    def bar_at(self, t):
+        i = bisect.bisect_right(self.bars(), t) - 1
+        return int(clamp(i, 0, self._measures - 1))
+
+    def bar_start(self, b):
+        return self.bars()[int(clamp(b, 0, self._measures))]
 
     def total(self):
-        return self.tpm() * self.measures
+        return self.bars()[-1]
+
+    def tempo_key(self, bar):
+        return max(k for k in self.tempos if k <= max(0, bar))
+
+    def tempo_at_bar(self, bar):
+        return self.tempos[self.tempo_key(bar)]
+
+    def tempo_at(self, t):
+        return self.tempo_at_bar(self.bar_at(t))
+
+    def tpm(self):
+        """カーソルのある小節の長さ (tick)"""
+        return self.bar_len(self.focus_bar)
+
+    # カーソルのある区間の値として読み書き (ツールバー用)
+    @property
+    def tempo(self):
+        return self.tempo_at_bar(self.focus_bar)
+
+    @tempo.setter
+    def tempo(self, v):
+        self.tempos[self.tempo_key(self.focus_bar)] = float(v)
+        self.rev += 1
+
+    @property
+    def num(self):
+        return self.meter_of(self.focus_bar)[0]
+
+    @property
+    def den(self):
+        return self.meter_of(self.focus_bar)[1]
+
+    def set_meter(self, num, den):
+        """カーソルのある区間の拍子を1種類に変える"""
+        self.meters[self.meter_key(self.focus_bar)] = {"seq": [(int(num), int(den))], "grouping": []}
+        self.touch_meter()
+
+    @property
+    def grouping(self):
+        return self.meter_of(self.focus_bar)[2]
+
+    @grouping.setter
+    def grouping(self, g):
+        e = self.meters[self.meter_key(self.focus_bar)]
+        if len(e["seq"]) == 1:
+            e["grouping"] = list(g)
+            self.rev += 1
+
+    def is_cycle(self, bar=None):
+        return len(self.meters[self.meter_key(self.focus_bar if bar is None else bar)]["seq"]) > 1
+
+    def set_meter_at(self, bar, seq, grouping=None):
+        self.meters[int(bar)] = {"seq": [(int(n), int(d)) for n, d in seq], "grouping": list(grouping or [])}
+        self.touch_meter()
+
+    def set_tempo_at(self, bar, bpm):
+        self.tempos[int(bar)] = float(bpm)
+        self.rev += 1
+
+    def remove_changes_at(self, bar):
+        if bar > 0:
+            self.meters.pop(bar, None)
+            self.tempos.pop(bar, None)
+            self.touch_meter()
+
+    def meter_label(self, bar):
+        """拍子の表記。まとまりが分母の音符単位なら「3+3+2+2/8」のように足し算で書く"""
+        e = self.meters[bar]
+        g = e.get("grouping") or []
+        if g and len(e["seq"]) == 1:
+            num, den = e["seq"][0]
+            if sum(g) == num:
+                return "%s/%d" % ("+".join(map(str, g)), den)
+            return "%d/%d (%s)" % (num, den, "+".join(map(str, g)))
+        return " ".join("%d/%d" % nd for nd in e["seq"])
+
+    def insert_bars(self, at, n):
+        """at 小節目の前に n 小節入れる (入れた小節は前の区間の拍子・テンポ)"""
+        t0 = self.bar_start(at)
+        for name in ("meters", "tempos"):
+            d = getattr(self, name)
+            setattr(self, name, {(k + n if (k >= at and k > 0) else k): v for k, v in d.items()})
+        self.measures = self._measures + n
+        self.touch_meter()
+        self.shift(t0, self.bar_start(at + n) - t0)
+
+    def delete_bars(self, a, b):
+        """a〜b-1 小節を消して詰める。b 小節目の拍子・テンポは a 小節目に引き継ぐ"""
+        ta, tb = self.bar_start(a), self.bar_start(b)
+        kb = self.meter_key(b)
+        keep_m = copy.deepcopy(self.meters[kb])
+        phase = (b - kb) % len(keep_m["seq"])
+        keep_m["seq"] = keep_m["seq"][phase:] + keep_m["seq"][:phase]      # 並びの続きから
+        keep_t = self.tempo_at_bar(b)
+        self.clear_range(ta, tb)
+        self.shift(tb, -(tb - ta))
+        k = b - a
+        self.meters = {(x - k if x > b else x): v for x, v in self.meters.items() if not (a <= x <= b and x > 0)}
+        self.tempos = {(x - k if x > b else x): v for x, v in self.tempos.items() if not (a <= x <= b and x > 0)}
+        self.meters.setdefault(0, keep_m)
+        self.tempos.setdefault(0, keep_t)
+        self.measures = self._measures - k
+        self._bars = None
+        ka = self.meter_key(a)
+        cur = self.meters[ka]
+        ph = (a - ka) % len(cur["seq"])
+        if cur["seq"][ph:] + cur["seq"][:ph] != keep_m["seq"] or cur.get("grouping") != keep_m.get("grouping"):
+            self.meters[a] = keep_m                  # 消した後ろの拍子をそのまま続ける
+        if self.tempo_at_bar(a) != keep_t:
+            self.tempos[a] = keep_t
+        self.touch_meter()
 
     UNITS = (PPQ * 2, PPQ, PPQ // 2, PPQ // 4, PPQ // 8)    # 2分 4分 8分 16分 32分
 
-    def group_unit(self, g=None):
+    def group_unit(self, g=None, bar=None):
         """まとまり g の1単位の tick。1小節にきっちり収まらなければ None"""
-        g = self.grouping if g is None else g
-        if not g or self.tpm() % sum(g):
+        bar = self.focus_bar if bar is None else bar
+        g = self.meter_of(bar)[2] if g is None else g
+        L = self.bar_len(bar)
+        if not g or L % sum(g):
             return None
-        u = self.tpm() // sum(g)
+        u = L // sum(g)
         return u if u in self.UNITS else None
 
-    def beat_ticks(self):
-        """1小節の中の拍の頭 (tick)。まとまりが設定されていればその区切り"""
-        tpm = self.tpm()
-        g = self.grouping
-        u = self.group_unit()
+    def beat_ticks(self, bar=None):
+        """小節の中の拍の頭 (tick)。まとまりが設定されていればその区切り"""
+        bar = self.focus_bar if bar is None else bar
+        num, den, g = self.meter_of(bar)
+        L = PPQ * 4 * num // den
+        u = self.group_unit(g, bar)
         if u:
             acc, out = 0, []
             for x in g:
                 out.append(acc * u)
                 acc += x
             return out
-        beat = PPQ * 4 // self.den
-        return list(range(0, tpm, beat))
+        beat = PPQ * 4 // den
+        return list(range(0, L, beat))
 
     def snapshot(self):
-        return (copy.deepcopy(self.notes), self.measures, list(self.rows), dict(self.outmap), dict(self.names),
-                self.map_name)
+        return (copy.deepcopy(self.notes), self._measures, list(self.rows), dict(self.outmap), dict(self.names),
+                self.map_name, copy.deepcopy(self.meters), dict(self.tempos))
 
     def restore(self, s):
         self.notes = copy.deepcopy(s[0])
         self.measures = s[1]
         self.rows = list(s[2])
         self.outmap, self.names, self.map_name = dict(s[3]), dict(s[4]), s[5]
-        self.rev += 1
+        self.meters, self.tempos = copy.deepcopy(s[6]), dict(s[7])
+        self.touch_meter()
 
     # ---- ドラムマップ
     def out_note(self, n):
@@ -262,8 +425,10 @@ class Song:
         if self.swing <= 50:
             return t
         u = PPQ * 4 // self.swing_unit
-        p, m, k = 2 * u, self.tpm(), self.swing / 100.0
-        base = (t // m) * m
+        p, k = 2 * u, self.swing / 100.0
+        bs = self.bars()
+        i = int(clamp(bisect.bisect_right(bs, t) - 1, 0, len(bs) - 1))
+        base = bs[i]
         r = t - base
         pb = (r // p) * p
         ph = r - pb
@@ -290,22 +455,33 @@ class Song:
         return []
 
     def to_json(self):
-        j = {"app": APP, "version": 2, "tempo": self.tempo, "num": self.num, "den": self.den,
+        m0 = self.meters[0]["seq"][0]
+        j = {"app": APP, "version": 3,
+             "tempo": self.tempos[0], "num": m0[0], "den": m0[1],          # 古い版でも読めるように
+             "meters": [[k, [list(x) for x in e["seq"]], list(e.get("grouping") or [])]
+                        for k, e in sorted(self.meters.items())],
+             "tempos": [[k, v] for k, v in sorted(self.tempos.items())],
              "measures": self.measures, "rows": self.rows, "kit": self.kit,
              "swing": self.swing, "swing_unit": self.swing_unit, "mute": sorted(self.mute),
              "notes": {str(n): sorted([t, v] for t, v in d.items()) for n, d in self.notes.items() if d}}
         if self.vst:
             j["vst"] = self.vst
         j["drummap"] = self.map_json()
-        if self.grouping:
-            j["grouping"] = self.grouping
         return j
 
     @classmethod
     def from_json(cls, j):
         s = cls()
-        s.tempo = float(j.get("tempo", 120))
-        s.num, s.den = int(j.get("num", 4)), int(j.get("den", 4))
+        if j.get("meters"):
+            s.meters = {int(k): {"seq": [(int(a), int(b)) for a, b in seq], "grouping": [int(x) for x in g]}
+                        for k, seq, g in j["meters"]}
+            s.tempos = {int(k): float(v) for k, v in j.get("tempos", [[0, 120]])}
+        else:
+            s.meters = {0: {"seq": [(int(j.get("num", 4)), int(j.get("den", 4)))],
+                            "grouping": [int(x) for x in j.get("grouping", [])]}}
+            s.tempos = {0: float(j.get("tempo", 120))}
+        s.meters.setdefault(0, {"seq": [(4, 4)], "grouping": []})
+        s.tempos.setdefault(0, 120.0)
         s.measures = int(j.get("measures", 16))
         s.rows = [int(x) for x in j.get("rows", DEFAULT_ROWS)]
         s.kit = int(j.get("kit", 0))
@@ -313,7 +489,6 @@ class Song:
         s.swing_unit = int(j.get("swing_unit", 16))
         s.mute = set(int(x) for x in j.get("mute", []))
         s.vst = j.get("vst")
-        s.grouping = [int(x) for x in j.get("grouping", [])]
         dm = j.get("drummap")
         if dm:
             s.map_name = dm.get("name", s.map_name)
@@ -349,12 +524,21 @@ def _meta(typ, body):
 
 def build_smf(song, apply_swing=True, title="Tsucchi", mapped=True):
     tot = song.total()
-    us = int(round(60_000_000 / song.tempo))
-    dd = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4, 32: 5}.get(song.den, 2)
-    t0 = [(0, _meta(0x03, title.encode("utf-8"))),
-          (0, _meta(0x51, us.to_bytes(3, "big"))),
-          (0, _meta(0x58, bytes([song.num, dd, 24, 8]))),
-          (tot, _meta(0x2F, b""))]
+    bars = song.bars()
+    t0 = [(0, _meta(0x03, title.encode("utf-8")))]
+    for b, bpm in sorted(song.tempos.items()):                  # テンポの変化
+        if b < song.measures:
+            us = int(round(60_000_000 / bpm))
+            t0.append((bars[b], _meta(0x51, us.to_bytes(3, "big"))))
+    prev = None
+    for b in range(song.measures):                             # 拍子の変化
+        num, den, _ = song.meter_of(b)
+        if (num, den) != prev:
+            dd = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4, 32: 5}.get(den, 2)
+            t0.append((bars[b], _meta(0x58, bytes([num, dd, 24, 8]))))
+            prev = (num, den)
+    t0.sort(key=lambda e: e[0])
+    t0.append((tot, _meta(0x2F, b"")))
     ev = [(0, 0, _meta(0x03, b"Drums")), (0, 1, bytes([0xC0 | CH, song.kit & 0x7F]))]
     for n, d in song.notes.items():
         nn = song.out_note(n) if mapped else song.synth_note(n)
@@ -388,6 +572,7 @@ def parse_smf(data):
     if div & 0x8000:
         raise ValueError("SMPTE形式のタイムベースには対応していません")
     p, notes, tempo, ts = 8 + hl, [], None, None
+    tempos, sigs = [], []
     for _ in range(ntr):
         while p + 8 <= len(data) and data[p:p + 4] != b"MTrk":
             p += 8 + struct.unpack(">I", data[p + 4:p + 8])[0]
@@ -406,10 +591,14 @@ def parse_smf(data):
                 l2, q = _rd(data, q + 2)
                 body = data[q:q + l2]
                 q += l2
-                if typ == 0x51 and tempo is None and len(body) == 3:
-                    tempo = 60_000_000 / int.from_bytes(body, "big")
-                elif typ == 0x58 and ts is None and len(body) >= 2:
-                    ts = (body[0], 2 ** body[1])
+                if typ == 0x51 and len(body) == 3:
+                    tempos.append((t, 60_000_000 / int.from_bytes(body, "big")))
+                    if tempo is None:
+                        tempo = tempos[-1][1]
+                elif typ == 0x58 and len(body) >= 2:
+                    sigs.append((t, body[0], 2 ** body[1]))
+                    if ts is None:
+                        ts = (body[0], 2 ** body[1])
                 elif typ == 0x2F:
                     break
                 continue
@@ -430,6 +619,7 @@ def parse_smf(data):
             q += 2
             if hi == 0x90 and b > 0:
                 notes.append((t, ch, a, b))
+    parse_smf.last_maps = (sorted(tempos), sorted(sigs))
     return div, tempo, ts, notes
 
 
@@ -1004,15 +1194,27 @@ class TapTempo:
                     uniform = False
                     L = sum(kb)
                     self.groups = kb
-        if L is None and not uniform:
+        if not uniform and self.groups is None:
+            # 間隔の並びのくり返し (例 3,3,2,2,3,3,2,2 → 長さ10) と食い違う小節の長さは採らない
+            # (強弱だけで判定すると 10 を 5 と短く数えてしまうことがあるため)
             p = self._period_from_pattern(k)
             if p:
-                L = sum(k[:p])
-                self.groups = k[:p]
+                Lp = sum(k[:p])
+                if not L or L % Lp:
+                    L = Lp
         if L and not uniform and self.groups is None:
-            # 1小節ぶんのまとまり方 (例 2+2+3) を表示用に
+            # 1小節ぶんのまとまり方 (例 2+2+3) を、1拍目のタップから数える
+            s0 = 0
+            if any(f is not None for f in flags):
+                s0 = next((i for i, f in enumerate(flags) if f), 0)
+            elif all(v is not None for v in notes) and len(set(notes)) == 2:
+                low = min(notes)
+                s0 = next((i for i, x in enumerate(notes) if x == low), 0)
+            elif all(v is not None for v in vels) and max(vels) - min(vels) >= 15:
+                head = vels[:max(2, len(k))]
+                s0 = head.index(max(head))
             g, acc = [], 0
-            for x in k:
+            for x in k[s0:]:
                 g.append(x)
                 acc += x
                 if acc >= L:
@@ -1036,9 +1238,10 @@ class TapTempo:
         if uniform:                     # 均等なタップ = 4分音符の拍
             num = L if L and L <= 16 else None
             return 60.0 / u, num, (4 if num else None), n
-        # まとまりで叩いた: 一番細かい単位を8分音符とみなす。
-        # ただしそれだとテンポが速すぎる (200超) ときは16分音符とみなす (16分の 3+3+2 など)
-        if 30.0 / u <= 200:
+        # まとまりで叩いた: 一番細かい単位が8分音符か16分音符かは、テンポが自然になる方
+        # (BPM 140 前後に近い方) で決める。例: 単位0.15秒 → 8分ならBPM200 / 16分ならBPM100 → 16分
+        bpm8, bpm16 = 30.0 / u, 15.0 / u
+        if bpm8 <= 300 and (bpm16 < 40 or abs(math.log(bpm8 / 140.0)) <= abs(math.log(bpm16 / 140.0))):
             self.unit_name = "8分"
             num = L if L and L <= 16 else None
             if num == 8 and self.groups and sorted(self.groups) == [2, 3, 3]:
@@ -1066,7 +1269,7 @@ class MidiPlayer(threading.Thread):
         self.song, self.midi = song, midi
         self.start_t, self.a, self.b, self.loop = start, a, b, loop
         self.halt = threading.Event()
-        self.seg = (time.perf_counter() + 0.05, start, 60.0 / (song.tempo * PPQ))
+        self.seg = (time.perf_counter() + 0.05, start, 60.0 / (song.tempo_at(start) * PPQ))
 
     def current_tick(self):
         w, t, spt = self.seg
@@ -1097,8 +1300,9 @@ class MidiPlayer(threading.Thread):
                     tick = self.a
                     continue
                 break
-            spt, tpm = 60.0 / (s.tempo * PPQ), s.tpm()
-            mend = min((tick // tpm + 1) * tpm, b)
+            bar = s.bar_at(tick)
+            spt = 60.0 / (s.tempo_at_bar(bar) * PPQ)
+            mend = min(s.bar_start(bar + 1), b)
             self.seg = (wall, tick, spt)
             ev = [(wall + (st - tick) * spt, n, v) for st, n, v in s.event_list() if tick <= st < mend]
             for when, n, v in ev:
@@ -1134,8 +1338,8 @@ class Sequencer:
             self.ev = s.event_list(self.mapped)
             self.keys = [e[0] for e in self.ev]
         out = []
-        spt = self.sr * 60.0 / (s.tempo * PPQ)     # 1tickあたりのサンプル数
         pos, guard = 0.0, 0
+        spt = self.sr * 60.0 / (s.tempo_at(int(self.cur)) * PPQ)
         while pos < frames - 1e-6 and not self.done and guard < 64:
             guard += 1
             b = min(self.b, s.total())
@@ -1145,7 +1349,9 @@ class Sequencer:
                     continue
                 self.done = True
                 break
-            seg = min((frames - pos) / spt, b - self.cur)
+            bar = s.bar_at(int(self.cur))
+            spt = self.sr * 60.0 / (s.tempo_at_bar(bar) * PPQ)     # 1tickあたりのサンプル数 (小節ごとのテンポ)
+            seg = min((frames - pos) / spt, b - self.cur, max(1e-6, s.bar_start(bar + 1) - self.cur))
             lo = bisect.bisect_left(self.keys, self.cur)
             hi = bisect.bisect_left(self.keys, self.cur + seg)
             for st, n, v in self.ev[lo:hi]:
@@ -1724,6 +1930,11 @@ HELP = """■ 打ち込み (グリッド)
              {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート
   消しゴム (E) … クリック/ドラッグで消す
 
+■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)
+  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など
+  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。
+  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。
+
 ■ 拍のまとまり (ツールバーの「まとまり」)
   3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。
   単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。
@@ -1906,11 +2117,17 @@ class App:
         def lbl(p, t, padl=14):
             ttk.Label(p, text=t, style="Dim.TLabel").pack(side="left", padx=(padl, 6))
 
+        self._fields = []        # 数字などを打つ欄 (ショートカットを効かせるため後でまとめて設定)
+        num_ok = r.register(lambda P: all(c in "0123456789." for c in P))
+
         def spin(p, var, lo, hi, w, cb, inc=1):
-            s = ttk.Spinbox(p, from_=lo, to=hi, increment=inc, width=w, textvariable=var, command=cb, font=FONT)
+            s = ttk.Spinbox(p, from_=lo, to=hi, increment=inc, width=w, textvariable=var, command=cb, font=FONT,
+                            validate="key", validatecommand=(num_ok, "%P"))     # 数字以外は入らない
             s.bind("<Return>", lambda e: (cb(), self.grid.focus_set()))
+            s.bind("<Escape>", lambda e: (cb(), self.grid.focus_set(), "break")[-1])
             s.bind("<FocusOut>", lambda e: cb())
             s.pack(side="left")
+            self._fields.append(s)
             return s
 
         def combo(p, var, values, w, cb):
@@ -1939,18 +2156,24 @@ class App:
                                                         "break")[1])
         lbl(bar1, "拍子")
         self.num_var = tk.StringVar()
-        spin(bar1, self.num_var, 1, 16, 3, self.on_ts)
+        spin(bar1, self.num_var, 1, 32, 3, self.on_ts)
         ttk.Label(bar1, text="/").pack(side="left", padx=3)
         self.den_var = tk.StringVar()
         combo(bar1, self.den_var, [str(d) for d in DENS], 3, self.on_ts)
         lbl(bar1, "まとまり", 10)
         self.group_var = tk.StringVar()
+        grp_ok = r.register(lambda P: all(c in "0123456789+＋ ," for c in P))
         gc = ttk.Combobox(bar1, textvariable=self.group_var, width=9, font=FONT, takefocus=0,
-                          values=["", "3+3+2", "2+2+3", "3+2+2", "2+3+2", "3+3+2+2", "3+3+3+3+2+2", "3+2", "2+3"])
+                          values=["", "3+3+2", "2+2+3", "3+2+2", "2+3+2", "3+3+2+2", "3+3+3+3+2+2", "3+2", "2+3"],
+                          validate="key", validatecommand=(grp_ok, "%P"))
+        gc.bind("<Escape>", lambda e: (self.on_grouping(), self.grid.focus_set(), "break")[-1])
+        self._fields.append(gc)
         gc.bind("<<ComboboxSelected>>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
+        self.sec_var = tk.StringVar()
+        ttk.Label(bar1, textvariable=self.sec_var, style="Dim.TLabel").pack(side="left", padx=(6, 0))
         lbl(bar1, "小節数")
         self.meas_var = tk.StringVar()
         spin(bar1, self.meas_var, 1, 999, 5, self.on_measures)
@@ -2040,6 +2263,8 @@ class App:
         self.ruler.bind("<ButtonPress-1>", self.r_press)
         self.ruler.bind("<B1-Motion>", self.r_drag)
         self.ruler.bind("<ButtonRelease-1>", self.r_release)
+        for b in ((2, 3) if IS_MAC else (3,)):
+            self.ruler.bind("<ButtonPress-%d>" % b, self.r_menu)
         self.lane.bind("<ButtonPress-1>", self.l_press)
         self.lane.bind("<B1-Motion>", self.l_drag)
         for c in (g, self.header, self.ruler, self.lane):
@@ -2063,6 +2288,12 @@ class App:
                 "o": self.open_file, "n": self.new, "e": self.export_mid}
         for k, fn in keys.items():
             r.bind_all(k, self._key(fn))
+        # 数字の欄に入力中でも、タップ・再生・モード切替のキーはグリッドに戻して実行する
+        passthru = ("<space>", "<KeyPress-t>", "<KeyPress-T>", "<KeyPress-j>", "<KeyPress-f>",
+                    "<KeyPress-p>", "<KeyPress-s>", "<KeyPress-e>")
+        for w in self._fields:
+            for k in passthru:
+                w.bind(k, lambda e, fn=keys[k], w=w: self._field_key(w, fn))
         for k, fn in mods.items():
             r.bind_all("<%s-%s>" % (MOD, k), self._key(fn, k in "soneZ"))
 
@@ -2076,6 +2307,15 @@ class App:
                 self.root.iconphoto(True, self._icon)
         except Exception:
             pass
+
+    def _field_key(self, w, fn):
+        try:
+            w.event_generate("<FocusOut>")        # 入力中の値を確定
+        except Exception:
+            pass
+        self.grid.focus_set()
+        fn()
+        return "break"                            # 文字として入力させない
 
     def _key(self, fn, always=False):
         def h(e):
@@ -2168,8 +2408,20 @@ class App:
         save_config(self.cfg)
         self.status("マウスホイール: %s にスクロール (Shift で逆)" % ("左右" if self.cfg["wheel"] == "h" else "上下"))
 
+    def focus_changed(self):
+        """カーソル (再生開始位置) のある小節の区間を、ツールバーのテンポ・拍子の編集対象にする"""
+        s = self.song
+        s.focus_bar = s.bar_at(self.start_tick)
+        self.sync_vars()
+
     def sync_vars(self):
         s = self.song
+        multi = len(s.meters) > 1 or len(s.tempos) > 1 or s.is_cycle(0)
+        if multi:
+            mk, tk = s.meter_key(s.focus_bar), s.tempo_key(s.focus_bar)
+            self.sec_var.set("← %d小節目からの区間%s" % (max(mk, tk) + 1, " (拍子の並び)" if s.is_cycle() else ""))
+        else:
+            self.sec_var.set("")
         self.tempo_var.set("%g" % s.tempo)
         self.num_var.set(str(s.num))
         self.den_var.set(str(s.den))
@@ -2634,25 +2886,29 @@ class App:
     def redraw_all(self):
         s, ppx, RH = self.song, self.ppx, self.RH
         s.rev += 1
-        tot, tpm = s.total(), s.tpm()
-        beat = PPQ * 4 // s.den
+        tot = s.total()
+        bars = s.bars()
         W, H = self.dims()
         self.row_index = {n: i for i, n in enumerate(s.rows)}
         g = self.grid
         g.delete("all")
         g.config(scrollregion=(0, 0, W, H))
-        bt = s.beat_ticks()                     # 拍 (まとまり) の頭
-        beats = []
+        beats = []                              # 拍 (まとまり) の頭。小節ごとに拍子が違ってもよい
         for m in range(s.measures):
-            beats += [m * tpm + b for b in bt]
-        beats.append(tot)
-        for i, (b0, b1) in enumerate(zip(beats, beats[1:])):
+            for k, b in enumerate(s.beat_ticks(m)):
+                beats.append((bars[m] + b, k))
+        beats.append((tot, 0))
+        for (b0, k), (b1, _) in zip(beats, beats[1:]):
             g.create_rectangle(b0 * ppx, 0, b1 * ppx, H, width=0, tags="bg",
-                               fill=C_BEAT_A if (i % len(bt)) % 2 == 0 else C_BEAT_B)
+                               fill=C_BEAT_A if k % 2 == 0 else C_BEAT_B)
         st = self.step()
-        bset = set(beats)
-        for t in sorted(set(range(0, tot + 1, st)) | bset):
-            col = C_MEAS if t % tpm == 0 else C_BEAT if t in bset else C_STEP
+        bset = {b for b, _ in beats}
+        mset = set(bars)
+        steps = set()
+        for m in range(s.measures):             # 細かい線は小節の頭から刻む
+            steps.update(range(bars[m], bars[m + 1], st))
+        for t in sorted(steps | bset | mset):
+            col = C_MEAS if t in mset else C_BEAT if t in bset else C_STEP
             g.create_line(t * ppx, 0, t * ppx, H, fill=col, tags="lines")
         for i in range(len(s.rows) + 1):
             g.create_line(0, i * RH, W, i * RH, fill="#262a32", tags="lines")
@@ -2703,8 +2959,8 @@ class App:
             g.create_rectangle(0, i * RH, W, (i + 1) * RH, fill=C_SELROW, width=0, tags="selrow")
             g.tag_raise("selrow", "bg")
         if self.sel:
-            tpm = self.song.tpm()
-            g.create_rectangle(self.sel[0] * tpm * self.ppx, 0, self.sel[1] * tpm * self.ppx, H,
+            a, b = self.sel_ticks()
+            g.create_rectangle(a * self.ppx, 0, b * self.ppx, H,
                                fill=C_ACC, stipple="gray12", width=0, tags="selarea")
             g.tag_raise("selarea", "bg")
             if g.find_withtag("selrow"):
@@ -2741,25 +2997,35 @@ class App:
     def draw_ruler(self):
         r, s, ppx = self.ruler, self.song, self.ppx
         W, _ = self.dims()
-        tpm, beat = s.tpm(), PPQ * 4 // s.den
+        bars = s.bars()
         r.delete("all")
         r.config(scrollregion=(0, 0, W, self.RUL))
         r.create_rectangle(0, 0, W, self.RUL, fill=C_PANEL, width=0)
         if self.sel:
-            r.create_rectangle(self.sel[0] * tpm * ppx, 0, self.sel[1] * tpm * ppx, self.RUL, fill=C_SELRUL, width=0)
-        mpx = tpm * ppx
-        every = 1 if mpx > 28 * self.S else 2 if mpx > 14 * self.S else 4
+            a, b = self.sel_ticks()
+            r.create_rectangle(a * ppx, 0, b * ppx, self.RUL, fill=C_SELRUL, width=0)
+        last_x = -1e9
         for mi in range(s.measures + 1):
-            x = mi * mpx
+            x = bars[mi] * ppx
             r.create_line(x, 0, x, self.RUL, fill=C_MEAS)
-            if mi < s.measures and mi % every == 0:
+            if mi >= s.measures:
+                break
+            marks = []
+            if mi in s.meters and (mi > 0 or len(s.meters) > 1 or s.is_cycle(0) or s.meters[0].get("grouping")):
+                marks.append(s.meter_label(mi))
+            if mi in s.tempos and (mi > 0 or len(s.tempos) > 1):
+                marks.append("♩%g" % s.tempos[mi])
+            if marks or x - last_x > 26 * self.S:      # 狭い小節は番号を間引く (変化のある小節は必ず表示)
                 insel = self.sel and self.sel[0] <= mi < self.sel[1]
-                r.create_text(x + 6, self.RUL / 2, anchor="w", text=str(mi + 1),
+                r.create_text(x + 5, self.RUL / 2, anchor="w", text=str(mi + 1),
                               fill="#ffd2ad" if insel else C_TEXT, font=FONTB)
-            if mi < s.measures:
-                for b in s.beat_ticks()[1:]:
-                    bx = x + b * ppx
-                    r.create_line(bx, self.RUL * 0.6, bx, self.RUL, fill=C_BEAT)
+                last_x = x
+            if marks:
+                r.create_text(x + 5 + (len(str(mi + 1)) * 8 + 6) * self.S, self.RUL / 2, anchor="w",
+                              text="  ".join(marks), fill=C_ACC, font=FONT)
+            for bt in s.beat_ticks(mi)[1:]:
+                bx = x + bt * ppx
+                r.create_line(bx, self.RUL * 0.6, bx, self.RUL, fill=C_BEAT)
         x = self.start_tick * ppx
         k = 6 * self.S
         r.create_polygon(x - k, 0, x + k, 0, x, k * 1.4, fill=C_CURSOR, outline="")
@@ -2777,15 +3043,15 @@ class App:
     def draw_lane(self):
         L, s, ppx, LH = self.lane, self.song, self.ppx, self.LH
         W, _ = self.dims()
-        tpm, tot = s.tpm(), s.total()
+        tot = s.total()
         L.delete("all")
         L.config(scrollregion=(0, 0, W, LH))
         top, bot = 8, LH - 6
         for v in (32, 64, 96, 127):
             y = bot - (bot - top) * v / 127
             L.create_line(0, y, W, y, fill="#24272e")
-        for mi in range(s.measures + 1):
-            L.create_line(mi * tpm * ppx, 0, mi * tpm * ppx, LH, fill=C_BEAT)
+        for x in s.bars():
+            L.create_line(x * ppx, 0, x * ppx, LH, fill=C_BEAT)
         w = max(3, min(self.step() * ppx * .6, 12 * self.S))
         col = ncolor(self.sel_row)
         for t, v in s.notes.get(self.sel_row, {}).items():
@@ -3010,8 +3276,7 @@ class App:
             if it:
                 g.move(it, px - d["px"], py - d["py"])
         d.update(dt=dt, dr=dr, px=px, py=py)
-        tpm, beat = s.tpm(), PPQ * 4 // s.den
-        self.status("移動: %+d 拍 %+d tick / %+d 行" % (dt // beat, dt % beat if dt >= 0 else -((-dt) % beat), dr))
+        self.status("移動: %+d マス / %+d 行" % (dt // st, dr))
 
     def s_release(self, e):
         d, self.sdrag = self.sdrag, None
@@ -3064,8 +3329,8 @@ class App:
 
     def sel_span(self, keys):
         """選んだノートの先頭 (グリッドに合わせる) と、拍単位に切り上げた長さ"""
-        st, beat = self.step(), PPQ * 4 // self.song.den
         ts = [t for _, t in keys]
+        st, beat = self.step(), PPQ * 4 // self.song.meter_of(self.song.bar_at(min(ts)))[1]
         base = min(ts) // st * st
         span = -(-(max(ts) - base + 1) // beat) * beat
         return base, span
@@ -3095,11 +3360,7 @@ class App:
         for n, t, v in items:
             s.put(n, dest + t, v)
             new.add((n, dest + t))
-        tpm = s.tpm()
-        need = -(-(dest + span) // tpm)
-        if need > s.measures:
-            s.measures = need
-            self.meas_var.set(str(need))
+        self.extend_to(dest + span)
         self.paste_tick = dest + span           # 続けて貼ると後ろにつながる
         if self.mode.get() != "select":
             self.mode.set("select")
@@ -3226,14 +3487,15 @@ class App:
         i, cell, _ = p
         s = self.song
         n = s.rows[i]
-        tpm, beat = s.tpm(), PPQ * 4 // s.den
         hit = s.in_range(n, cell, cell + self.step())
         vel = "  ｜  ベロシティ %d" % s.notes[n][hit[0]] if hit else ""
-        bt = s.beat_ticks()
-        r = cell % tpm
+        bar = s.bar_at(cell)
+        bt = s.beat_ticks(bar)
+        r = cell - s.bar_start(bar)
         bi = max(i for i, b in enumerate(bt) if b <= r)
-        self.status("%d小節 %d拍 %03d  ｜  %s (%d)%s" % (cell // tpm + 1, bi + 1, r - bt[bi],
-                                                     s.row_name(n), s.out_note(n), vel))
+        num, den, _ = s.meter_of(bar)
+        self.status("%d小節 %d拍 %03d  ｜  %d/%d  ♩%g  ｜  %s (%d)%s" % (
+            bar + 1, bi + 1, r - bt[bi], num, den, s.tempo_at_bar(bar), s.row_name(n), s.out_note(n), vel))
 
     @staticmethod
     def vget(var, default):
@@ -3484,7 +3746,98 @@ class App:
     # ------------------------------------------------ ルーラー
     def r_meas(self, e):
         t = self.ruler.canvasx(e.x) / self.ppx
-        return int(clamp(t // self.song.tpm(), 0, self.song.measures - 1))
+        return self.song.bar_at(t)
+
+    # ------------------------------------------------ 曲の途中で拍子・テンポを変える
+    def r_menu(self, e):
+        bar = self.r_meas(e)
+        s = self.song
+        m = tk.Menu(self.root, tearoff=0)
+        m.add_command(label="%d小節目から拍子を変える…" % (bar + 1), command=lambda: self.meter_dialog(bar))
+        m.add_command(label="%d小節目からテンポを変える…" % (bar + 1), command=lambda: self.tempo_dialog(bar))
+        has = bar > 0 and (bar in s.meters or bar in s.tempos)
+        m.add_command(label="%d小節目の拍子・テンポの変更を消す" % (bar + 1), command=lambda: self.remove_change(bar),
+                      state="normal" if has else "disabled")
+        m.add_separator()
+        m.add_command(label="ここから再生", command=lambda: self.start_at_bar(bar))
+        m.tk_popup(e.x_root, e.y_root)
+
+    def start_at_bar(self, bar):
+        self.start_tick = self.song.bar_start(bar)
+        self.focus_changed()
+        self.draw_ruler()
+        self.draw_overlays()
+
+    @staticmethod
+    def parse_meter(text):
+        """'7/8' / '3/16 3/16 2/16' / '4/4 (3+3+2)' を ([(分子,分母),...], まとまり) に"""
+        import re
+        text = text.replace("＋", "+").replace("／", "/").replace("（", "(").replace("）", ")")
+        grp = []
+        mg = re.search(r"\(([\d+\s]+)\)", text)
+        if mg:
+            grp = [int(x) for x in mg.group(1).replace(" ", "").split("+") if x]
+            text = text[:mg.start()] + text[mg.end():]
+        mc = re.fullmatch(r"\s*(\d+(?:\s*\+\s*\d+)+)\s*/\s*(\d+)\s*", text)
+        if mc:                                   # 3+3+2+2/8 の書き方
+            grp = [int(x) for x in mc.group(1).replace(" ", "").split("+")]
+            text = "%d/%s" % (sum(grp), mc.group(2))
+        seq = [(int(a), int(b)) for a, b in re.findall(r"(\d+)\s*/\s*(\d+)", text)]
+        if not seq or any(not (1 <= a <= 32 and b in (1, 2, 4, 8, 16, 32)) for a, b in seq):
+            raise ValueError
+        return seq, (grp if len(seq) == 1 else [])
+
+    def meter_dialog(self, bar):
+        s = self.song
+        cur = s.meter_label(s.meter_key(bar))
+        txt = simpledialog.askstring(
+            APP, "%d小節目からの拍子\n\n"
+                 "例:  7/8\n"
+                 "      3+3+2+2/8   … まとまり付き (10/8 を 3+3+2+2 で数える)\n"
+                 "      4/4 (3+3+2)   … 4/4 の中のまとまり\n"
+                 "      3/16 3/16 2/16  … この並びを小節ごとにくり返す\n\n"
+                 "次に拍子を変える小節まで続きます。" % (bar + 1),
+            initialvalue=cur, parent=self.root)
+        if txt is None:
+            return
+        try:
+            seq, grp = self.parse_meter(txt)
+        except ValueError:
+            messagebox.showwarning(APP, "拍子は 7/8 や 3/16 3/16 2/16 のように入力してください")
+            return
+        if grp:
+            L = PPQ * 4 * seq[0][0] // seq[0][1]
+            if L % sum(grp) or L // sum(grp) not in Song.UNITS:
+                messagebox.showwarning(APP, "%d/%d は %s では割り切れません" % (seq[0][0], seq[0][1], "+".join(map(str, grp))))
+                return
+        self.stop()
+        self.push_undo()
+        s.set_meter_at(bar, seq, grp)
+        self.meas_var.set(str(s.measures))
+        self.start_tick = s.bar_start(s.bar_at(self.start_tick))
+        self.sel = None
+        self.redraw_all()
+        self.focus_changed()
+        self.status("%d小節目から %s" % (bar + 1, s.meter_label(bar)))
+
+    def tempo_dialog(self, bar):
+        s = self.song
+        v = simpledialog.askfloat(APP, "%d小節目からのテンポ (BPM)" % (bar + 1), initialvalue=s.tempo_at_bar(bar),
+                                  minvalue=20, maxvalue=400, parent=self.root)
+        if v is None:
+            return
+        self.push_undo()
+        s.set_tempo_at(bar, round(v, 2))
+        self.redraw_all()
+        self.focus_changed()
+        self.status("%d小節目からテンポ %g" % (bar + 1, v))
+
+    def remove_change(self, bar):
+        self.push_undo()
+        self.song.remove_changes_at(bar)
+        self.redraw_all()
+        self.focus_changed()
+        self.status("%d小節目の変更を消しました" % (bar + 1))
 
     def r_press(self, e):
         m = self.r_meas(e)
@@ -3509,7 +3862,8 @@ class App:
 
     def r_release(self, e):
         if self.r_anchor is not None and not self.r_moved:
-            self.start_tick = self.r_anchor * self.song.tpm()
+            self.start_tick = self.song.bar_start(self.r_anchor)
+            self.focus_changed()
             self.sel = None
             self.draw_ruler()
             self.draw_overlays()
@@ -3561,8 +3915,7 @@ class App:
 
     # ------------------------------------------------ 編集
     def sel_ticks(self):
-        tpm = self.song.tpm()
-        return self.sel[0] * tpm, self.sel[1] * tpm
+        return self.song.bar_start(self.sel[0]), self.song.bar_start(self.sel[1])
 
     def need_sel(self):
         if not self.sel:
@@ -3603,25 +3956,31 @@ class App:
         self.song.clear_range(*self.sel_ticks())
         self.redraw_all()
 
+    def extend_to(self, tick):
+        """tick まで入るように小節を足す (足した小節は最後の小節の拍子)"""
+        s = self.song
+        while s.total() < tick and s.measures < 999:
+            s.measures = s.measures + 1
+        self.meas_var.set(str(s.measures))
+
     def paste(self, dest=None):
         if not self.clip:
             self.status("クリップボードが空です")
             return
-        s, tpm = self.song, self.song.tpm()
+        s = self.song
         if dest is None:
-            dest = self.sel[0] * tpm if self.sel else self.start_tick // tpm * tpm
+            dest = s.bar_start(self.sel[0]) if self.sel else s.bar_start(s.bar_at(self.start_tick))
         length, items = self.clip
         self.push_undo()
+        self.extend_to(dest + length)
         s.clear_range(dest, dest + length)
         for n, t, v in items:
             s.put(n, dest + t, v)
-        need = -(-(dest + length) // tpm)
-        if need > s.measures:
-            s.measures = need
-            self.meas_var.set(str(need))
-        self.sel = (dest // tpm, need)
+        a = s.bar_at(dest)
+        b = s.bar_at(dest + length - 1) + 1
+        self.sel = (a, b)
         self.redraw_all()
-        self.status("%d小節目に貼り付けました" % (dest // tpm + 1))
+        self.status("%d小節目に貼り付けました" % (a + 1))
 
     def duplicate(self):
         if not self.need_sel():
@@ -3630,15 +3989,14 @@ class App:
         self.paste(self.sel_ticks()[1])
 
     def insert_measures(self):
-        s, tpm = self.song, self.song.tpm()
-        at = self.sel[0] if self.sel else self.start_tick // tpm
+        s = self.song
+        at = self.sel[0] if self.sel else s.bar_at(self.start_tick)
         k = simpledialog.askinteger(APP, "%d小節目の前に挿入する小節数" % (at + 1), initialvalue=1,
                                     minvalue=1, maxvalue=256, parent=self.root)
         if not k:
             return
         self.push_undo()
-        s.shift(at * tpm, k * tpm)
-        s.measures += k
+        s.insert_bars(at, k)
         self.meas_var.set(str(s.measures))
         self.sel = (at, at + k)
         self.redraw_all()
@@ -3647,18 +4005,16 @@ class App:
         if not self.need_sel():
             return
         s = self.song
-        a, b = self.sel_ticks()
         k = self.sel[1] - self.sel[0]
         if k >= s.measures:
             self.status("全小節は削除できません")
             return
         self.push_undo()
-        s.clear_range(a, b)
-        s.shift(b, -(b - a))
-        s.measures -= k
+        s.delete_bars(self.sel[0], self.sel[1])
         self.meas_var.set(str(s.measures))
         self.sel = None
-        self.start_tick = min(self.start_tick, s.total() - s.tpm())
+        self.start_tick = min(self.start_tick, s.bar_start(s.measures - 1))
+        self.focus_changed()
         self.redraw_all()
 
     def humanize(self):
@@ -3718,22 +4074,24 @@ class App:
 
     def on_ts(self):
         try:
-            num = int(clamp(int(self.num_var.get()), 1, 16))
+            num = int(clamp(int(self.num_var.get()), 1, 32))
             den = int(self.den_var.get())
         except ValueError:
             num, den = self.song.num, self.song.den
         self.num_var.set(str(num))
-        if (num, den) != (self.song.num, self.song.den):
+        s = self.song
+        if (num, den) != (s.num, s.den) or s.is_cycle():
             self.stop()
-            self.song.num, self.song.den = num, den
-            tpm = self.song.tpm()
-            if self.song.grouping:              # 拍子が変わったらまとまりは入れ直し
-                self.song.grouping = []
-                self.group_var.set("")
-            self.start_tick = min(self.start_tick // tpm * tpm, self.song.total() - tpm)
+            self.push_undo()
+            was_cycle = s.is_cycle()
+            s.set_meter(num, den)               # カーソルのある区間の拍子 (まとまりは入れ直し)
+            self.group_var.set("")
+            self.start_tick = s.bar_start(s.bar_at(self.start_tick))
             self.sel = None
-            self.set_dirty()
             self.redraw_all()
+            self.focus_changed()
+            if was_cycle:
+                self.status("拍子の並びを %d/%d だけにしました" % (num, den))
 
     def parse_grouping(self, text):
         text = text.replace("＋", "+").replace(" ", "").replace(",", "+")
@@ -3752,14 +4110,32 @@ class App:
             self.status("まとまりは 3+3+2 のように数字を + でつないで入力してください")
             self.group_var.set("+".join(map(str, s.grouping)))
             return
-        if g and not s.group_unit(g):
-            self.status("%d/%d の1小節は %s (合計%d) では、8分・16分などの単位で割り切れません"
-                        % (s.num, s.den, "+".join(map(str, g)), sum(g)))
-            self.group_var.set("+".join(map(str, s.grouping)))
+        if g and not s.group_unit(g) and not s.is_cycle():
+            # 今の拍子に入りきらない: 合計に合わせて拍子を変える (3+3+2+2 → 10/8。分母16なら 16分の単位)
+            n = sum(g)
+            num, den = (n, 16) if s.den == 16 else (n, 8)
+            if num > 32:
+                self.status("まとまりが大きすぎます (合計32まで)")
+                self.group_var.set("+".join(map(str, s.grouping)))
+                return
+            self.stop()
+            self.push_undo()
+            s.set_meter(num, den)
+            s.grouping = g
+            self.start_tick = s.bar_start(s.bar_at(self.start_tick))
+            self.sel = None
+            self.redraw_all()
+            self.focus_changed()
+            self.status("拍子を %s/%d にしました (%d分音符のまとまり)。16分のまとまりにしたいときは分母を16に"
+                        % ("+".join(map(str, g)), den, den))
+            return
+        if s.is_cycle():
+            self.status("拍子の並び (3/16 3/16 2/16 など) の区間には、まとまりは設定できません")
+            self.group_var.set("")
             return
         if g != s.grouping:
+            self.push_undo()
             s.grouping = g
-            self.set_dirty()
             self.redraw_all()
         if g:
             if True:
@@ -3779,7 +4155,8 @@ class App:
             self.song.measures = v
             if self.sel:
                 self.sel = None if self.sel[0] >= v else (self.sel[0], min(self.sel[1], v))
-            self.start_tick = min(self.start_tick, self.song.total() - self.song.tpm())
+            self.start_tick = min(self.start_tick, self.song.bar_start(v - 1))
+            self.focus_changed()
             self.redraw_all()
 
     def on_grid(self):
@@ -3861,7 +4238,7 @@ class App:
         if seq is None:
             return None
         lat = self.engine.latency()
-        t = seq.cur - lat * self.song.tempo * PPQ / 60.0
+        t = seq.cur - lat * self.song.tempo_at(int(seq.cur)) * PPQ / 60.0
         if seq.abs / float(self.engine.sr) <= lat * 2 + 0.05:
             return max(t, float(self.play_start))
         if t < seq.a and seq.loop:
@@ -3888,7 +4265,8 @@ class App:
     def to_start(self):
         was = self.is_playing()
         self.stop()
-        self.start_tick = self.sel[0] * self.song.tpm() if self.sel else 0
+        self.start_tick = self.song.bar_start(self.sel[0]) if self.sel else 0
+        self.focus_changed()
         self.draw_overlays()
         self.draw_ruler()
         self.xview("moveto", self.start_tick * self.ppx / self.dims()[0])
@@ -3910,6 +4288,7 @@ class App:
         self.undo_stack.clear()
         self.redo_stack.clear()
         self.sel, self.start_tick, self.dirty = None, 0, False
+        song.focus_bar = 0
         self.sel_row = 38 if 38 in song.rows else song.rows[0]
         self.sync_vars()
         if self.out[0] == "midi":
@@ -4100,14 +4479,34 @@ class App:
         if tempo:
             s.tempo = round(tempo, 2)
         if ts and ts[1] in DENS and 1 <= ts[0] <= 16:
-            s.num, s.den = ts
+            s.set_meter(*ts)
         for t, ch, n, v in use:
             n = back.get(n, n)
             tt = int(round(t * PPQ / ppq))
             if s.notes.get(n, {}).get(tt, 0) < v:
                 s.put(n, tt, v)
         last = max(t for d in s.notes.values() for t in d)
-        s.measures = max(1, last // s.tpm() + 1)
+        tempos_ev, sigs_ev = getattr(parse_smf, "last_maps", ([], []))
+        sc = PPQ / float(ppq)
+        sigs_ev = [(int(round(t * sc)), a, b) for t, a, b in sigs_ev if b in (2, 4, 8, 16, 32) and 1 <= a <= 32]
+        cur, tick, bar, i = (s.num, s.den), 0, 0, 0
+        s.meters = {0: {"seq": [cur], "grouping": []}}
+        while tick <= last or bar == 0:                     # 拍子の変化を小節に置き換える
+            while i < len(sigs_ev) and sigs_ev[i][0] <= tick:
+                if (sigs_ev[i][1], sigs_ev[i][2]) != cur:
+                    cur = (sigs_ev[i][1], sigs_ev[i][2])
+                    s.meters[bar] = {"seq": [cur], "grouping": []}
+                i += 1
+            tick += PPQ * 4 * cur[0] // cur[1]
+            bar += 1
+            if bar >= 999:
+                break
+        s.measures = bar
+        for t, bpm in tempos_ev:                            # テンポの変化 (小節の頭に寄せる)
+            b = s.bar_at(int(round(t * sc)))
+            if b not in s.tempos or b == 0 and t == 0:
+                s.tempos[b] = round(bpm, 2)
+        s.touch_meter()
         s.rows = sorted([n for n in s.notes if n not in s.rows], reverse=True) + s.rows
         self.load_song(s, None)
         self.dirty = True
