@@ -2070,7 +2070,7 @@ class FlowBar(ttk.Frame):
     def __init__(self, master, gap=18, pad=8, vgap=6, **kw):
         super().__init__(master, **kw)
         self.groups, self.gap, self.pad, self.vgap = [], gap, pad, vgap
-        self._w = None
+        self._last_width = None          # (名前に _w は使えない: tkinter の内部で使っている)
         self.bind("<Configure>", self._on_configure)
 
     def group(self, newline=False):
@@ -2080,8 +2080,8 @@ class FlowBar(ttk.Frame):
         return f
 
     def _on_configure(self, e):
-        if e.width != self._w:
-            self._w = e.width
+        if e.width != self._last_width:
+            self._last_width = e.width
             self.layout()
 
     def layout(self):
