@@ -8,7 +8,6 @@ Tsucchi — Simple Drum Seq
 
   音の出し方 (メニュー「再生 → 音源」またはツールバーの「音源」)
     * 内蔵ドラム音源 …… pip install numpy sounddevice
-    * VST3 / AU プラグイン …… pip install numpy sounddevice pedalboard
     * MIDI出力
         - Windows: 追加インストール不要 (Microsoft GS Wavetable Synth / loopMIDI など)
         - macOS: 追加インストール不要 (仮想ポート「Tsucchi」を GarageBand / Logic / DAW で受け取れます)
@@ -45,21 +44,6 @@ if sys.platform.startswith("linux"):      # macOS は CoreMIDI を直接使う
         import rtmidi
     except Exception:
         rtmidi = None
-_pedalboard = None
-
-
-def pedalboard():
-    """pedalboard は読み込みが重いので必要になってから import する"""
-    global _pedalboard
-    if _pedalboard is None:
-        try:
-            import pedalboard as pb
-            _pedalboard = pb
-        except Exception:
-            _pedalboard = False
-    return _pedalboard or None
-
-
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
@@ -110,6 +94,76 @@ if LANG not in ("ja", "en"):
 
 
 EN = {
+    'マイキット': 'My Kit',
+    'WAV ファイルではありません': 'Not a WAV file',
+    'ドラムキット (サンプラー)': 'Drum kit (sampler)',
+    '内蔵音源': 'Built-in sound',
+    '音量': 'Vol',
+    'パン': 'Pan',
+    '音程': 'Pitch',
+    '追加する音のノート番号 (0〜127)\n例: 2つ目のスネアなら 40、カウベルなら 56': 'Note number of the sound to add (0–127)\ne.g. 40 for a second snare, 56 for a cowbell',
+    'ドラムキット (サンプラー): 部位ごとに WAV を割り当てる': 'Drum kit (sampler): assign WAV files to each part',
+    '保存': 'Save',
+    '読み込めません: ': 'Cannot load: ',
+    'サンプルを選択': 'Choose a sample',
+    'この割り当てを消しますか?': 'Remove this slot?',
+    '今のキットの割り当てを消して、新しいキットにしますか?': 'Clear the current kit and start a new one?',
+    'キットを開く': 'Open kit',
+    'キット…': 'Kit…',
+    'ドラムキット (サンプラー)…': 'Drum kit (sampler)…',
+    'キットの音は「内蔵ドラム音源」を選んでいるときに鳴ります': 'Kit sounds play when "Built-in drum synth" is the source',
+    'キットを保存しました: ': 'Kit saved: ',
+    'キット「%s」を読み込みました': 'Kit "%s" loaded',
+    'ノート %d はもう「%s」で使っています': 'Note %d is already used by "%s"',
+    '見つからないサンプルがあります (内蔵音源で鳴らします):\n': 'Some samples were not found (the built-in sound is used):\n',
+    'キット: ': 'Kit: ',
+    'パーカッション・その他…': 'Percussion and more…',
+    '部位をクリックで選択・試聴': 'Click a part to select and listen',
+    '＋ 割り当てを追加…': '+ Add slot…',
+    '読み込み…': 'Load…',
+    'WAV ファイル': 'WAV file',
+    'Tsucchi キット': 'Tsucchi kit',
+    '今は MIDI 出力です': 'MIDI output is selected',
+    '内蔵ドラム音源に切り替える': 'Switch to built-in drum synth',
+    '外す': 'Clear',
+    'この形式の WAV には対応していません (%d bit)': 'This WAV format is not supported (%d bit)',
+    'チャイナ': 'China',
+    'クラッシュ1': 'Crash 1',
+    'スプラッシュ': 'Splash',
+    'クラッシュ2': 'Crash 2',
+    'ライド': 'Ride',
+    'ハイハット': 'Hi-hat',
+    'タム1': 'Tom 1',
+    'タム2': 'Tom 2',
+    'タム3': 'Tom 3',
+    'フロアタム1': 'Floor tom 1',
+    'フロアタム2': 'Floor tom 2',
+    'スネア': 'Snare',
+    'キック': 'Kick',
+    'パーカッション': 'Percussion',
+    'クラッシュ': 'Crash',
+    'ボウ': 'Bow',
+    'ベル': 'Bell',
+    'エッジ': 'Edge',
+    'クローズ': 'Closed',
+    'ペダル': 'Pedal',
+    'オープン': 'Open',
+    'ハイタム': 'High tom',
+    'ミッドタム高': 'Hi-mid tom',
+    'ミッドタム低': 'Low-mid tom',
+    'ロータム': 'Low tom',
+    'フロアタム高': 'High floor tom',
+    'フロアタム低': 'Low floor tom',
+    'ヘッド': 'Head',
+    'リムショット': 'Rimshot',
+    'サイドスティック': 'Side stick',
+    'キック2': 'Kick 2',
+    'クラップ': 'Clap',
+    'タンバリン': 'Tambourine',
+    'カウベル': 'Cowbell',
+    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  「＋ 割り当てを追加」で好きなノート番号の音を増やせます。割り当てのない音は内蔵音源で鳴ります。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  and "+ Add slot" adds sounds on any note number. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
+    '内蔵音源には numpy と sounddevice が必要です。\n\npip install numpy sounddevice': 'The built-in synth needs numpy and sounddevice.\n\npip install numpy sounddevice',
+    '内蔵ドラム音源 (numpy, sounddevice): %s\nMIDI出力: %s\n\n入れ方:  pip install numpy sounddevice python-rtmidi\n(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)': 'Built-in drum synth (numpy, sounddevice): %s\nMIDI output: %s\n\nInstall:  pip install numpy sounddevice python-rtmidi\n(If sounddevice fails on Linux:  sudo apt install libportaudio2)',
     '1/8 3連': '1/8 triplet',
     '1/16 3連': '1/16 triplet',
     'GM (標準)': 'GM (standard)',
@@ -131,10 +185,6 @@ EN = {
     '4分': '1/4',
     '8分': '1/8',
     '16分': '1/16',
-    'pedalboard が見つかりません': 'pedalboard not found',
-    '読み込みに時間がかかりすぎたため中止しました': 'Loading took too long and was cancelled',
-    'プラグインが読み込み中に異常終了しました (終了コード %s)。\nこのプラグインは Tsucchi では使えないようです。': 'The plugin crashed while loading (exit code %s).\nThis plugin does not seem to work with Tsucchi.',
-    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / VST3・AUプラグイン / MIDI出力 を切り替え。\n  VST を読み込むと「エディタ」で音色を設定できます (エディタを閉じると操作に戻ります)。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / VST3・AU plugins / MIDI output.\n  After loading a VST, use "Editor" to set up its sounds (close the editor to go back).\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
     '先頭へ (Home / Enter)': 'To start (Home / Enter)',
     '再生 / 停止 (Space)': 'Play / stop (Space)',
     '全体': 'All',
@@ -159,7 +209,6 @@ EN = {
     '選択: 囲んで選ぶ・移動・コピー (S)': 'Select: box select, move, copy (S)',
     'ベロシティ  通常': 'Velocity  Normal',
     '音源': 'Source',
-    'エディタ': 'Editor',
     'GMキット': 'GM kit',
     'ズーム': 'Zoom',
     '音色 ／ ノート番号': 'Sound / note',
@@ -200,8 +249,6 @@ EN = {
     '再生位置に自動スクロール': 'Auto-scroll to playhead',
     'スウィングを書き出しに反映': 'Apply swing to exports',
     'オーディオ出力デバイス': 'Audio output device',
-    'VST / AU プラグインを読み込む…': 'Load VST / AU plugin…',
-    'プラグインのエディタを開く': 'Open plugin editor',
     '再生': 'Play',
     'マウスホイールで上下にスクロール': 'Mouse wheel scrolls up/down',
     'マウスホイールで左右にスクロール': 'Mouse wheel scrolls left/right',
@@ -223,40 +270,17 @@ EN = {
     ' (拍子の並び)': ' (meter sequence)',
     'オーディオ出力を開けませんでした: %s': 'Could not open audio output: %s',
     '音が出せる環境がありません。「ヘルプ → 音源の準備」を見てください (打ち込みと書き出しはできます)': 'No sound output available. See "Help → Sound setup" (you can still enter notes and export)',
-    '内蔵音源/VSTには numpy と sounddevice が必要です。\n\npip install numpy sounddevice': 'The built-in synth and VST need numpy and sounddevice.\n\npip install numpy sounddevice',
     'MIDI出力を開けませんでした (他のソフトが使用中かもしれません)': 'Could not open MIDI output (another app may be using it)',
     '内蔵ドラム音源': 'Built-in drum synth',
     '(音源なし)': '(no sound)',
     'GMキット: ': 'GM kit: ',
     '音源: %s   %s   ドラムマップ: %s': 'Source: %s   %s   Drum map: %s',
-    'VST / AU を読み込む…': 'Load VST / AU…',
     '(Linux の MIDI出力には python-rtmidi が必要)': '(MIDI output on Linux needs python-rtmidi)',
     '(numpy と sounddevice が必要)': '(needs numpy and sounddevice)',
     '既定のデバイス': 'Default device',
     'そのデバイスを開けませんでした:\n%s': 'Could not open that device:\n%s',
-    'VST3 / AU を使うには次のインストールが必要です:\n\npip install numpy sounddevice pedalboard\n\nインストール後に Tsucchi を起動し直してください。': 'VST3 / AU needs these packages:\n\npip install numpy sounddevice pedalboard\n\nRestart Tsucchi after installing.',
-    'VST / AU プラグインを読み込む': 'Load VST / AU plugin',
-    '見つかったプラグイン (インストゥルメントを選んでください)': 'Plugins found (choose an instrument)',
-    '(標準の場所にプラグインが見つかりませんでした)': '(No plugins found in the standard locations)',
-    '読み込む': 'Load',
     'キャンセル': 'Cancel',
-    'ファイルから…': 'From file…',
-    'プラグインを選択': 'Choose a plugin',
-    'プラグイン': 'Plugins',
     'すべて': 'All',
-    'フォルダから…': 'From folder…',
-    '.vst3 / .component フォルダを選択': 'Choose a .vst3 / .component folder',
-    'プラグインを読み込み中… %s  (大きな音源は時間がかかります)': 'Loading plugin… %s  (large instruments take a while)',
-    'このプラグインはエフェクトです。インストゥルメント(音源)を選んでください。': 'This plugin is an effect. Please choose an instrument.',
-    'プラグインを読み込めませんでした: %s': 'Could not load the plugin: %s',
-    'プラグインを読み込めませんでした:\n%s': 'Could not load the plugin:\n%s',
-    'VST を読み込みました: %s  (「エディタ」で音色を設定できます)': 'VST loaded: %s  (set up sounds with "Editor")',
-    '先に VST / AU プラグインを読み込んでください': 'Load a VST / AU plugin first',
-    'エディタはすでに開いています': 'The editor is already open',
-    'プラグインのエディタを開きました (開いたまま Tsucchi を操作できます)': 'Plugin editor opened (you can keep using Tsucchi while it is open)',
-    'この環境ではエディタを表示できませんでした:\n%s': 'The editor cannot be shown in this environment:\n%s',
-    'エディタを閉じました': 'Editor closed',
-    'プラグイン「%s」が停止しました (終了コード %s)。\n内蔵ドラム音源に切り替えました。': 'The plugin "%s" stopped (exit code %s).\nSwitched to the built-in drum synth.',
     'タップ: あと%d回 … (4分音符で叩いてください)': 'Tap: %d more … (tap in quarter notes)',
     'タップ: %g BPM (%d回)%s': 'Tap: %g BPM (%d taps)%s',
     '  (間隔が変わったので数え直しました)': '  (interval changed, counting again)',
@@ -299,7 +323,6 @@ EN = {
     'MIDI入力を開けませんでした': 'Could not open the MIDI input',
     'MIDI入力: %s  (パッドで音が鳴ります。録音・ステップ録音で記録、タップテンポ/タップ拍子でタップ)': 'MIDI input: %s  (pads play sounds; use Rec / Step rec to record, Tap Tempo / Tap Meter to tap)',
     '未インストール': 'not installed',
-    '内蔵ドラム音源 (numpy, sounddevice): %s\nVST3 / AU (pedalboard): %s\nMIDI出力: %s\n\n入れ方:  pip install numpy sounddevice pedalboard python-rtmidi\n(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)': 'Built-in drum synth (numpy, sounddevice): %s\nVST3 / AU (pedalboard): %s\nMIDI output: %s\n\nInstall:  pip install numpy sounddevice pedalboard python-rtmidi\n(If sounddevice fails on Linux:  sudo apt install libportaudio2)',
     'OK (Windows標準)': 'OK (Windows built-in)',
     '無題': 'Untitled',
     'ベロシティ': 'Velocity',
@@ -395,13 +418,10 @@ EN = {
     '音源がありません。「ヘルプ → 音源の準備」を見てください': 'No sound source. See "Help → Sound setup"',
     'オーディオエラー: %s': 'Audio error: %s',
     '変更を保存しますか?': 'Save changes?',
-    'プロジェクトの VST を読み込みました: %s': 'Loaded the project VST: %s',
-    'プロジェクトの VST を読み込めませんでした: %s': 'Could not load the project VST: %s',
     'Tsucchi プロジェクト': 'Tsucchi project',
     'MIDIファイル': 'MIDI file',
     '開きました: ': 'Opened: ',
     '開けませんでした:\n%s': 'Could not open:\n%s',
-    'エディタを開いている間は音色の設定を保存できません (閉じてから保存してください)': 'Sound settings cannot be saved while the editor is open (close it, then save)',
     '保存しました: ': 'Saved: ',
     'MIDIファイルを書き出しました: ': 'MIDI file exported: ',
     '書き出せませんでした:\n%s': 'Could not export:\n%s',
@@ -533,7 +553,6 @@ class Song:
         self.notes = {}          # note -> {tick: velocity}
         self.mute = set()
         self.rev = 0             # 変更のたびに増える (再生側のキャッシュ更新用)
-        self.vst = None          # {"path":..., "state": base64}
         self.outmap = {}         # 行 -> 実際に送るノート番号 (ドラムマップ)。無ければ行の番号そのまま
         self.names = {}          # 行 -> 表示名 (自分で付けた名前)
         self.map_name = tr("GM (標準)")
@@ -738,7 +757,7 @@ class Song:
 
     # ---- ドラムマップ
     def out_note(self, n):
-        """MIDI出力 / VST に送るノート番号"""
+        """MIDI出力に送るノート番号"""
         return int(clamp(self.outmap.get(n, n if n < 128 else 0), 0, 127))
 
     def synth_note(self, n):
@@ -803,7 +822,7 @@ class Song:
 
     def event_list(self, mapped=True):
         """[(スウィング後のtick, 鳴らすノート番号, vel)] ソート済み。ミュート行は除く。
-        mapped=True … ドラムマップを通した番号 (MIDI/VST用) / False … 内蔵音源用"""
+        mapped=True … ドラムマップを通した番号 (MIDI出力用) / False … 内蔵音源用"""
         for _ in range(5):
             try:
                 tot, ev = self.total(), []
@@ -830,8 +849,6 @@ class Song:
              "measures": self.measures, "rows": self.rows, "kit": self.kit,
              "swing": self.swing, "swing_unit": self.swing_unit, "mute": sorted(self.mute),
              "notes": {str(n): sorted([t, v] for t, v in d.items()) for n, d in self.notes.items() if d}}
-        if self.vst:
-            j["vst"] = self.vst
         j["drummap"] = self.map_json()
         return j
 
@@ -854,7 +871,6 @@ class Song:
         s.swing = int(j.get("swing", 50))
         s.swing_unit = int(j.get("swing_unit", 16))
         s.mute = set(int(x) for x in j.get("mute", []))
-        s.vst = j.get("vst")
         dm = j.get("drummap")
         if dm:
             s.map_name = dm.get("name", s.map_name)
@@ -1777,7 +1793,7 @@ class MidiPlayer(threading.Thread):
         m.send(0xB0 | CH, 123, 0)
 
 
-# ================================================================ オーディオ (内蔵音源 / VST)
+# ================================================================ オーディオ (内蔵音源)
 class Sequencer:
     """サンプル単位で正確にイベントを出す。リアルタイム再生とWAV書き出しで共用。"""
 
@@ -1983,281 +1999,6 @@ class SynthKit:
         self.voices = []
 
 
-class VSTInstrument:
-    def __init__(self, plugin, sr):
-        self.p, self.sr = plugin, sr
-
-    def render(self, events, frames):
-        msgs = [(msg, off / self.sr) for off, msg in events]
-        a = self.p(msgs, duration=frames / self.sr, sample_rate=self.sr, num_channels=2,
-                   buffer_size=frames, reset=False)
-        a = np.asarray(a, dtype=np.float32)
-        if a.ndim == 1:
-            a = np.stack([a, a])
-        if a.shape[0] == 1:
-            a = np.vstack([a, a])
-        a = a[:2].T
-        if len(a) < frames:
-            a = np.vstack([a, np.zeros((frames - len(a), 2), np.float32)])
-        return a[:frames]
-
-    def reset(self):
-        try:
-            self.p.reset()
-        except Exception:
-            pass
-
-
-def _run_loop_pumper():
-    """macOS: メインスレッドの処理ループ (CFRunLoop) を少しずつ回す関数を返す。
-    BFD など、準備の続きを処理ループに任せるプラグインはこれが回っていないと動かない。"""
-    if not IS_MAC:
-        return lambda sec: time.sleep(sec)
-    try:
-        import ctypes as c
-        cf = c.cdll.LoadLibrary("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
-        cf.CFRunLoopRunInMode.argtypes = [c.c_void_p, c.c_double, c.c_bool]
-        cf.CFRunLoopRunInMode.restype = c.c_int32
-        mode = c.c_void_p.in_dll(cf, "kCFRunLoopDefaultMode").value
-
-        def pump(sec):
-            cf.CFRunLoopRunInMode(mode, sec, False)
-        return pump
-    except Exception:
-        return lambda sec: time.sleep(sec)
-
-
-def _vst_child(aconn, cconn, path, state, sr):
-    """別プロセス側: プラグインを読み込んで音を作る。ここで落ちても本体は落ちない。"""
-    pump = _run_loop_pumper()
-    try:
-        pb = pedalboard()
-        if not pb:
-            raise RuntimeError(tr("pedalboard が見つかりません"))
-        try:     # 裏で準備を続けるプラグインのために長めに待つ
-            plug = pb.load_plugin(path, initialization_timeout=60)
-        except TypeError:
-            plug = pb.load_plugin(path)
-        if state:
-            try:
-                plug.raw_state = base64.b64decode(state)
-            except Exception:
-                pass
-        t0 = time.time()
-        while time.time() - t0 < 1.5:         # 準備の続きを処理させる
-            pump(0.05)
-        inst = bool(getattr(plug, "is_instrument", True))
-        cconn.send(("ready", getattr(plug, "name", "") or "", inst))
-        if not inst:
-            return
-    except Exception as ex:
-        try:
-            cconn.send(("err", str(ex)))
-        except Exception:
-            pass
-        return
-    instr = VSTInstrument(plug, sr)
-
-    def audio_loop():
-        while True:
-            try:
-                msg = aconn.recv()
-            except (EOFError, OSError):
-                os._exit(0)
-            if msg[0] == "render":
-                try:
-                    a = instr.render(msg[2], msg[3])
-                except Exception:
-                    a = np.zeros((msg[3], 2), np.float32)
-                try:
-                    aconn.send(("audio", msg[1], np.ascontiguousarray(a, np.float32).tobytes()))
-                except (EOFError, OSError):
-                    os._exit(0)
-            elif msg[0] == "reset":
-                instr.reset()
-            elif msg[0] == "quit":
-                os._exit(0)
-
-    threading.Thread(target=audio_loop, daemon=True).start()
-    while True:                      # メインスレッド: 処理ループを回しつつ、エディタなどの指示を待つ
-        try:
-            if not cconn.poll(0):
-                pump(0.02)
-                continue
-            msg = cconn.recv()
-        except (EOFError, OSError):
-            os._exit(0)
-        if msg[0] == "editor":
-            err = None
-            try:
-                plug.show_editor()
-            except Exception as ex:
-                err = str(ex)
-            cconn.send(("editor_closed", err))
-        elif msg[0] == "state":
-            try:
-                st = base64.b64encode(bytes(plug.raw_state)).decode("ascii")
-            except Exception:
-                st = None
-            cconn.send(("state", st))
-        elif msg[0] == "quit":
-            os._exit(0)
-
-
-class VSTProcess:
-    """本体側: 別プロセスのプラグインに音を作らせる (VSTInstrument と同じ使い方)"""
-
-    def __init__(self, path, state, sr):
-        import multiprocessing as mp
-        ctx = mp.get_context("spawn")
-        self.a, ca = ctx.Pipe()
-        self.c, cc = ctx.Pipe()
-        self.proc = ctx.Process(target=_vst_child, args=(ca, cc, path, state, sr), daemon=True)
-        self.proc.start()
-        ca.close()
-        cc.close()
-        self.path, self.sr = path, sr
-        self.name = ""
-        self.seq = 0
-        self.pending = None
-        self.backlog = []
-        self.dead = False
-        self.editor_open = False
-        self.editor_err = None
-        self.lock = threading.Lock()
-
-    def wait_ready(self, timeout, pump):
-        t0 = time.time()
-        while time.time() - t0 < timeout:
-            try:
-                if self.c.poll(0.05):
-                    m = self.c.recv()
-                    if m[0] == "ready":
-                        self.name = m[1]
-                        return True, m[2]
-                    if m[0] == "err":
-                        self.close()
-                        return False, m[1]
-            except (EOFError, OSError):
-                break
-            if not self.proc.is_alive():
-                break
-            pump()
-        alive = self.proc.is_alive()
-        code = self.proc.exitcode
-        self.close()
-        if alive:
-            return False, tr("読み込みに時間がかかりすぎたため中止しました")
-        return False, tr("プラグインが読み込み中に異常終了しました (終了コード %s)。\nこのプラグインは Tsucchi では使えないようです。") % code
-
-    def _send_audio(self, msg):
-        with self.lock:
-            self.a.send(msg)
-
-    def render(self, events, frames, wait=None):
-        z = np.zeros((frames, 2), np.float32)
-        if self.dead:
-            return z
-        try:
-            if self.pending is None:
-                ev = self.backlog + list(events)
-                self.backlog = []
-                self.seq += 1
-                self.pending = self.seq
-                self._send_audio(("render", self.seq, ev, frames))
-            else:                                   # 前の分がまだ返ってこない
-                self.backlog += [(0, m) for _, m in events]
-                del self.backlog[:-256]
-            t = (frames / float(self.sr)) * 0.9 if wait is None else wait
-            if self.a.poll(t):
-                m = self.a.recv()
-                if m[0] == "audio" and m[1] == self.pending:
-                    self.pending = None
-                    arr = np.frombuffer(m[2], np.float32).reshape(-1, 2)
-                    if len(arr) >= frames:
-                        return arr[:frames]
-                    z[:len(arr)] = arr
-            return z
-        except (EOFError, OSError, ValueError):
-            self.dead = True
-            return z
-
-    def sync(self, timeout=5.0):
-        """返ってきていない分を待って捨てる (WAV書き出しの前など)"""
-        if self.pending is not None and not self.dead:
-            try:
-                if self.a.poll(timeout):
-                    self.a.recv()
-            except (EOFError, OSError):
-                self.dead = True
-            self.pending = None
-        self.backlog = []
-
-    def reset(self):
-        try:
-            self._send_audio(("reset",))
-        except Exception:
-            self.dead = True
-
-    def alive(self):
-        return not self.dead and self.proc.is_alive()
-
-    def open_editor(self):
-        if self.editor_open:
-            return
-        try:
-            self.c.send(("editor",))
-            self.editor_open = True
-        except Exception:
-            self.dead = True
-
-    def poll_ctrl(self):
-        """エディタが閉じられたかなどを確認。閉じられたら True"""
-        closed = False
-        try:
-            while self.c.poll(0):
-                m = self.c.recv()
-                if m[0] == "editor_closed":
-                    self.editor_open = False
-                    self.editor_err = m[1]
-                    closed = True
-        except (EOFError, OSError):
-            self.dead = True
-        return closed
-
-    def get_state(self, timeout=3.0):
-        if self.editor_open or not self.alive():
-            return None
-        try:
-            self.c.send(("state",))
-            t0 = time.time()
-            while time.time() - t0 < timeout:
-                if self.c.poll(0.05):
-                    m = self.c.recv()
-                    if m[0] == "state":
-                        return m[1]
-                    if m[0] == "editor_closed":
-                        self.editor_open = False
-        except (EOFError, OSError):
-            self.dead = True
-        return None
-
-    def close(self):
-        for conn in (self.a, self.c):
-            try:
-                conn.send(("quit",))
-            except Exception:
-                pass
-        try:
-            self.proc.join(1.0)
-            if self.proc.is_alive():
-                self.proc.terminate()
-                self.proc.join(1.0)
-        except Exception:
-            pass
-        self.dead = True
-
-
 class AudioEngine:
     """sounddevice の出力ストリームを常時開き、試聴と再生を合成する"""
 
@@ -2321,29 +2062,740 @@ class AudioEngine:
             pass
 
 
-def find_plugins():
-    """一般的な場所から VST3 / AU を探す"""
-    home = os.path.expanduser("~")
-    if IS_WIN:
-        dirs = [os.path.join(os.environ.get("CommonProgramFiles", r"C:\Program Files\Common Files"), "VST3")]
-    elif IS_MAC:
-        dirs = ["/Library/Audio/Plug-Ins/VST3", home + "/Library/Audio/Plug-Ins/VST3",
-                "/Library/Audio/Plug-Ins/Components", home + "/Library/Audio/Plug-Ins/Components"]
+# ================================================================ ドラムサンプラー (WAV を部位に割り当てる)
+# 部位 (絵の上の場所) と、その叩き方 (GM のノート番号)
+KIT_PIECES = [
+    ("china", "チャイナ", [(52, "チャイナ")]),
+    ("crash1", "クラッシュ1", [(49, "クラッシュ")]),
+    ("splash", "スプラッシュ", [(55, "スプラッシュ")]),
+    ("crash2", "クラッシュ2", [(57, "クラッシュ")]),
+    ("ride", "ライド", [(51, "ボウ"), (53, "ベル"), (59, "エッジ")]),
+    ("hihat", "ハイハット", [(42, "クローズ"), (44, "ペダル"), (46, "オープン")]),
+    ("tom1", "タム1", [(50, "ハイタム")]),
+    ("tom2", "タム2", [(48, "ミッドタム高")]),
+    ("tom3", "タム3", [(47, "ミッドタム低")]),
+    ("floor1", "フロアタム1", [(45, "ロータム")]),
+    ("floor2", "フロアタム2", [(43, "フロアタム高"), (41, "フロアタム低")]),
+    ("snare", "スネア", [(38, "ヘッド"), (40, "リムショット"), (37, "サイドスティック")]),
+    ("kick", "キック", [(36, "キック"), (35, "キック2")]),
+    ("perc", "パーカッション", [(39, "クラップ"), (54, "タンバリン"), (56, "カウベル")]),
+]
+KIT_EXT = ".tkit"
+
+
+def new_kit(name=None):
+    return {"name": name or tr("マイキット"), "slots": {}, "extra": {}}
+
+
+def kit_piece_slots(kit, pid):
+    """部位の叩き方の一覧 [(note, 名前, 追加したものか)]"""
+    base = dict((p[0], p[2]) for p in KIT_PIECES).get(pid, [])
+    out = [(n, tr(lab), False) for n, lab in base]
+    for n, lab in kit.get("extra", {}).get(pid, []):
+        out.append((int(n), lab, True))
+    return out
+
+
+def kit_piece_of(kit, note):
+    for pid, _, arts in KIT_PIECES:
+        if any(n == note for n, _ in arts):
+            return pid
+    for pid, lst in kit.get("extra", {}).items():
+        if any(int(n) == note for n, _ in lst):
+            return pid
+    return None
+
+
+def read_wav(path, max_sec=20.0):
+    """WAV を (float32 の (N, 2) 配列, サンプルレート) で読む。PCM 8/16/24/32bit と 32/64bit 浮動小数に対応"""
+    import struct
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise ValueError(tr("WAV ファイルではありません"))
+    pos, fmt, raw = 12, None, None
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        body = data[pos + 8:pos + 8 + size]
+        if cid == b"fmt ":
+            tag, ch, sr, _, _, bits = struct.unpack("<HHIIHH", body[:16])
+            if tag == 0xFFFE and len(body) >= 26:          # WAVE_FORMAT_EXTENSIBLE
+                tag = struct.unpack("<H", body[24:26])[0]
+            fmt = (tag, ch, sr, bits)
+        elif cid == b"data":
+            raw = body
+        pos += 8 + size + (size & 1)
+    if not fmt or raw is None:
+        raise ValueError(tr("WAV ファイルではありません"))
+    tag, ch, sr, bits = fmt
+    w = bits // 8
+    n = len(raw) // (w * ch)
+    n = min(n, int(sr * max_sec))
+    raw = raw[:n * w * ch]
+    if tag == 3 and bits in (32, 64):
+        x = np.frombuffer(raw, "<f%d" % w).astype(np.float32)
+    elif tag == 1 and bits == 8:
+        x = (np.frombuffer(raw, np.uint8).astype(np.float32) - 128) / 128
+    elif tag == 1 and bits == 16:
+        x = np.frombuffer(raw, "<i2").astype(np.float32) / 32768
+    elif tag == 1 and bits == 24:
+        b = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(np.int32)
+        v = b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)
+        v = np.where(v >= 1 << 23, v - (1 << 24), v)
+        x = v.astype(np.float32) / (1 << 23)
+    elif tag == 1 and bits == 32:
+        x = np.frombuffer(raw, "<i4").astype(np.float32) / 2147483648.0
     else:
-        dirs = [home + "/.vst3", "/usr/lib/vst3", "/usr/local/lib/vst3"]
-    found = []
-    for d in dirs:
-        if not os.path.isdir(d):
+        raise ValueError(tr("この形式の WAV には対応していません (%d bit)") % bits)
+    x = x.reshape(-1, ch)
+    if ch == 1:
+        x = np.repeat(x, 2, axis=1)
+    elif ch > 2:
+        x = x[:, :2]
+    return np.ascontiguousarray(x, np.float32), sr
+
+
+def resample(x, ratio):
+    """x を ratio 倍の速さで読み直す (音程が上がる)。線形補間"""
+    if abs(ratio - 1) < 1e-6:
+        return x
+    n = int(len(x) / ratio)
+    if n < 2:
+        return x[:2]
+    idx = np.arange(n) * ratio
+    src = np.arange(len(x))
+    if x.ndim == 1:
+        return np.interp(idx, src, x).astype(np.float32)
+    return np.stack([np.interp(idx, src, x[:, c]) for c in range(x.shape[1])], 1).astype(np.float32)
+
+
+class SampleKit(SynthKit):
+    """割り当てた WAV を鳴らす。割り当てのない音は内蔵音源。音量・パン・音程は内蔵音源の音にも効く"""
+
+    def __init__(self, sr, kit=None, base=None):
+        super().__init__(sr)
+        self.kit = kit or new_kit()
+        self.base = base or ""          # キットファイルのある場所 (相対パスの基準)
+        self.smp = {}                   # note -> (N, 2) float32 (音程を反映済み)
+        self.errors = {}
+        for k in list(self.kit.get("slots", {})):
+            self.load_slot(int(k))
+
+    def path_of(self, f):
+        if f and not os.path.isabs(f) and self.base:
+            return os.path.join(self.base, f)
+        return f
+
+    def load_slot(self, n):
+        """設定を読み直す (UI で変えたとき)。辞書の入れ替えだけなので再生中でも安全"""
+        sl = self.kit.get("slots", {}).get(str(n))
+        self.errors.pop(n, None)
+        if not sl:
+            self.smp.pop(n, None)
+            return
+        tune = float(sl.get("tune", 0))
+        f = self.path_of(sl.get("file"))
+        try:
+            if f:
+                x, fsr = read_wav(f)
+                ratio = fsr / float(self.sr) * 2 ** (tune / 12.0)
+            else:
+                m = SynthKit.sample(n, self.sr)
+                x, ratio = np.stack([m, m], 1), 2 ** (tune / 12.0)
+            x = resample(x, ratio)
+            fade = min(len(x), int(self.sr * 0.003))
+            if fade:
+                x[-fade:] *= np.linspace(1, 0, fade)[:, None]
+            self.smp[n] = x
+        except Exception as e:
+            self.errors[n] = str(e)
+            self.smp.pop(n, None)
+
+    def has_file(self, n):
+        sl = self.kit.get("slots", {}).get(str(n))
+        return bool(sl and sl.get("file"))
+
+    def render(self, events, frames):
+        out = np.zeros((frames, 2), np.float32)
+        slots = self.kit.get("slots", {})
+        for off, msg in events:
+            if msg[0] & 0xF0 != 0x90 or msg[2] == 0:
+                continue
+            n, v = msg[1], msg[2]
+            if n in (42, 44):           # クローズ・ペダルでオープンHHを止める
+                for vc in self.voices:
+                    if vc[4] == 46:
+                        cut = max(0, vc[1] + off)
+                        a = vc[0][:cut + 64].copy()
+                        ramp = np.linspace(1, 0, len(a) - cut)
+                        a[cut:] *= ramp[:, None] if a.ndim == 2 else ramp
+                        vc[0] = a
+            g = (v / 127.0) ** 1.6
+            arr = self.smp.get(n)
+            sl = slots.get(str(n))
+            if arr is not None and sl is not None:
+                g *= 10 ** (float(sl.get("vol", 0)) / 20.0)
+                p = max(-1.0, min(1.0, float(sl.get("pan", 0)) / 100.0))
+                if not sl.get("file"):
+                    g *= 0.9
+                self.voices.append([arr, -off, g * min(1.0, 1 - p), g * min(1.0, 1 + p), n])
+            else:
+                p = self.PAN.get(n, 0.0)
+                self.voices.append([self.sample(n, self.sr), -off, g * (1 - p) ** .5 * .9,
+                                    g * (1 + p) ** .5 * .9, n])
+        keep = []
+        for vc in self.voices:
+            arr, pos = vc[0], vc[1]
+            s0 = max(0, -pos)
+            seg = arr[max(0, pos): max(0, pos + frames)]
+            if len(seg):
+                if seg.ndim == 2:
+                    out[s0:s0 + len(seg), 0] += seg[:, 0] * vc[2]
+                    out[s0:s0 + len(seg), 1] += seg[:, 1] * vc[3]
+                else:
+                    out[s0:s0 + len(seg), 0] += seg * vc[2]
+                    out[s0:s0 + len(seg), 1] += seg * vc[3]
+            vc[1] = pos + frames
+            if vc[1] < len(arr):
+                keep.append(vc)
+        self.voices = keep
+        return out
+
+
+class KitPainter:
+    """ドラムキットの絵を numpy で描く。3倍の細かさで描いてから縮めて縁をなめらかにする。
+    座標は横600×縦400の設計図の単位。光は左上から"""
+    DW, DH = 600.0, 400.0
+
+    def __init__(self, width, bg, ss=3):
+        self.k = width / self.DW
+        self.ss = ss
+        self.W, self.H = int(round(width)), int(round(self.DH * self.k))
+        self.Ws, self.Hs = self.W * ss, self.H * ss
+        self.bg = self.c(bg)
+        self.light = self.bg.mean() > 0.5
+        self.img = np.ones((self.Hs, self.Ws, 3), np.float32) * self.bg
+        self.rng = np.random.default_rng(11)
+
+    @staticmethod
+    def c(h):
+        return np.array([int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)], np.float32)
+
+    def grid(self, x0, y0, x1, y1):
+        f = self.k * self.ss
+        px0, py0 = max(0, int(x0 * f) - 1), max(0, int(y0 * f) - 1)
+        px1, py1 = min(self.Ws, int(x1 * f) + 2), min(self.Hs, int(y1 * f) + 2)
+        if px1 <= px0 or py1 <= py0:
+            return None, None, None
+        xs = (np.arange(px0, px1) + 0.5) / f
+        ys = (np.arange(py0, py1) + 0.5) / f
+        X, Y = np.meshgrid(xs, ys)
+        return (slice(py0, py1), slice(px0, px1)), X, Y
+
+    def put(self, sl, mask, col, alpha=1.0):
+        if sl is None:
+            return
+        m = mask.astype(np.float32) * alpha
+        if not m.any():
+            return
+        col = np.asarray(col, np.float32)
+        if col.ndim == 1:
+            col = col[None, None, :]
+        reg = self.img[sl]
+        self.img[sl] = reg * (1 - m[..., None]) + np.clip(col, 0, 1.2) * m[..., None]
+
+    def darken(self, cx, cy, rx, ry, a, soft=1.0):
+        """やわらかい影"""
+        sl, X, Y = self.grid(cx - rx, cy - ry, cx + rx, cy + ry)
+        if sl is None:
+            return
+        r = np.sqrt(((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2)
+        m = np.clip(1 - r, 0, 1) ** soft
+        self.img[sl] *= (1 - a * m)[..., None]
+
+    # ---- 金属 (クローム) は、まわりの景色が映り込んだ明暗の帯で見せる
+    def env(self, t):
+        """t: 面の向き (-1 左 … 0 正面 … 1 右)。左上の窓、暗い床、右の照り返し"""
+        sky = 0.95 * np.exp(-((t + 0.55) / 0.18) ** 2)
+        band = -0.35 * np.exp(-((t + 0.05) / 0.12) ** 2)
+        rim = 0.45 * np.exp(-((t - 0.78) / 0.10) ** 2)
+        base = 0.52 + 0.18 * (1 - np.abs(t))
+        return np.clip(base + sky + band + rim, 0.05, 1.25)
+
+    def chrome(self, v):
+        g = np.asarray(v)[..., None]
+        return g * np.array([0.93, 0.95, 1.0], np.float32)
+
+    def segment(self, x0, y0, x1, y1, w, col=None, chrome=True):
+        pad = w + 2
+        sl, X, Y = self.grid(min(x0, x1) - pad, min(y0, y1) - pad, max(x0, x1) + pad, max(y0, y1) + pad)
+        if sl is None:
+            return
+        dx, dy = x1 - x0, y1 - y0
+        L2 = dx * dx + dy * dy or 1e-9
+        t = np.clip(((X - x0) * dx + (Y - y0) * dy) / L2, 0, 1)
+        px, py = x0 + t * dx, y0 + t * dy
+        d = np.sqrt((X - px) ** 2 + (Y - py) ** 2)
+        mask = d <= w / 2.0
+        if chrome:
+            nx, ny = -dy, dx
+            nl = np.sqrt(nx * nx + ny * ny) or 1
+            side = ((X - px) * nx + (Y - py) * ny) / nl / (w / 2.0 + 1e-9)
+            if ny < 0:
+                side = -side
+            colr = self.chrome(self.env(np.clip(side, -1, 1)) * (0.85 if self.light else 1.0))
+        else:
+            colr = np.asarray(col, np.float32)
+        self.put(sl, mask, colr)
+
+    def ell(self, X, Y, cx, cy, rx, ry, rot=0.0):
+        if rot:
+            ca, sa = np.cos(rot), np.sin(rot)
+            u, v = (X - cx) * ca + (Y - cy) * sa, -(X - cx) * sa + (Y - cy) * ca
+        else:
+            u, v = X - cx, Y - cy
+        return u / rx, v / ry
+
+    # ---- 胴
+    def shell(self, cx, y0, y1, rx, ry, base, finish="lacquer"):
+        sl, X, Y = self.grid(cx - rx, y0 - ry, cx + rx, y1 + ry)
+        if sl is None:
+            return
+        body = (np.abs(X - cx) <= rx) & (Y >= y0) & (Y <= y1)
+        bu, bv = self.ell(X, Y, cx, y1, rx, ry)
+        mask = body | ((bu * bu + bv * bv <= 1) & (Y >= y1))
+        t = np.clip((X - cx) / rx, -1, 1)
+        nz = np.sqrt(np.clip(1 - t * t, 0, 1))
+        h = np.clip((Y - y0) / max(1.0, y1 - y0), 0, 1)
+        if finish == "chrome":
+            v = self.env(t) * (0.9 + 0.1 * np.sin(h * 3.1))
+            col = self.chrome(v)
+        else:
+            b = np.asarray(base, np.float32)
+            diffuse = 0.18 + 0.82 * np.clip(0.55 * nz + 0.45 * (-t * 0.6 + 0.6), 0, 1)
+            col = b[None, None, :] * diffuse[..., None]
+            spec = 0.75 * np.exp(-((t + 0.42) / 0.07) ** 2) + 0.25 * np.exp(-((t + 0.42) / 0.25) ** 2)
+            fres = 0.22 * np.clip(np.abs(t) - 0.75, 0, 1) / 0.25
+            refl = 0.12 * np.exp(-((t - 0.6) / 0.08) ** 2)
+            col = col + (spec + fres + refl)[..., None] * np.array([1.0, 0.97, 0.95])
+            sp = self.rng.random(X.shape)
+            spark = ((sp > 0.992) * (0.5 + 0.5 * nz))[..., None] * np.array([1.0, 0.8, 0.8]) * 0.55
+            col = col + spark
+        occl = 1 - 0.35 * np.exp(-h / 0.08) - 0.25 * np.exp(-(1 - h) / 0.10)      # 縁の近くは少し暗い
+        col = col * occl[..., None]
+        self.put(sl, mask, col)
+
+    def hoop(self, cx, y, rx, ry, h=4.0):
+        """金属のフープ (上か下)"""
+        self.shell(cx, y, y + h, rx + 0.8, ry, None, finish="chrome")
+
+    def lugs(self, cx, y0, y1, rx, n=6, frac=0.42):
+        hh = (y1 - y0) * frac
+        ym = (y0 + y1) / 2.0
+        for i in range(n):
+            th = -1.25 + 2.5 * i / (n - 1)
+            x = cx + rx * np.sin(th)
+            w = 3.6 * np.cos(th) + 1.0
+            if np.cos(th) < 0.25:
+                continue
+            self.darken(x + 1.2, ym + 1.0, w * 0.9, hh * 0.55, 0.35)
+            self.shell(x, ym - hh / 2, ym + hh / 2, w / 2, 1.2, None, finish="chrome")
+
+    def head(self, cx, cy, rx, ry, coated=True, dot=False):
+        sl, X, Y = self.grid(cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1)
+        if sl is None:
+            return
+        u, v = self.ell(X, Y, cx, cy, rx, ry)
+        r2 = u * u + v * v
+        m = r2 <= 1
+        base = np.array([0.93, 0.91, 0.86]) if coated else np.array([0.85, 0.86, 0.88])
+        light = 0.80 + 0.18 * np.clip(-u * 0.5 - v * 0.6 + 0.5, 0, 1)
+        collar = 1 - 0.22 * np.clip((r2 - 0.82) / 0.18, 0, 1)
+        tex = 1 + (self.rng.random(X.shape) - 0.5) * 0.06
+        col = base[None, None, :] * (light * collar * tex)[..., None]
+        glare = 0.18 * np.exp(-(((u + 0.35) / 0.35) ** 2 + ((v + 0.45) / 0.25) ** 2))
+        col = col + glare[..., None]
+        self.put(sl, m, col)
+        if dot:
+            self.put(sl, (u / 0.16) ** 2 + (v / 0.16) ** 2 <= 1, base * 0.78)
+        # フープの内側の縁
+        ri = ((X - cx) / (rx - 3.0)) ** 2 + ((Y - cy) / max(1.0, ry - 1.4)) ** 2 > 1
+        ring = m & ri
+        ang = np.arctan2(v, u)
+        rv = self.env(np.clip(np.cos(ang + 0.4) * 0.9, -1, 1))
+        self.put(sl, ring, self.chrome(rv))
+
+    def drum(self, cx, top, rx, body, ry, shellc, metal=False, dot=False):
+        bot = top + body
+        self.hoop(cx, bot - 4, rx, ry, 4)
+        if metal:
+            self.shell(cx, top + 3, bot - 4, rx, ry, None, finish="chrome")
+        else:
+            self.shell(cx, top + 3, bot - 4, rx, ry, self.c(shellc))
+        self.lugs(cx, top + 3, bot - 4, rx * 0.97)
+        self.hoop(cx, top - 1, rx, ry, 4)
+        self.head(cx, top - 1, rx + 0.8, ry, dot=dot)
+
+    # ---- シンバル
+    def cymbal(self, cx, cy, rx, ry=None, rot=0.0, col="#c9a24f", china=False):
+        ry = ry or rx * 0.26
+        rr = max(rx, ry) + 3
+        sl, X, Y = self.grid(cx - rr, cy - rr, cx + rr, cy + rr)
+        if sl is None:
+            return
+        u0, v0 = self.ell(X, Y, cx, cy + 1.6, rx, ry, rot)
+        self.put(sl, u0 * u0 + v0 * v0 <= 1, self.c(col) * 0.30)          # 縁の厚み
+        u, v = self.ell(X, Y, cx, cy, rx, ry, rot)
+        r = np.sqrt(u * u + v * v)
+        m = r <= 1
+        phi = np.arctan2(v, u)
+        base = self.c(col)
+        lathe = 0.5 + 0.5 * np.sin(r * 160.0 + 0.6 * np.sin(phi * 7))
+        hammer = (self.rng.random(X.shape) - 0.5) * 0.10
+        dome = 0.70 + 0.22 * np.clip(-v * 0.8 + 0.3, 0, 1)
+        streak = (np.exp(-(np.sin(phi + 0.75) ** 2) / 0.020) * 0.95 +
+                  np.exp(-(np.sin(phi - 0.9) ** 2) / 0.05) * 0.25) * np.clip(r * (1.08 - r) * 4.0, 0, 1)
+        edge = 1 - 0.35 * np.clip((r - 0.86) / 0.14, 0, 1)
+        lv = (dome + 0.12 * lathe + hammer) * edge
+        colr = base[None, None, :] * lv[..., None] + streak[..., None] * np.array([1.0, 0.93, 0.75])
+        if china:
+            colr = colr * (1 - 0.45 * np.clip((r - 0.8) / 0.2, 0, 1))[..., None]
+        self.put(sl, m, colr)
+        bell = r <= 0.22
+        bl = 0.85 + 0.45 * np.exp(-(((u + 0.05) / 0.07) ** 2 + ((v + 0.1) / 0.07) ** 2)) - 0.25 * np.clip(r / 0.22, 0, 1)
+        self.put(sl, bell, base[None, None, :] * bl[..., None] * 1.05)
+        self.put(sl, (r > 0.205) & (r <= 0.235), base * 0.5, 0.8)
+        self.put(sl, (u / 0.03) ** 2 + (v / 0.05) ** 2 <= 1, np.array([0.1, 0.1, 0.12]))
+        # フェルトとナット
+        self.segment(cx, cy - 1, cx, cy - 8, 2.6)
+        self.put(*self._disc(cx, cy - 2.2, 4.2, 1.6), np.array([0.55, 0.12, 0.12]))
+
+    def _disc(self, cx, cy, rx, ry):
+        sl, X, Y = self.grid(cx - rx, cy - ry, cx + rx, cy + ry)
+        return sl, ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 <= 1
+
+    # ---- スタンド
+    def stand(self, x, ytop, floor, spread=26):
+        base = floor - 30
+        self.darken(x, floor + 1, spread * 1.3, 6, 0.45)
+        self.segment(x, ytop, x, base, 3.0)
+        mid = ytop + (base - ytop) * 0.55
+        self.segment(x, mid - 1, x, mid + 6, 5.0)
+        self.put(*self._disc(x - 3.5, mid + 2, 2.6, 1.6), np.array([0.25, 0.26, 0.28]))      # ネジ
+        for dx, dy in ((-spread, 0), (spread, 0), (spread * 0.3, -10)):
+            self.segment(x, base, x + dx, floor + dy, 2.6)
+            self.segment(x, base + 12, x + dx * 0.55, floor + dy - (floor - base) * 0.1, 1.6)   # 補強
+            self.put(*self._disc(x + dx, floor + dy, 2.8, 1.4), np.array([0.08, 0.08, 0.09]))   # ゴム足
+
+    # ---- キック (正面)
+    def kick(self, cx, cy, R, shellc, depth=26):
+        sh = self.c(shellc)
+        # 奥に伸びる胴の上側 (少し見下ろしているので、正面の円の上に三日月形に見える)
+        d = depth * 0.42
+        sl, X, Y = self.grid(cx - R, cy - R - d, cx + R, cy)
+        back = (X - cx) ** 2 + (Y - (cy - d)) ** 2 <= R * R
+        front = (X - cx) ** 2 + (Y - cy) ** 2 <= R * R
+        band = back & ~front & (Y < cy)
+        t = np.clip((X - cx) / R, -1, 1)
+        nz = np.sqrt(np.clip(1 - t * t, 0, 1))
+        col = sh[None, None, :] * (0.25 + 0.65 * nz)[..., None]
+        col = col + (0.55 * np.exp(-((t + 0.4) / 0.08) ** 2))[..., None]
+        self.put(sl, band, col)
+        sl, X, Y = self.grid(cx - R, cy - R, cx + R, cy + R)
+        r = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2)
+        ang = np.arctan2(Y - cy, X - cx)
+        hoop = r <= R
+        hs = 0.42 + 0.45 * np.clip(-np.cos(ang + 0.7) * 0.5 + 0.5, 0, 1)
+        grain = 1 + 0.05 * np.sin(ang * 40 + r * 0.3)
+        col = sh[None, None, :] * (hs * grain)[..., None]
+        spec = 0.5 * np.exp(-((ang + 2.35) / 0.25) ** 2) * np.exp(-((r - (R - 5)) / 3.5) ** 2)
+        self.put(sl, hoop, col + spec[..., None])
+        self.put(sl, (r <= R - 9) & (r > R - 12), self.chrome(self.env(np.clip(np.cos(ang + 0.6), -1, 1))))
+        face = r <= R - 12
+        g = 0.055 + 0.07 * np.exp(-(((X - cx) + R * 0.32) ** 2 + ((Y - cy) + R * 0.38) ** 2) / (R * R * 0.16))
+        tex = 1 + (self.rng.random(X.shape) - 0.5) * 0.15
+        self.put(sl, face, np.stack([g, g, g * 1.08], -1) * tex[..., None])
+        # 内側のミュートの影とポート穴
+        px, py, pr = cx + R * 0.38, cy + R * 0.36, R * 0.13
+        pm = np.sqrt((X - px) ** 2 + (Y - py) ** 2)
+        self.put(sl, pm <= pr, np.array([0.015, 0.015, 0.02]))
+        self.put(sl, (pm <= pr) & (pm > pr - 1.8), self.chrome(self.env(np.clip(np.cos(np.arctan2(Y - py, X - px) + 0.6), -1, 1))))
+        for i in range(10):
+            a = i / 10.0 * 2 * np.pi + 0.31
+            x0, y0 = cx + (R - 3) * np.cos(a), cy + (R - 3) * np.sin(a)
+            x1, y1 = cx + (R - 16) * np.cos(a), cy + (R - 16) * np.sin(a)
+            self.segment(x0, y0, x1, y1, 3.6)
+            self.put(*self._disc(x1, y1, 2.2, 2.2), np.array([0.35, 0.36, 0.38]))
+
+    def rug(self, cx, cy, rx, ry):
+        sl, X, Y = self.grid(cx - rx, cy - ry, cx + rx, cy + ry)
+        u, v = (X - cx) / rx, (Y - cy) / ry
+        r = u * u + v * v
+        m = r <= 1
+        base = np.array([0.20, 0.17, 0.16]) if not self.light else np.array([0.55, 0.50, 0.47])
+        tex = 1 + (self.rng.random(X.shape) - 0.5) * 0.25
+        shade = 0.75 + 0.25 * (1 - r)
+        self.put(sl, m, base[None, None, :] * (tex * shade)[..., None])
+        self.put(sl, m & (r > 0.93), base * 0.6)
+
+    def vignette(self):
+        h, w = self.Hs, self.Ws
+        yy, xx = np.mgrid[0:h, 0:w]
+        d = ((xx / w - 0.5) ** 2 * 1.2 + (yy / h - 0.45) ** 2)
+        self.img *= (1 - 0.25 * np.clip(d * 2.2, 0, 1))[..., None]
+
+    def finish(self):
+        ss = self.ss
+        a = self.img.reshape(self.H, ss, self.W, ss, 3).mean(axis=(1, 3))
+        a = (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+        rgba = np.concatenate([a, np.full((self.H, self.W, 1), 255, np.uint8)], 2)
+        return [rgba[y].tobytes() for y in range(self.H)]
+
+
+def kit_layout():
+    """部位の位置 (設計図の単位)。描く順 (奥から手前)"""
+    return [
+        ("china", "cym", dict(cx=60, cy=58, rx=46, rot=0.10)),
+        ("crash1", "cym", dict(cx=170, cy=64, rx=66, rot=0.12)),
+        ("crash2", "cym", dict(cx=432, cy=60, rx=66, rot=-0.12)),
+        ("splash", "cym", dict(cx=300, cy=92, rx=34, rot=0.0)),
+        ("ride", "cym", dict(cx=530, cy=134, rx=62, rot=-0.08)),
+        ("tom1", "drum", dict(cx=224, top=150, rx=34, body=34, ry=12)),
+        ("tom2", "drum", dict(cx=300, top=140, rx=38, body=38, ry=13)),
+        ("tom3", "drum", dict(cx=378, top=150, rx=40, body=40, ry=13)),
+        ("floor2", "drum", dict(cx=546, top=246, rx=46, body=80, ry=15)),
+        ("floor1", "drum", dict(cx=462, top=228, rx=50, body=86, ry=16)),
+        ("kick", "kick", dict(cx=300, cy=294, R=86)),
+        ("snare", "drum", dict(cx=150, top=238, rx=48, body=28, ry=16)),
+        ("hihat", "hh", dict(cx=62, cy=162, rx=50)),
+    ]
+
+
+FLOOR_Y = 392
+
+
+_KIT_IMG = {}
+
+
+def render_kit(width, bg, realistic=False):
+    """キットの絵 (base64 の PNG) と、部位ごとのクリック範囲 (設計図の単位) を返す。
+    ふだんはアイコン風。一度描いたものは覚えておき、画面を開き直すときはすぐ出す"""
+    key = (width, bg, realistic)
+    if key not in _KIT_IMG:
+        if realistic:
+            _KIT_IMG[key] = _render_kit(width, bg, "#7a1222")
+        else:
+            st = dict(KIT_STYLE)
+            if KitPainter.c(bg).mean() > 0.5:       # 明るい背景では床の線を薄く
+                st["floor"] = "#c5cad3"
+            _KIT_IMG[key] = _render_kit_flat(width, bg, st)
+    return _KIT_IMG[key]
+
+
+def _render_kit(width, bg, shell):
+    import base64
+    P = KitPainter(width, bg, ss=3 if width <= 700 else 2)      # 大きな画面では少し粗く (速さ優先)
+    P.vignette()
+    P.rug(300, FLOOR_Y - 4, 300, 26)
+    lay = kit_layout()
+    for pid, kind, g in lay:
+        if kind == "cym" and pid not in ("ride", "china"):
+            P.stand(g["cx"], g["cy"] + 3, FLOOR_Y - 4, 24)
+    P.stand(22, 104, FLOOR_Y - 6, 16)            # チャイナはブームで横から
+    P.segment(22, 106, 58, 62, 2.6)
+    P.stand(530, 137, FLOOR_Y, 26)
+    regions = {}
+    for pid, kind, g in lay:
+        if kind == "cym":
+            P.cymbal(g["cx"], g["cy"], g["rx"], rot=g.get("rot", 0.0), china=(pid == "china"),
+                     col="#b48238" if pid == "china" else "#caa24e")
+            regions[pid] = ("ell", g["cx"], g["cy"], g["rx"], max(g["rx"] * 0.26 * 1.5, 14))
+        elif kind == "drum":
+            cx, top, rx, body, ry = g["cx"], g["top"], g["rx"], g["body"], g["ry"]
+            if pid.startswith("tom"):       # キックに付けるホルダー
+                P.segment(cx + (300 - cx) * 0.2, top + body + 2, 300 + (cx - 300) * 0.22, 218, 4.2)
+            if pid.startswith("floor"):     # 3本脚と床の影
+                P.darken(cx, FLOOR_Y - 2, rx * 1.2, 7, 0.5)
+                for dx in (-rx * 0.9, rx * 0.9, rx * 0.3):
+                    P.segment(cx + dx, top + body * 0.5, cx + dx * 1.15, FLOOR_Y - (6 if dx == rx * 0.3 else 0), 2.6)
+            if pid == "snare":
+                P.stand(cx, top + body + 6, FLOOR_Y, 24)
+            P.drum(cx, top, rx, body, ry, shell, metal=(pid == "snare"), dot=(pid == "snare"))
+            regions[pid] = ("rect", cx - rx, top - ry, cx + rx, top + body + ry)
+        elif kind == "kick":
+            cx, cy, R = g["cx"], g["cy"], g["R"]
+            P.darken(cx, FLOOR_Y - 1, R * 1.1, 9, 0.55)
+            for dx in (-R * 0.8, R * 0.8):
+                P.segment(cx + dx, cy + R * 0.4, cx + dx * 1.28, FLOOR_Y, 2.8)
+            P.kick(cx, cy, R, shell)
+            P.segment(cx - 9, cy + R + 1, cx - 24, FLOOR_Y, 3.2)
+            P.segment(cx + 9, cy + R + 1, cx + 24, FLOOR_Y, 3.2)
+            regions[pid] = ("ell", cx, cy, R, R)
+        elif kind == "hh":
+            cx, cy, rx = g["cx"], g["cy"], g["rx"]
+            P.stand(cx, cy - 12, FLOOR_Y, 26)
+            P.cymbal(cx, cy + 7, rx, rx * 0.24)
+            P.segment(cx, cy - 18, cx, cy + 4, 2.2)
+            P.cymbal(cx, cy, rx, rx * 0.24)
+            regions[pid] = ("ell", cx, cy + 3, rx, 16)
+    rows = P.finish()
+    png = _png_rgba(P.W, P.H, rows)
+    return base64.b64encode(png).decode(), regions, P.k
+
+
+class FlatKitPainter(KitPainter):
+    """アイコン風: 平らな色面と、片側だけの陰。テクスチャや映り込みは描かない"""
+
+    def __init__(self, width, bg, style, ss=3):
+        super().__init__(width, bg, ss)
+        self.st = style
+
+    def col(self, key):
+        return self.c(self.st[key])
+
+    def seg(self, x0, y0, x1, y1, w, key="stand"):
+        pad = w + 2
+        sl, X, Y = self.grid(min(x0, x1) - pad, min(y0, y1) - pad, max(x0, x1) + pad, max(y0, y1) + pad)
+        if sl is None:
+            return
+        dx, dy = x1 - x0, y1 - y0
+        L2 = dx * dx + dy * dy or 1e-9
+        t = np.clip(((X - x0) * dx + (Y - y0) * dy) / L2, 0, 1)
+        d = np.sqrt((X - (x0 + t * dx)) ** 2 + (Y - (y0 + t * dy)) ** 2)
+        self.put(sl, d <= w / 2.0, self.col(key))
+
+    def two_tone(self, X, cx, rx, key):
+        """左は明るく、右 1/3 は一段暗い (アイコンでよくある陰)"""
+        base = self.col(key)
+        dark = base * 0.78
+        t = (X - cx) / rx
+        return np.where((t > 0.38)[..., None], dark[None, None, :], base[None, None, :])
+
+    def fdrum(self, cx, top, rx, body, ry, key="shell"):
+        bot = top + body
+        sl, X, Y = self.grid(cx - rx - 1, top - ry - 1, cx + rx + 1, bot + ry + 1)
+        if sl is None:
+            return
+        inx = np.abs(X - cx) <= rx
+        bottom = ((X - cx) / rx) ** 2 + ((Y - bot) / ry) ** 2 <= 1
+        body_m = (inx & (Y >= top) & (Y <= bot)) | (bottom & (Y >= bot))
+        self.put(sl, body_m, self.two_tone(X, cx, rx, key))
+        hw = max(2.2, body * 0.09)
+        curve = ry * np.sqrt(np.clip(1 - ((X - cx) / rx) ** 2, 0, 1))     # 手前に回り込む縁の丸み
+        top_band = Y <= top + curve + hw
+        bot_band = Y >= bot + curve - hw
+        for band in (top_band, bot_band):
+            self.put(sl, band & body_m, self.two_tone(X, cx, rx, "hoop"))
+        # ラグ (縦の短い線)
+        for th in (-0.9, -0.3, 0.3, 0.9):
+            x = cx + rx * np.sin(th)
+            self.seg(x, top + body * 0.32, x, top + body * 0.68, max(2.0, rx * 0.07), "lug")
+        # ヘッド
+        hm = ((X - cx) / rx) ** 2 + ((Y - top) / ry) ** 2 <= 1
+        self.put(sl, hm, self.col("hoop"))
+        hi = ((X - cx) / (rx - 2.6)) ** 2 + ((Y - top) / max(1.0, ry - 1.6)) ** 2 <= 1
+        self.put(sl, hi, self.col("head"))
+
+    def fcym(self, cx, cy, rx, ry=None, rot=0.0, key="cym"):
+        ry = ry or rx * 0.24
+        rr = max(rx, ry) + 2
+        sl, X, Y = self.grid(cx - rr, cy - rr, cx + rr, cy + rr)
+        if sl is None:
+            return
+        u, v = self.ell(X, Y, cx, cy + 1.6, rx, ry, rot)
+        self.put(sl, u * u + v * v <= 1, self.col(key) * 0.62)            # 厚み
+        u, v = self.ell(X, Y, cx, cy, rx, ry, rot)
+        r = np.sqrt(u * u + v * v)
+        self.put(sl, r <= 1, self.col(key))
+        self.put(sl, (r <= 0.72) & (r > 0.66), self.col(key) * 0.86)      # 溝の線
+        self.put(sl, (r <= 0.45) & (r > 0.40), self.col(key) * 0.86)
+        self.put(sl, (v < -0.15) & (r <= 0.95) & (np.abs(u) < 0.55) & (r > 0.5), self.col(key) * 1.12)   # ツヤ
+        self.put(sl, r <= 0.2, self.col(key) * 1.1)
+        self.put(sl, r <= 0.05, self.col("stand"))
+
+    def fstand(self, x, ytop, floor, spread=24):
+        base = floor - 28
+        self.seg(x, ytop, x, base, 3.0)
+        for dx, dy in ((-spread, 0), (spread, 0)):
+            self.seg(x, base, x + dx, floor + dy, 3.0)
+
+    def fkick(self, cx, cy, R):
+        sl, X, Y = self.grid(cx - R, cy - R, cx + R, cy + R)
+        r = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2)
+        self.put(sl, r <= R, self.two_tone(X, cx, R, "kickshell"))
+        self.put(sl, r <= R - 8, self.col("kickhoop"))
+        self.put(sl, r <= R - 11, self.col("kickhead"))
+        self.put(sl, r <= R * 0.30, self.col("logo"))           # 中央のロゴ円 (無地)
+        self.put(sl, r <= R * 0.30 - 3, self.col("kickhead"))
+        for i in range(8):
+            a = i / 8.0 * 2 * np.pi + np.pi / 8
+            self.seg(cx + (R - 2) * np.cos(a), cy + (R - 2) * np.sin(a),
+                     cx + (R - 13) * np.cos(a), cy + (R - 13) * np.sin(a), 3.2, "lug")
+
+
+def _render_kit_flat(width, bg, style):
+    import base64
+    P = FlatKitPainter(width, bg, style, ss=3 if width <= 700 else 2)
+    lay = kit_layout()
+    P.seg(30, FLOOR_Y, 570, FLOOR_Y, 2.0, "floor")
+    for pid, kind, g in lay:
+        if kind == "cym" and pid not in ("ride", "china"):
+            P.fstand(g["cx"], g["cy"], FLOOR_Y, 22)
+    P.fstand(22, 104, FLOOR_Y, 16)
+    P.seg(22, 106, 58, 62, 3.0)
+    P.fstand(530, 137, FLOOR_Y, 24)
+    regions = {}
+    for pid, kind, g in lay:
+        if kind == "cym":
+            P.fcym(g["cx"], g["cy"], g["rx"], rot=g.get("rot", 0.0))
+            regions[pid] = ("ell", g["cx"], g["cy"], g["rx"], max(g["rx"] * 0.26 * 1.5, 14))
+        elif kind == "drum":
+            cx, top, rx, body, ry = g["cx"], g["top"], g["rx"], g["body"], g["ry"]
+            if pid.startswith("tom"):
+                P.seg(cx + (300 - cx) * 0.2, top + body + 2, 300 + (cx - 300) * 0.22, 218, 4.0)
+            if pid.startswith("floor"):
+                for dx in (-rx * 0.88, rx * 0.88):
+                    P.seg(cx + dx, top + body * 0.5, cx + dx * 1.1, FLOOR_Y, 3.0)
+            if pid == "snare":
+                P.fstand(cx, top + body + 6, FLOOR_Y, 22)
+            P.fdrum(cx, top, rx, body, ry, "snare" if pid == "snare" else "shell")
+            regions[pid] = ("rect", cx - rx, top - ry, cx + rx, top + body + ry)
+        elif kind == "kick":
+            cx, cy, R = g["cx"], g["cy"], g["R"]
+            for dx in (-R * 0.78, R * 0.78):
+                P.seg(cx + dx, cy + R * 0.4, cx + dx * 1.25, FLOOR_Y, 3.0)
+            P.fkick(cx, cy, R)
+            regions[pid] = ("ell", cx, cy, R, R)
+        elif kind == "hh":
+            cx, cy, rx = g["cx"], g["cy"], g["rx"]
+            P.fstand(cx, cy, FLOOR_Y, 24)
+            P.fcym(cx, cy + 7, rx, rx * 0.22)
+            P.fcym(cx, cy, rx, rx * 0.22)
+            regions[pid] = ("ell", cx, cy + 3, rx, 16)
+    rows = P.finish()
+    return base64.b64encode(_png_rgba(P.W, P.H, rows)).decode(), regions, P.k
+
+
+KIT_STYLE = dict(shell="#3b404b", snare="#c9ced6", hoop="#ff8a3d", head="#f2efe8", lug="#9aa1ad",
+                 cym="#e2b44a", stand="#8a919c", kickshell="#ff8a3d", kickhoop="#e8ebef",
+                 kickhead="#2a2d34", logo="#ff8a3d", floor="#3a3f49")
+
+
+def kit_hit(regions, x, y):
+    """設計図の座標 (x, y) にある部位。手前のものほど優先"""
+    for pid, _, _ in reversed(kit_layout()):
+        sh = regions.get(pid)
+        if not sh:
             continue
-        for root, subdirs, files in os.walk(d):
-            for nm in list(subdirs) + files:
-                if nm.lower().endswith((".vst3", ".component")):
-                    found.append(os.path.join(root, nm))
-                    if nm in subdirs:
-                        subdirs.remove(nm)
-            if root.count(os.sep) - d.count(os.sep) >= 2:
-                subdirs[:] = []
-    return sorted(set(found), key=lambda p: os.path.basename(p).lower())
+        if sh[0] == "ell":
+            _, cx, cy, rx, ry = sh
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
+                return pid
+        else:
+            _, x0, y0, x1, y1 = sh
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return pid
+    return None
 
 
 # ================================================================ 画面
@@ -2421,8 +2873,10 @@ HELP = tr("""■ 打ち込み (グリッド)
   音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除
 
 ■ 音源 (ツールバー右の「音源」)
-  内蔵ドラム音源 / VST3・AUプラグイン / MIDI出力 を切り替え。
-  VST を読み込むと「エディタ」で音色を設定できます (エディタを閉じると操作に戻ります)。
+  内蔵ドラム音源 / MIDI出力 を切り替え。
+  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。
+  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、
+  「＋ 割り当てを追加」で好きなノート番号の音を増やせます。割り当てのない音は内蔵音源で鳴ります。
   macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。
   (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
@@ -2666,7 +3120,7 @@ def setup_style(root):
     root.option_add("*TCombobox*Listbox.selectForeground", C_ON_ACC)
     root.option_add("*TCombobox*Listbox.font", FONT)
     root.configure(bg=C_BAR)
-    st.configure("Box.TFrame", background=C_PANEL, borderwidth=1, relief="solid", bordercolor=C_BORDER,
+    st.configure("Box.TFrame", background=C_BAR, borderwidth=1, relief="solid", bordercolor=C_BORDER,
                  padding=4)
     global ROUNDED
     try:
@@ -2767,6 +3221,319 @@ class Tooltip:
             self.tip = None
 
 
+class KitWindow:
+    """ドラムサンプラーの画面: キットの絵の部位をクリックし、叩き方ごとに WAV を割り当てる"""
+
+    def __init__(self, app):
+        self.app = app
+        S = app.S
+        self.top = top = tk.Toplevel(app.root, bg=C_BAR)
+        top.title(tr("ドラムキット (サンプラー)"))
+        top.protocol("WM_DELETE_WINDOW", self.close)
+        self.sel = None
+        self.hover = None
+        self.cards = []
+        # 上の段: キット名と保存
+        bar = ttk.Frame(top, padding=(int(10 * S), int(8 * S)))
+        bar.pack(fill="x")
+        ttk.Label(bar, text=tr("キット"), style="Dim.TLabel").pack(side="left", padx=(0, 6))
+        self.name_var = tk.StringVar(value=app.kit.get("name", ""))
+        ne = ttk.Entry(bar, textvariable=self.name_var, width=22, font=FONT)
+        ne.pack(side="left")
+        ne.bind("<KeyRelease>", lambda e: self.rename())
+        for txt, cmd in ((tr("新規"), self.new), (tr("開く…"), self.open), (tr("保存"), self.save),
+                         (tr("名前を付けて保存…"), self.save_as)):
+            ttk.Button(bar, text=txt, command=cmd, takefocus=0).pack(side="left", padx=(6, 0))
+        self.out_note = ttk.Frame(bar)
+        self.out_note.pack(side="right")
+        tk.Frame(top, bg=C_SEP, height=1).pack(fill="x")
+        body = ttk.Frame(top)
+        body.pack(fill="both", expand=True)
+        # 左: キットの絵
+        left = ttk.Frame(body, padding=(int(8 * S), int(8 * S)))
+        left.pack(side="left", fill="y")
+        b64, self.regions, self.k = render_kit(int(560 * S), C_PANEL)
+        self.img = tk.PhotoImage(master=top, data=b64)
+        self.cv = tk.Canvas(left, width=self.img.width(), height=self.img.height(), bg=C_PANEL,
+                            highlightthickness=0, bd=0)
+        self.cv.pack()
+        self.cv.create_image(0, 0, anchor="nw", image=self.img)
+        self.cv.bind("<Motion>", self.on_motion)
+        self.cv.bind("<Leave>", lambda e: self.set_hover(None))
+        self.cv.bind("<ButtonPress-1>", self.on_click)
+        lb = ttk.Frame(left)
+        lb.pack(fill="x", pady=(int(6 * S), 0))
+        ttk.Button(lb, text=tr("パーカッション・その他…"), takefocus=0,
+                   command=lambda: self.select("perc")).pack(side="left")
+        ttk.Label(lb, text=tr("部位をクリックで選択・試聴"), style="Dim.TLabel").pack(side="right")
+        tk.Frame(body, bg=C_SEP, width=1).pack(side="left", fill="y")
+        # 右: 選んだ部位の割り当て
+        right = ttk.Frame(body, padding=(int(10 * S), int(8 * S)))
+        right.pack(side="left", fill="both", expand=True)
+        self.title_lbl = tk.Label(right, text="", bg=C_BAR, fg=C_TEXT, font=FONTL, anchor="w")
+        self.title_lbl.pack(fill="x")
+        holder = ttk.Frame(right)
+        holder.pack(fill="both", expand=True, pady=(int(6 * S), 0))
+        self.lc = tk.Canvas(holder, bg=C_BAR, highlightthickness=0, bd=0, width=int(330 * S),
+                            height=self.img.height() - int(40 * S))
+        sb = ttk.Scrollbar(holder, orient="vertical", command=self.lc.yview)
+        self.lc.configure(yscrollcommand=sb.set)
+        self.lc.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.inner = ttk.Frame(self.lc)
+        self.lc.create_window(0, 0, anchor="nw", window=self.inner)
+        self.inner.bind("<Configure>", lambda e: self.lc.configure(scrollregion=self.lc.bbox("all")))
+        ttk.Button(right, text=tr("＋ 割り当てを追加…"), takefocus=0, command=self.add_slot).pack(
+            anchor="w", pady=(int(6 * S), 0))
+        self.update_out_note()
+        self.select("snare")
+
+    # ---- 出力が内蔵音源でないときの案内
+    def update_out_note(self):
+        for w in self.out_note.winfo_children():
+            w.destroy()
+        if self.app.out[0] != "synth":
+            ttk.Label(self.out_note, text=tr("今は MIDI 出力です"), style="Dim.TLabel").pack(side="left", padx=(0, 6))
+            ttk.Button(self.out_note, text=tr("内蔵ドラム音源に切り替える"), takefocus=0,
+                       command=self.use_synth).pack(side="left")
+
+    def use_synth(self):
+        self.app.set_output(("synth",))
+        self.update_out_note()
+
+    # ---- 絵の操作
+    def to_design(self, e):
+        return e.x / self.k, e.y / self.k
+
+    def shape_coords(self, pid):
+        sh = self.regions.get(pid)
+        if not sh:
+            return None
+        k = self.k
+        if sh[0] == "ell":
+            _, cx, cy, rx, ry = sh
+            return "oval", ((cx - rx) * k, (cy - ry) * k, (cx + rx) * k, (cy + ry) * k)
+        _, x0, y0, x1, y1 = sh
+        return "rect", (x0 * k, y0 * k, x1 * k, y1 * k)
+
+    def draw_marks(self):
+        cv = self.cv
+        cv.delete("mark")
+        for pid, col, w, tag in ((self.hover, C_TEXT, 1, "mark"), (self.sel, C_ACC, 2, "mark")):
+            sc = self.shape_coords(pid) if pid else None
+            if not sc:
+                continue
+            kind, c = sc
+            if kind == "oval":
+                cv.create_oval(*c, outline=col, width=w, tags=tag)
+            else:
+                cv.create_rectangle(*c, outline=col, width=w, tags=tag)
+        if self.hover and self.hover != self.sel:
+            sc = self.shape_coords(self.hover)
+            if sc:
+                x = (sc[1][0] + sc[1][2]) / 2
+                y = max(10, sc[1][1] - 9)
+                cv.create_text(x, y, text=self.piece_name(self.hover), fill=C_TEXT, font=FONTB, tags="mark")
+
+    def set_hover(self, pid):
+        if pid != self.hover:
+            self.hover = pid
+            self.cv.config(cursor="hand2" if pid else "")
+            self.draw_marks()
+
+    def on_motion(self, e):
+        self.set_hover(kit_hit(self.regions, *self.to_design(e)))
+
+    def on_click(self, e):
+        pid = kit_hit(self.regions, *self.to_design(e))
+        if pid:
+            self.select(pid)
+            slots = kit_piece_slots(self.app.kit, pid)
+            if slots:
+                self.app.kit_audition(slots[0][0])
+
+    def flash(self, note):
+        """音が鳴った部位を一瞬光らせる"""
+        pid = kit_piece_of(self.app.kit, note)
+        sc = self.shape_coords(pid) if pid else None
+        if not sc:
+            return
+        kind, c = sc
+        mk = self.cv.create_oval if kind == "oval" else self.cv.create_rectangle
+        i = mk(*c, outline=C_CURSOR, width=3)
+        self.cv.after(140, lambda: self.cv.delete(i))
+
+    @staticmethod
+    def piece_name(pid):
+        return tr(dict((p[0], p[1]) for p in KIT_PIECES).get(pid, pid))
+
+    # ---- 右側のカード
+    def select(self, pid):
+        self.sel = pid
+        self.title_lbl.config(text=self.piece_name(pid))
+        self.draw_marks()
+        self.build_cards()
+
+    def build_cards(self):
+        for w in self.inner.winfo_children():
+            w.destroy()
+        self.cards = []
+        S = self.app.S
+        for n, lab, extra in kit_piece_slots(self.app.kit, self.sel):
+            self.cards.append(self.card(self.inner, n, lab, extra))
+        self.lc.yview_moveto(0)
+
+    def slot(self, n, create=False):
+        sl = self.app.kit.setdefault("slots", {}).get(str(n))
+        if sl is None and create:
+            sl = self.app.kit["slots"][str(n)] = {"vol": 0, "pan": 0, "tune": 0}
+        return sl
+
+    def card(self, parent, n, lab, extra):
+        S = self.app.S
+        f = ttk.Frame(parent, style="Box.TFrame", padding=(int(8 * S), int(6 * S)))
+        f.pack(fill="x", pady=(0, int(6 * S)))
+        sl = self.slot(n) or {}
+        r1 = ttk.Frame(f)
+        r1.pack(fill="x")
+        tk.Label(r1, text=lab, bg=C_BAR, fg=C_TEXT, font=FONTB).pack(side="left")
+        tk.Label(r1, text="  %d" % n, bg=C_BAR, fg=C_DIM, font=FONT).pack(side="left")
+        if extra:
+            ttk.Button(r1, text="×", width=2, takefocus=0,
+                       command=lambda: self.remove_slot(n)).pack(side="right", padx=(4, 0))
+        ttk.Button(r1, text="▶", width=2, takefocus=0,
+                   command=lambda: self.app.kit_audition(n)).pack(side="right")
+        r2 = ttk.Frame(f)
+        r2.pack(fill="x", pady=(int(3 * S), 0))
+        fn = sl.get("file")
+        err = self.app.kit_error(n)
+        txt = os.path.basename(fn) if fn else tr("内蔵音源")
+        if err:
+            txt = tr("読み込めません: ") + txt
+        tk.Label(r2, text=txt, bg=C_BAR, fg=("#d9534f" if err else (C_ACC if fn else C_DIM)), font=FONT,
+                 anchor="w").pack(side="left", fill="x", expand=True)
+        if fn:
+            ttk.Button(r2, text=tr("外す"), takefocus=0,
+                       command=lambda: self.set_file(n, None)).pack(side="right", padx=(4, 0))
+        ttk.Button(r2, text=tr("読み込み…"), takefocus=0,
+                   command=lambda: self.pick_file(n)).pack(side="right")
+
+        def row(label, lo, hi, key, fmt):
+            r = ttk.Frame(f)
+            r.pack(fill="x", pady=(int(3 * S), 0))
+            tk.Label(r, text=label, bg=C_BAR, fg=C_DIM, font=FONT, width=4, anchor="w").pack(side="left")
+            var = tk.DoubleVar(value=float(sl.get(key, 0)))
+            val = tk.Label(r, text=fmt(var.get()), bg=C_BAR, fg=C_TEXT, font=FONT, width=5, anchor="e")
+
+            def changed(v=None):
+                x = round(float(var.get()))
+                val.config(text=fmt(x))
+                self.set_param(n, key, x)
+            sc = ttk.Scale(r, from_=lo, to=hi, variable=var, command=changed, takefocus=0)
+            sc.pack(side="left", fill="x", expand=True, padx=(4, 4))
+            val.pack(side="left")
+            sc.bind("<Double-Button-1>", lambda e: (var.set(0), changed()))     # ダブルクリックで 0 に戻す
+        row(tr("音量"), -24, 12, "vol", lambda x: "%+d dB" % x if x else "0 dB")
+        row(tr("パン"), -100, 100, "pan", lambda x: ("L%d" % -x) if x < 0 else ("R%d" % x if x > 0 else "C"))
+        row(tr("音程"), -12, 12, "tune", lambda x: "%+d" % x if x else "0")
+        return f
+
+    # ---- 値の変更
+    def set_param(self, n, key, x):
+        sl = self.slot(n, create=True)
+        if sl.get(key) == x:
+            return
+        sl[key] = x
+        self.app.kit_changed(n, reload=(key == "tune"))
+
+    def pick_file(self, n):
+        p = filedialog.askopenfilename(parent=self.top, title=tr("サンプルを選択"),
+                                       filetypes=[(tr("WAV ファイル"), "*.wav *.WAV"), (tr("すべて"), "*.*")])
+        if p:
+            try:
+                read_wav(p)
+            except Exception as e:
+                messagebox.showerror(APP, tr("読み込めませんでした:\n%s") % e, parent=self.top)
+                return
+            self.set_file(n, p)
+            self.app.kit_audition(n)
+
+    def set_file(self, n, p):
+        sl = self.slot(n, create=True)
+        if p:
+            sl["file"] = p
+        else:
+            sl.pop("file", None)
+        self.app.kit_changed(n, reload=True)
+        self.build_cards()
+
+    def add_slot(self):
+        kit = self.app.kit
+        n = simpledialog.askinteger(APP, tr("追加する音のノート番号 (0〜127)\n例: 2つ目のスネアなら 40、カウベルなら 56"),
+                                    parent=self.top, minvalue=0, maxvalue=127)
+        if n is None:
+            return
+        owner = kit_piece_of(kit, n)
+        if owner:
+            messagebox.showinfo(APP, tr("ノート %d はもう「%s」で使っています") % (n, self.piece_name(owner)),
+                                parent=self.top)
+            return
+        lab = simpledialog.askstring(APP, tr("名前"), initialvalue=nname(n), parent=self.top)
+        if lab is None:
+            return
+        kit.setdefault("extra", {}).setdefault(self.sel, []).append([n, lab.strip() or nname(n)])
+        self.app.kit_changed(n, reload=False)
+        self.build_cards()
+
+    def remove_slot(self, n):
+        if not messagebox.askyesno(APP, tr("この割り当てを消しますか?"), parent=self.top):
+            return
+        kit = self.app.kit
+        lst = kit.get("extra", {}).get(self.sel, [])
+        kit["extra"][self.sel] = [x for x in lst if int(x[0]) != n]
+        kit.get("slots", {}).pop(str(n), None)
+        self.app.kit_changed(n, reload=True)
+        self.build_cards()
+
+    def rename(self):
+        self.app.kit["name"] = self.name_var.get().strip() or tr("マイキット")
+        self.app.kit_changed(None, reload=False)
+
+    # ---- キットのファイル
+    def new(self):
+        if not messagebox.askyesno(APP, tr("今のキットの割り当てを消して、新しいキットにしますか?"), parent=self.top):
+            return
+        self.app.set_kit(new_kit(), None)
+
+    def open(self):
+        p = filedialog.askopenfilename(parent=self.top, title=tr("キットを開く"),
+                                       filetypes=[(tr("Tsucchi キット"), "*" + KIT_EXT), (tr("すべて"), "*.*")])
+        if p:
+            self.app.open_kit(p)
+
+    def save(self):
+        if self.app.kit_path:
+            self.app.save_kit(self.app.kit_path)
+        else:
+            self.save_as()
+
+    def save_as(self):
+        p = filedialog.asksaveasfilename(parent=self.top, defaultextension=KIT_EXT,
+                                         initialfile=self.app.kit.get("name", "kit") + KIT_EXT,
+                                         filetypes=[(tr("Tsucchi キット"), "*" + KIT_EXT)])
+        if p:
+            self.app.save_kit(p)
+
+    def refresh(self):
+        self.name_var.set(self.app.kit.get("name", ""))
+        self.update_out_note()
+        self.select(self.sel or "snare")
+
+    def close(self):
+        self.app.kit_win = None
+        self.top.destroy()
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -2777,6 +3544,12 @@ class App:
         self.RUL = int(28 * S)
         self.LH = int(100 * S)
         self.cfg = load_config()
+        self.kit = self.cfg.get("kit") or new_kit()          # ドラムサンプラーのキット
+        self.kit.setdefault("slots", {})
+        self.kit.setdefault("extra", {})
+        self.kit_path = self.cfg.get("kit_path")
+        self.kit_win = None
+        self._kit_save_after = None
 
         self.song = Song()
         self.path = None
@@ -2825,9 +3598,7 @@ class App:
         self.tapper = TapTempo()
         self.tempo_tap = TempoTap()
         self.engine = None          # AudioEngine
-        self.vst = None             # pedalboard plugin
-        self.vst_name = ""
-        self.out = ("none",)        # ("synth",) / ("vst",) / ("midi", key) / ("none",)
+        self.out = ("none",)        # ("synth",) / ("midi", key) / ("none",)
 
         self.v_norm = tk.IntVar(value=100)
         self.v_acc = tk.IntVar(value=127)
@@ -2846,7 +3617,6 @@ class App:
         self.redraw_all()
         self.update_title()
         self.init_output()
-        self.root.after(400, self.watchdog)
         self.root.after(15, self.poll_midi_in)
         if self.cfg.get("midi_in"):
             self.set_midi_in(tuple(self.cfg["midi_in"]), quiet=True)
@@ -3018,8 +3788,9 @@ class App:
                                       takefocus=0, font=FONT, postcommand=self.fill_out_combo)
         self.out_combo.bind("<<ComboboxSelected>>", lambda e: (self.on_out_combo(), self.grid.focus_set()))
         self.out_combo.pack(side="left")
-        self.edit_btn = ttk.Button(g_out, text=tr("エディタ"), command=self.open_vst_editor, takefocus=0)
-        self.edit_btn.pack(side="left", padx=(6, 0))
+        b = ttk.Button(g_out, text=tr("キット…"), takefocus=0, command=self.open_kit_window)
+        b.pack(side="left", padx=(6, 0))
+        Tooltip(b, tr("ドラムキット (サンプラー): 部位ごとに WAV を割り当てる"))
         g_kit = g_out
         lbl(g_kit, tr("GMキット"))
         self.kit_var = tk.StringVar()
@@ -3242,12 +4013,11 @@ class App:
         p.add_separator()
         self.src_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_src_menu)
         p.add_cascade(label=tr("音源"), menu=self.src_menu)
+        p.add_command(label=tr("ドラムキット (サンプラー)…"), command=self.open_kit_window)
         self.min_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_min_menu)
         p.add_cascade(label=tr("MIDI入力"), menu=self.min_menu)
         self.adev_menu = tk.Menu(p, tearoff=0, postcommand=self.fill_adev_menu)
         p.add_cascade(label=tr("オーディオ出力デバイス"), menu=self.adev_menu)
-        p.add_command(label=tr("VST / AU プラグインを読み込む…"), command=self.vst_dialog)
-        p.add_command(label=tr("プラグインのエディタを開く"), command=self.open_vst_editor)
         m.add_cascade(label=tr("再生"), menu=p)
         v = tk.Menu(m, tearoff=0)
         v.add_radiobutton(label=tr("マウスホイールで上下にスクロール"), value="v", variable=self.wheel_mode,
@@ -3338,8 +4108,6 @@ class App:
             key = self.cfg.get("midi_key")
             if key:
                 ok = self.set_output(("midi", tuple(key)), quiet=True)
-        if not ok and want == "vst" and self.cfg.get("vst_path"):
-            ok = self.load_vst(self.cfg["vst_path"], quiet=True)
         if not ok and self.audio_ok():
             ok = self.set_output(("synth",), quiet=True)
         if not ok and IS_WIN:
@@ -3353,19 +4121,14 @@ class App:
 
     def set_output(self, out, quiet=False):
         self.stop()
-        if out[0] in ("synth", "vst"):
+        if out[0] == "synth":
             if not self.ensure_engine():
                 if not quiet:
-                    messagebox.showwarning(APP, tr("内蔵音源/VSTには numpy と sounddevice が必要です。\n\npip install numpy sounddevice"))
+                    messagebox.showwarning(APP, tr("内蔵音源には numpy と sounddevice が必要です。\n\npip install numpy sounddevice"))
                 return False
             if self.midi.is_open():
                 self.midi.close()
-            if out[0] == "synth":
-                self.engine.instr = SynthKit(self.engine.sr)
-            else:
-                if not self.vst:
-                    return False
-                self.engine.instr = self.vst
+            self.engine.instr = self.make_instr(self.engine.sr)
             self.engine.paused = False
         elif out[0] == "midi":
             if self.engine:
@@ -3377,36 +4140,136 @@ class App:
             self.midi.send(0xC0 | CH, self.song.kit)
             self.cfg["midi_key"] = list(out[1])
         self.out = out
+        if self.kit_win:
+            self.kit_win.update_out_note()
         self.cfg["output"] = out[0]
         save_config(self.cfg)
         self.update_out_label()
         return True
 
+    # ------------------------------------------------ ドラムサンプラー
+    def make_instr(self, sr):
+        return SampleKit(sr, self.kit)
+
+    def sample_kit(self):
+        e = self.engine
+        return e.instr if e is not None and isinstance(e.instr, SampleKit) else None
+
+    def kit_error(self, n):
+        sk = self.sample_kit()
+        return sk.errors.get(n) if sk else None
+
+    def kit_changed(self, n, reload=True):
+        sk = self.sample_kit()
+        if sk is not None:
+            sk.kit = self.kit
+            if n is not None and reload:
+                sk.load_slot(n)
+        self.update_out_label()
+        if self._kit_save_after:                 # 少し待ってから設定に保存
+            self.root.after_cancel(self._kit_save_after)
+        self._kit_save_after = self.root.after(600, self._kit_save_cfg)
+
+    def _kit_save_cfg(self):
+        self._kit_save_after = None
+        self.cfg["kit"] = self.kit
+        self.cfg["kit_path"] = self.kit_path
+        save_config(self.cfg)
+
+    def kit_audition(self, n, v=100):
+        if self.out[0] == "synth" and self.engine:
+            self.engine.preview(n, v)
+        else:
+            self.status(tr("キットの音は「内蔵ドラム音源」を選んでいるときに鳴ります"))
+        if self.kit_win:
+            self.kit_win.flash(n)
+
+    def set_kit(self, kit, path):
+        kit.setdefault("slots", {})
+        kit.setdefault("extra", {})
+        self.kit, self.kit_path = kit, path
+        if self.engine is not None and self.out[0] == "synth":
+            self.engine.instr = self.make_instr(self.engine.sr)
+        self._kit_save_cfg()
+        self.update_out_label()
+        if self.kit_win:
+            self.kit_win.refresh()
+
+    def open_kit_window(self):
+        if self.kit_win:
+            self.kit_win.top.lift()
+            return
+        self.kit_win = KitWindow(self)
+
+    def save_kit(self, path):
+        """サンプルがキットと同じフォルダ (の下) にあれば相対パスで保存する"""
+        base = os.path.dirname(os.path.abspath(path))
+        out = json.loads(json.dumps(self.kit))
+        for sl in out.get("slots", {}).values():
+            f = sl.get("file")
+            if f:
+                try:
+                    rel = os.path.relpath(f, base)
+                    if not rel.startswith(".."):
+                        sl["file"] = rel.replace(os.sep, "/")
+                except ValueError:          # Windows でドライブが違うとき
+                    pass
+        out["app"] = "Tsucchi kit"
+        try:
+            with open(path, "w", encoding="utf-8") as fp:
+                json.dump(out, fp, ensure_ascii=False, indent=1)
+        except Exception as ex:
+            messagebox.showerror(APP, tr("保存できませんでした:\n%s") % ex)
+            return False
+        self.kit_path = path
+        self._kit_save_cfg()
+        self.status(tr("キットを保存しました: ") + path)
+        return True
+
+    def open_kit(self, path):
+        try:
+            with open(path, encoding="utf-8") as fp:
+                kit = json.load(fp)
+            if not isinstance(kit.get("slots", {}), dict):
+                raise ValueError("bad kit")
+        except Exception as ex:
+            messagebox.showerror(APP, tr("読み込めませんでした:\n%s") % ex)
+            return
+        base = os.path.dirname(os.path.abspath(path))
+        for sl in kit.get("slots", {}).values():
+            f = sl.get("file")
+            if f and not os.path.isabs(f):
+                sl["file"] = os.path.normpath(os.path.join(base, f))
+        kit.pop("app", None)
+        self.set_kit(kit, path)
+        missing = [sl["file"] for sl in kit["slots"].values() if sl.get("file") and not os.path.exists(sl["file"])]
+        if missing:
+            messagebox.showwarning(APP, tr("見つからないサンプルがあります (内蔵音源で鳴らします):\n") +
+                                   "\n".join(missing[:8]))
+        self.status(tr("キット「%s」を読み込みました") % kit.get("name", ""))
+
     def out_label(self):
         k = self.out[0]
         if k == "synth":
             return tr("内蔵ドラム音源")
-        if k == "vst":
-            return "VST: " + self.vst_name
         if k == "midi":
             return "MIDI: " + self.midi.name
         return tr("(音源なし)")
 
     def update_out_label(self):
         self.out_var.set(self.out_label())
-        self.edit_btn.state(["!disabled"] if self.out[0] == "vst" else ["disabled"])
-        kit = tr("GMキット: ") + self.kit_var.get().split(" (")[0] if self.out[0] == "midi" else ""
+        if self.out[0] == "midi":
+            kit = tr("GMキット: ") + self.kit_var.get().split(" (")[0]
+        else:
+            kit = tr("キット: ") + self.kit.get("name", "") if self.out[0] == "synth" else ""
         self.out_status.set(tr("音源: %s   %s   ドラムマップ: %s") % (self.out_label(), kit, self.song.map_name))
 
     def out_choices(self):
         ch = []
         if self.audio_ok():
             ch.append((tr("内蔵ドラム音源"), ("synth",)))
-        if self.vst:
-            ch.append(("VST: " + self.vst_name, ("vst",)))
         for key, nm in self.midi.devices():
             ch.append(("MIDI: " + nm, ("midi", key)))
-        ch.append((tr("VST / AU を読み込む…"), ("load",)))
         return ch
 
     def fill_out_combo(self):
@@ -3417,10 +4280,7 @@ class App:
         lab = self.out_var.get()
         for nm, out in getattr(self, "_choices", []):
             if nm == lab:
-                if out[0] == "load":
-                    self.update_out_label()
-                    self.vst_dialog()
-                elif not self.set_output(out):
+                if not self.set_output(out):
                     self.update_out_label()
                 return
 
@@ -3429,12 +4289,8 @@ class App:
         mm.delete(0, "end")
         self._src_var = tk.StringVar(value=self.out_label())
         for nm, out in self.out_choices():
-            if out[0] == "load":
-                mm.add_separator()
-                mm.add_command(label=nm, command=self.vst_dialog)
-            else:
-                mm.add_radiobutton(label=nm, value=nm, variable=self._src_var,
-                                   command=lambda o=out: self.set_output(o))
+            mm.add_radiobutton(label=nm, value=nm, variable=self._src_var,
+                               command=lambda o=out: self.set_output(o))
         if not self.midi.available:
             mm.add_command(label=tr("(Linux の MIDI出力には python-rtmidi が必要)"), state="disabled")
 
@@ -3469,144 +4325,16 @@ class App:
         self.cfg["audio_device"] = dev
         save_config(self.cfg)
         if self.out[0] == "synth":
-            new.instr = SynthKit(new.sr)
-        elif self.out[0] == "vst" and self.vst:
-            if self.vst.sr != new.sr:              # サンプルレートが変わったら読み込み直す
-                path, st = self.vst.path, self.vst.get_state()
-                self.unload_vst()
-                self.load_vst(path, quiet=False, state=st)
-            else:
-                new.instr = self.vst
+            new.instr = self.make_instr(new.sr)
         else:
             new.paused = True
         self.update_out_label()
 
-    def vst_dialog(self):
-        if not (self.audio_ok() and pedalboard()):
-            messagebox.showinfo(APP, tr("VST3 / AU を使うには次のインストールが必要です:\n\n"
-                                     "pip install numpy sounddevice pedalboard\n\n"
-                                     "インストール後に Tsucchi を起動し直してください。"))
-            return
-        top = tk.Toplevel(self.root, bg=C_BAR)
-        top.title(tr("VST / AU プラグインを読み込む"))
-        top.transient(self.root)
-        ttk.Label(top, text=tr("見つかったプラグイン (インストゥルメントを選んでください)"), padding=10).pack(anchor="w")
-        fr = ttk.Frame(top, padding=(10, 0))
-        fr.pack(fill="both", expand=True)
-        lb = tk.Listbox(fr, height=16, width=60, font=FONT, bg=C_FIELD, fg=C_TEXT, selectbackground=C_ACC,
-                        selectforeground=C_ON_ACC, highlightthickness=0, bd=0)
-        sbar = ttk.Scrollbar(fr, command=lb.yview)
-        lb.config(yscrollcommand=sbar.set)
-        lb.pack(side="left", fill="both", expand=True)
-        sbar.pack(side="left", fill="y")
-        plugs = find_plugins()
-        for p in plugs:
-            lb.insert("end", "%s    (%s)" % (os.path.basename(p), os.path.dirname(p)))
-        if not plugs:
-            lb.insert("end", tr("(標準の場所にプラグインが見つかりませんでした)"))
-
-        def load(path):
-            if path:
-                top.destroy()
-                self.load_vst(path)
-
-        def pick():
-            sel = lb.curselection()
-            if sel and plugs:
-                load(plugs[sel[0]])
-
-        lb.bind("<Double-Button-1>", lambda e: pick())
-        bf = ttk.Frame(top, padding=10)
-        bf.pack(fill="x")
-        ttk.Button(bf, text=tr("読み込む"), style="Accent.TButton", command=pick).pack(side="right")
-        ttk.Button(bf, text=tr("キャンセル"), command=top.destroy).pack(side="right", padx=6)
-        ttk.Button(bf, text=tr("ファイルから…"), command=lambda: load(filedialog.askopenfilename(
-            parent=top, title=tr("プラグインを選択"),
-            filetypes=[(tr("プラグイン"), "*.vst3 *.component *.dll *.so"), (tr("すべて"), "*.*")]))).pack(side="left")
-        ttk.Button(bf, text=tr("フォルダから…"), command=lambda: load(filedialog.askdirectory(
-            parent=top, title=tr(".vst3 / .component フォルダを選択")))).pack(side="left", padx=6)
-
-    def load_vst(self, path, quiet=False, state=None):
-        if not (pedalboard() and self.audio_ok()):
-            return False
-        self.stop()
-        if not self.ensure_engine():
-            return False
-        nm = os.path.splitext(os.path.basename(path.rstrip("/\\")))[0]
-        self.status(tr("プラグインを読み込み中… %s  (大きな音源は時間がかかります)") % nm)
-        self.root.config(cursor="watch")
-        self.root.update()
-        vp = VSTProcess(path, state, self.engine.sr)
-        ok, info = vp.wait_ready(300, self.root.update)
-        self.root.config(cursor="")
-        if ok and not info:
-            vp.close()
-            ok, info = False, tr("このプラグインはエフェクトです。インストゥルメント(音源)を選んでください。")
-        if not ok:
-            if self.cfg.get("vst_path") == path:     # 次の起動で自動的に読まない
-                self.cfg.pop("vst_path", None)
-                if self.cfg.get("output") == "vst":
-                    self.cfg["output"] = "synth"
-                save_config(self.cfg)
-            self.status(tr("プラグインを読み込めませんでした: %s") % nm)
-            if not quiet:
-                messagebox.showerror(APP, tr("プラグインを読み込めませんでした:\n%s") % info)
-            return False
-        self.unload_vst()
-        self.vst = vp
-        self.vst_path = path
-        self.vst_name = vp.name or nm
-        self.cfg["vst_path"] = path
-        ok = self.set_output(("vst",), quiet=quiet)
-        if ok:
-            self.status(tr("VST を読み込みました: %s  (「エディタ」で音色を設定できます)") % self.vst_name)
-        return ok
-
-    def unload_vst(self):
-        if self.vst:
-            if self.engine and self.engine.instr is self.vst:
-                self.engine.instr = SynthKit(self.engine.sr)
-            self.vst.close()
-            self.vst = None
-
-    def open_vst_editor(self):
-        if not self.vst:
-            self.status(tr("先に VST / AU プラグインを読み込んでください"))
-            return
-        if self.vst.editor_open:
-            self.status(tr("エディタはすでに開いています"))
-            return
-        self.vst.open_editor()
-        self.status(tr("プラグインのエディタを開きました (開いたまま Tsucchi を操作できます)"))
-
-    def watchdog(self):
-        """プラグインの異常終了・エディタが閉じたことを見張る"""
-        try:
-            if self.vst:
-                if self.vst.poll_ctrl():
-                    self.set_dirty()
-                    if self.vst.editor_err:
-                        messagebox.showwarning(APP, tr("この環境ではエディタを表示できませんでした:\n%s") % self.vst.editor_err)
-                    self.status(tr("エディタを閉じました"))
-                if not self.vst.alive():
-                    name = self.vst_name
-                    code = self.vst.proc.exitcode
-                    self.stop()
-                    self.unload_vst()
-                    self.cfg.pop("vst_path", None)
-                    save_config(self.cfg)
-                    if self.out[0] == "vst":
-                        self.set_output(("synth",), quiet=True)
-                    self.update_out_label()
-                    messagebox.showwarning(APP, tr("プラグイン「%s」が停止しました (終了コード %s)。\n内蔵ドラム音源に切り替えました。") % (name, code))
-        finally:
-            self.root.after(400, self.watchdog)
-
     def preview(self, n, v=100):
         if self.is_playing():
             return
-        if self.out[0] in ("synth", "vst") and self.engine:
-            self.engine.preview(self.song.out_note(n) if self.out[0] == "vst" else self.song.synth_note(n), v)
+        if self.out[0] == "synth" and self.engine:
+            self.engine.preview(self.song.synth_note(n), v)
         elif self.out[0] == "midi":
             self.preview_raw(self.song.out_note(n), v)
 
@@ -3847,8 +4575,10 @@ class App:
 
     def monitor(self, n, v):
         """再生中でも鳴らす (パッドの音)"""
-        if self.out[0] in ("synth", "vst") and self.engine:
-            self.engine.preview(self.song.out_note(n) if self.out[0] == "vst" else self.song.synth_note(n), v)
+        if self.kit_win:
+            self.kit_win.flash(self.song.synth_note(n))
+        if self.out[0] == "synth" and self.engine:
+            self.engine.preview(self.song.synth_note(n), v)
         elif self.out[0] == "midi":
             nn = self.song.out_note(n)
             self.midi.send(0x90 | CH, nn, v)
@@ -4058,7 +4788,7 @@ class App:
 
     def preview_raw(self, nn, v=100):
         """ノート番号をそのまま鳴らす (マップ編集の試聴用)"""
-        if self.out[0] in ("synth", "vst") and self.engine:
+        if self.out[0] == "synth" and self.engine:
             self.engine.preview(nn, v)
         elif self.out[0] == "midi":
             self.midi.send(0x90 | CH, nn, v)
@@ -4068,11 +4798,10 @@ class App:
         def yn(b):
             return "OK" if b else tr("未インストール")
         txt = (tr("内蔵ドラム音源 (numpy, sounddevice): %s\n"
-               "VST3 / AU (pedalboard): %s\n"
                "MIDI出力: %s\n\n"
-               "入れ方:  pip install numpy sounddevice pedalboard python-rtmidi\n"
+               "入れ方:  pip install numpy sounddevice python-rtmidi\n"
                "(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)")) % (
-            yn(self.audio_ok()), yn(bool(pedalboard())),
+            yn(self.audio_ok()),
             tr("OK (Windows標準)") if IS_WIN else ("OK (CoreMIDI)" if IS_MAC and self.midi.cm else yn(rtmidi is not None)))
         messagebox.showinfo(APP, txt)
 
@@ -5648,8 +6377,8 @@ class App:
         else:
             a, b = 0, s.total()
         start = self.start_tick if a <= self.start_tick < b else a
-        if self.out[0] in ("synth", "vst"):
-            self.engine.seq = Sequencer(s, self.engine.sr, start, a, b, self.loop.get(), self.out[0] == "vst")
+        if self.out[0] == "synth":
+            self.engine.seq = Sequencer(s, self.engine.sr, start, a, b, self.loop.get())
             self.playing_audio = True
         else:
             self.player = MidiPlayer(s, self.midi, start, a, b, self.loop.get())
@@ -5669,9 +6398,6 @@ class App:
         if self.engine and self.engine.seq is not None:
             seq = self.engine.seq
             self.engine.seq = None
-            for _, n in seq.offs:            # 鳴りっぱなし防止
-                if self.out[0] == "vst":
-                    self.engine.q.append((n, 0))
         self.playing_audio = False
 
     def current_tick(self):
@@ -5737,11 +6463,6 @@ class App:
         self.sync_vars()
         if self.out[0] == "midi":
             self.midi.send(0xC0 | CH, song.kit)
-        if song.vst and song.vst.get("path") and pedalboard() and os.path.exists(song.vst["path"]):
-            if self.load_vst(song.vst["path"], quiet=True, state=song.vst.get("state")):
-                self.status(tr("プロジェクトの VST を読み込みました: %s") % self.vst_name)
-            else:
-                self.status(tr("プロジェクトの VST を読み込めませんでした: %s") % song.vst["path"])
         self.redraw_all()
         self.xview("moveto", 0)
         self.yview("moveto", 0)
@@ -5777,13 +6498,6 @@ class App:
         if not self.path:
             return self.save_as()
         s = self.song
-        if self.out[0] == "vst" and self.vst:
-            s.vst = {"path": self.vst_path}
-            st = self.vst.get_state()
-            if st:
-                s.vst["state"] = st
-            elif self.vst.editor_open:
-                self.status(tr("エディタを開いている間は音色の設定を保存できません (閉じてから保存してください)"))
         try:
             with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(s.to_json(), f, ensure_ascii=False)
@@ -5830,24 +6544,9 @@ class App:
             return
         self.stop()
         sr = self.engine.sr if self.engine else 48000
-        use_vst = self.out[0] == "vst" and self.vst is not None
-        if use_vst:
-            self.engine.paused = True
-            vp = self.vst
-            vp.sync()
-            vp.reset()
-
-            class _Offline:
-                def render(self, ev, n):
-                    return vp.render(ev, n, wait=10.0)
-
-                def reset(self):
-                    vp.reset()
-            instr = _Offline()
-        else:
-            instr = SynthKit(sr)
-            if self.out[0] == "midi":
-                self.status(tr("MIDI出力中のため、内蔵ドラム音源で書き出します"))
+        instr = self.make_instr(sr)
+        if self.out[0] == "midi":
+            self.status(tr("MIDI出力中のため、内蔵ドラム音源で書き出します"))
         self.exporting = True
         self.export_prog = 0.0
         self.export_err = None
@@ -5855,7 +6554,7 @@ class App:
 
         def work():
             try:
-                seq = Sequencer(song, sr, 0, 0, song.total(), False, use_vst)
+                seq = Sequencer(song, sr, 0, 0, song.total(), False)
                 chunks, blk = [], 1024
                 while not seq.finished():
                     chunks.append(instr.render(seq.advance(blk), blk))
@@ -5875,8 +6574,6 @@ class App:
             except Exception as ex:
                 self.export_err = ex
             finally:
-                if use_vst:
-                    instr.reset()
                 self.exporting = False
 
         threading.Thread(target=work, daemon=True).start()
@@ -5886,8 +6583,6 @@ class App:
                 self.status(tr("WAV書き出し中… %d%%") % int(self.export_prog * 100))
                 self.root.after(150, watch)
             else:
-                if use_vst and self.engine and self.out[0] == "vst":
-                    self.engine.paused = False
                 if self.export_err:
                     messagebox.showerror(APP, tr("書き出せませんでした:\n%s") % self.export_err)
                 else:
@@ -6000,7 +6695,6 @@ class App:
         self.midi_in.close()
         if self.engine:
             self.engine.close()
-        self.unload_vst()
         self.root.destroy()
 
 
@@ -6019,6 +6713,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import multiprocessing
-    multiprocessing.freeze_support()      # VST用の別プロセス (アプリ化したとき必要)
     main()
