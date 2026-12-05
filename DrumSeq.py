@@ -218,7 +218,7 @@ EN = {
     'マウスホイール: %s にスクロール (Shift で逆)': 'Mouse wheel: scroll %s (Shift for the other way)',
     '左右': 'left/right',
     '上下': 'up/down',
-    '← %d小節目からの区間%s': '← section from bar %d%s',
+    '%d小節目〜%s': 'from bar %d%s',
     ' (拍子の並び)': ' (meter sequence)',
     'オーディオ出力を開けませんでした: %s': 'Could not open audio output: %s',
     '音が出せる環境がありません。「ヘルプ → 音源の準備」を見てください (打ち込みと書き出しはできます)': 'No sound output available. See "Help → Sound setup" (you can still enter notes and export)',
@@ -2469,12 +2469,12 @@ def setup_style(root):
     st.configure("Dim.TLabel", foreground=C_DIM)
     st.configure("Status.TLabel", background=C_PANEL, foreground=C_STATUS)
     st.configure("StatusDim.TLabel", background=C_PANEL, foreground=C_DIM)
-    st.configure("TButton", background=C_FIELD, padding=(10, 5))
+    st.configure("TButton", background=C_FIELD, padding=(8, 2))
     st.map("TButton", background=[("pressed", C_PRESSED), ("active", C_HOVER)])
     st.configure("Accent.TButton", background=C_ACC, foreground=C_ON_ACC, bordercolor=C_ACC,
-                 lightcolor=C_ACC, darkcolor=C_ACC, font=FONTB, padding=(14, 5))
+                 lightcolor=C_ACC, darkcolor=C_ACC, font=FONTB, padding=(10, 2))
     st.map("Accent.TButton", background=[("pressed", C_ACC_PRESS), ("active", C_ACC_HOVER)])
-    st.configure("Loop.Toolbutton", background=C_FIELD, foreground=C_TEXT, padding=(10, 5), bordercolor=C_BORDER)
+    st.configure("Loop.Toolbutton", background=C_FIELD, foreground=C_TEXT, padding=(8, 2), bordercolor=C_BORDER)
     st.map("Loop.Toolbutton", background=[("selected", C_LOOP_BG), ("active", C_HOVER)],
            foreground=[("selected", C_LOOP_FG)], bordercolor=[("selected", C_ACC)])
     st.configure("TCheckbutton", background=C_BAR, foreground=C_TEXT)
@@ -2520,16 +2520,36 @@ class FlowBar(ttk.Frame):
             self.layout()
 
     def layout(self):
+        """段ごとに並べ、同じ段のまとまりの間に細い縦線を引く。段の中では縦の中央にそろえる"""
         W = max(1, self.winfo_width()) - 2 * self.pad
-        x = y = rowh = 0
+        rows, cur, x = [], [], 0
         for f, nl in self.groups:
-            w, h = f.winfo_reqwidth(), f.winfo_reqheight()
-            if x > 0 and (nl or x + w > W):
-                x, y, rowh = 0, y + rowh + self.vgap, 0
-            f.place(x=self.pad + x, y=self.pad + y)
+            w = f.winfo_reqwidth()
+            if cur and (nl or x + w > W):
+                rows.append(cur)
+                cur, x = [], 0
+            cur.append(f)
             x += w + self.gap
-            rowh = max(rowh, h)
-        self.configure(height=y + rowh + 2 * self.pad)
+        if cur:
+            rows.append(cur)
+        seps = getattr(self, "_seps", [])
+        for sp in seps:
+            sp.place_forget()
+        k, y = 0, 0
+        for row in rows:
+            rowh = max(f.winfo_reqheight() for f in row)
+            x = 0
+            for i, f in enumerate(row):
+                if i:
+                    if k >= len(seps):
+                        seps.append(tk.Frame(self, width=1, bg=C_SEP))
+                    seps[k].place(x=self.pad + x - self.gap // 2, y=self.pad + y + 3, width=1, height=rowh - 6)
+                    k += 1
+                f.place(x=self.pad + x, y=self.pad + y + (rowh - f.winfo_reqheight()) // 2)
+                x += f.winfo_reqwidth() + self.gap
+            y += rowh + self.vgap
+        self._seps = seps
+        self.configure(height=y - self.vgap + 2 * self.pad)
 
 
 class Tooltip:
@@ -2721,7 +2741,7 @@ class App:
         self.rec_btn = ttk.Button(g_play, text=tr("● 録音"), width=12 if LANG == "en" else 7, takefocus=0, command=self.toggle_rec)
         self.rec_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.rec_btn, tr("MIDI パッドでリアルタイム録音 (R キー)。再生しながら叩いた音をグリッドに合わせて記録"))
-        self.srec_btn = ttk.Button(g_play, text=tr("ステップ録音"), width=10, takefocus=0, command=self.toggle_step_rec)
+        self.srec_btn = ttk.Button(g_play, text=tr("ステップ録音"), takefocus=0, command=self.toggle_step_rec)
         self.srec_btn.pack(side="left", padx=(3, 0))
         Tooltip(self.srec_btn, tr("MIDI パッドでステップ録音。叩くたびにカーソル位置に置いてグリッド1つ分進む "
                                "(→ で休符、← で戻る、同時に叩くと和音)"))
@@ -2730,7 +2750,7 @@ class App:
         lbl(g_tempo, tr("テンポ"), 0)
         self.tempo_var = tk.StringVar()
         spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
-        self.tap_btn = ttk.Button(g_tempo, text=tr("タップテンポ"), width=10, takefocus=0, style="Accent.TButton")
+        self.tap_btn = ttk.Button(g_tempo, text=tr("タップテンポ"), takefocus=0, style="Accent.TButton")
         self.tap_btn.pack(side="left", padx=(6, 0))
         self.tap_btn.bind("<ButtonPress-1>", lambda e: (self.do_tap(time.perf_counter()), "break")[1])
         Tooltip(self.tap_btn, tr("タップテンポ (T キー)。4分音符で叩きます。押している間は MIDI パッドでも叩けます"))
@@ -2753,7 +2773,7 @@ class App:
         gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
         gc.bind("<FocusOut>", lambda e: self.on_grouping())
         gc.pack(side="left")
-        self.meter_btn = ttk.Button(g_meter, text=tr("タップ拍子"), width=10, takefocus=0, style="Accent.TButton",
+        self.meter_btn = ttk.Button(g_meter, text=tr("タップ拍子"), takefocus=0, style="Accent.TButton",
                                     command=self.meter_btn_click)
         self.meter_btn.pack(side="left", padx=(6, 0))
         Tooltip(self.meter_btn, tr("拍子とまとまりの入力を始める。J (またはパッド) = まとまりの頭、F = それ以外。"
@@ -2764,6 +2784,15 @@ class App:
         lbl(g_meas, tr("小節数"), 0)
         self.meas_var = tk.StringVar()
         spin(g_meas, self.meas_var, 1, 999, 5, self.on_measures)
+        g_mode = G(newline=True)
+        for icon, txt, val, tip in (("pencil", tr("鉛筆"), "pencil", tr("鉛筆: 打ち込み (P)")),
+                                    ("select", tr("選択"), "select", tr("選択: 囲んで選ぶ・移動・コピー (S)"))):
+            rb = ttk.Radiobutton(g_mode, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
+                                 takefocus=0, command=self.on_mode)
+            if self.icons.get(icon):
+                rb.config(image=self.icons[icon], compound="image", width=0)
+            rb.pack(side="left", padx=(0, 2))
+            Tooltip(rb, tip)
         g_grid = G()
         lbl(g_grid, tr("グリッド"), 0)
         self.grid_var = tk.StringVar(value="1/16")
@@ -2778,15 +2807,6 @@ class App:
         self.swu_var = tk.StringVar(value=tr("16分"))
         combo(g_sw, self.swu_var, [tr("8分"), tr("16分")], 5, self.on_swing)
 
-        g_mode = G(newline=True)
-        for icon, txt, val, tip in (("pencil", tr("鉛筆"), "pencil", tr("鉛筆: 打ち込み (P)")),
-                                    ("select", tr("選択"), "select", tr("選択: 囲んで選ぶ・移動・コピー (S)"))):
-            rb = ttk.Radiobutton(g_mode, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
-                                 takefocus=0, command=self.on_mode)
-            if self.icons.get(icon):
-                rb.config(image=self.icons[icon], compound="image", width=0)
-            rb.pack(side="left", padx=(0, 2))
-            Tooltip(rb, tip)
         g_vel = G()
         lbl(g_vel, tr("ベロシティ  通常"), 0)
         spin(g_vel, self.v_norm, 1, 127, 4, lambda: None)
@@ -2794,6 +2814,11 @@ class App:
         spin(g_vel, self.v_acc, 1, 127, 4, lambda: None)
         lbl(g_vel, GHOST_KEY, 10)
         spin(g_vel, self.v_ghost, 1, 127, 4, lambda: None)
+        g_zoom = G()
+        ttk.Label(g_zoom, text=tr("ズーム"), style="Dim.TLabel").pack(side="left", padx=(0, 6))
+        ttk.Button(g_zoom, text="+", width=2, command=lambda: self.zoom(1.25), takefocus=0).pack(side="left", padx=(0, 3))
+        ttk.Button(g_zoom, text="−", width=2, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="left")
+
         g_out = G()
         lbl(g_out, tr("音源"), 0)
         self.out_var = tk.StringVar()
@@ -2803,15 +2828,10 @@ class App:
         self.out_combo.pack(side="left")
         self.edit_btn = ttk.Button(g_out, text=tr("エディタ"), command=self.open_vst_editor, takefocus=0)
         self.edit_btn.pack(side="left", padx=(6, 0))
-        g_kit = G()
-        lbl(g_kit, tr("GMキット"), 0)
+        g_kit = g_out
+        lbl(g_kit, tr("GMキット"))
         self.kit_var = tk.StringVar()
         combo(g_kit, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
-        g_zoom = G()
-        ttk.Label(g_zoom, text=tr("ズーム"), style="Dim.TLabel").pack(side="left", padx=(0, 6))
-        ttk.Button(g_zoom, text="＋", width=3, command=lambda: self.zoom(1.25), takefocus=0).pack(side="left", padx=(0, 4))
-        ttk.Button(g_zoom, text="－", width=3, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="left")
-
         main = tk.Frame(r, bg=C_BG)
         main.grid(row=2, column=0, sticky="nsew")
         r.rowconfigure(2, weight=1)
@@ -3081,7 +3101,7 @@ class App:
         multi = len(s.meters) > 1 or len(s.tempos) > 1 or s.is_cycle(0)
         if multi:
             mk, tk = s.meter_key(s.focus_bar), s.tempo_key(s.focus_bar)
-            self.sec_var.set(tr("← %d小節目からの区間%s") % (max(mk, tk) + 1, tr(" (拍子の並び)") if s.is_cycle() else ""))
+            self.sec_var.set(tr("%d小節目〜%s") % (max(mk, tk) + 1, tr(" (拍子の並び)") if s.is_cycle() else ""))
         else:
             self.sec_var.set("")
         self.relayout_toolbar()
