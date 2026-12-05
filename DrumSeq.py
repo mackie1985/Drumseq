@@ -209,6 +209,7 @@ EN = {
     'ダークテーマ': 'Dark theme',
     'ライトテーマ': 'Light theme',
     '日本語': '日本語',
+    'ボタンの角を丸くする': 'Rounded buttons',
     '設定': 'Settings',
     '操作方法': 'How to use',
     '音源の準備 (インストール状況)': 'Sound setup (installed components)',
@@ -2469,39 +2470,45 @@ def _png_rgba(w, h, px):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def round_rect_image(r, fill, border, bw=1, ss=4):
-    """角の丸い四角 (9分割で伸ばして使う)。ss 倍で計算して縁をなめらかにする"""
+def round_rect_image(r, fill, border, bw=1, ss=4, w=None, h=None):
+    """角の丸い四角 (9分割で伸ばして使う)。真ん中を大きめにしておくと、
+    伸ばすときに小さく並べ直す回数が減って描画が軽い。縁の丸い所だけ ss 倍で計算してなめらかにする"""
     import base64
-    size = 2 * r + 4
+    w = w or 2 * r + 64
+    h = h or 2 * r + 24
     hx = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
     fc, bc = hx(fill), hx(border)
+    fillpx, borderpx = bytes(fc + [255]), bytes(bc + [255])
     rows = []
-    for y in range(size):
-        row = bytearray()
-        for x in range(size):
+    for y in range(h):
+        if y < bw or y >= h - bw:
+            row = bytearray(borderpx * w)
+        else:
+            row = bytearray(borderpx * bw + fillpx * (w - 2 * bw) + borderpx * bw)
+        rows.append(row)
+    n = ss * ss
+    for y in list(range(r + 1)) + list(range(h - r - 1, h)):      # 四隅だけ計算し直す
+        for x in list(range(r + 1)) + list(range(w - r - 1, w)):
             outer = inner = 0
             for sy in range(ss):
                 for sx in range(ss):
                     px_, py_ = x + (sx + 0.5) / ss, y + (sy + 0.5) / ss
-                    for rad, off, acc in ((r, 0.0, 0), (max(0.0, r - bw), float(bw), 1)):
-                        lo, hi = off, size - off
-                        cx = min(max(px_, lo + rad), hi - rad)
-                        cy = min(max(py_, lo + rad), hi - rad)
-                        if lo <= px_ <= hi and lo <= py_ <= hi and (px_ - cx) ** 2 + (py_ - cy) ** 2 <= rad * rad:
-                            if acc == 0:
-                                outer += 1
-                            else:
-                                inner += 1
-            n = ss * ss
-            a_out, a_in = outer / n, inner / n
-            if a_out <= 0:
-                row += bytes((0, 0, 0, 0))
-                continue
-            t = a_in / a_out if a_out else 0          # 内側 (塗り) の割合
+                    cx = min(max(px_, r), w - r)
+                    cy = min(max(py_, r), h - r)
+                    d2 = (px_ - cx) ** 2 + (py_ - cy) ** 2
+                    if d2 <= r * r:
+                        outer += 1
+                        ri = max(0.0, r - bw)
+                        cx2 = min(max(px_, bw + ri), w - bw - ri)
+                        cy2 = min(max(py_, bw + ri), h - bw - ri)
+                        if bw <= px_ <= w - bw and bw <= py_ <= h - bw and \
+                                (px_ - cx2) ** 2 + (py_ - cy2) ** 2 <= ri * ri:
+                            inner += 1
+            a_out = outer / n
+            t = inner / outer if outer else 0
             col = [int(bc[i] + (fc[i] - bc[i]) * t) for i in range(3)]
-            row += bytes(col + [int(255 * a_out)])
-        rows.append(bytes(row))
-    return base64.b64encode(_png_rgba(size, size, rows)).decode()
+            rows[y][4 * x:4 * x + 4] = bytes(col + [int(255 * a_out)])
+    return base64.b64encode(_png_rgba(w, h, [bytes(rw) for rw in rows])).decode()
 
 
 def arrow_image(w, h, color, up=False, ss=4):
@@ -2542,7 +2549,9 @@ def apply_round_style(root, st):
     def elem(name, states, r=R, pad=(3, 2)):
         base = img(*states[0][1], r=r)
         spec = [(st_, img(*c, r=r)) for st_, c in states[1:]]
-        st.element_create(name, "image", base, *spec, border=r + 1, padding=pad, sticky="nsew")
+        # 画像は大きめ (伸ばすのが軽い) だが、最小の大きさは角が収まる分だけにする
+        st.element_create(name, "image", base, *spec, border=r + 1, padding=pad, sticky="nsew",
+                          width=2 * r + 4, height=2 * r + 4)
 
     btn_inner = [("Button.padding", {"sticky": "nswe", "children": [("Button.label", {"sticky": "nswe"})]})]
     looks = {
@@ -3252,6 +3261,9 @@ class App:
                           command=lambda: self.set_pref("theme", self._theme_var.get()))
         v.add_radiobutton(label=tr("ライトテーマ"), value="light", variable=self._theme_var,
                           command=lambda: self.set_pref("theme", self._theme_var.get()))
+        self._round_var = tk.BooleanVar(value=_BOOT.get("rounded", True))
+        v.add_checkbutton(label=tr("ボタンの角を丸くする"), variable=self._round_var,
+                          command=lambda: self.set_pref("rounded", self._round_var.get()))
         v.add_separator()
         self._lang_var = tk.StringVar(value=LANG)
         v.add_radiobutton(label=tr("日本語"), value="ja", variable=self._lang_var,
