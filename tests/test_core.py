@@ -72,6 +72,29 @@ def test_synth_render():
 
 
 
+def test_tap_click():
+    for k in ("head", "sub", "done"):
+        x = D.ui_click(48000, k)
+        assert x.dtype == D.np.float32 and 0.05 < abs(x).max() < 1
+    assert D.ui_click(48000, "head") is D.ui_click(48000, "head")
+    eng = D.AudioEngine.__new__(D.AudioEngine)
+    eng.ui, eng.ui_voices, eng.sr = D.deque(), [], 48000
+    eng.ui_sound("done")
+    out = D.np.zeros((512, 2), D.np.float32)
+    eng._mix_ui(out, 512)
+    assert abs(out).max() > 0 and eng.ui_voices
+    for _ in range(100):
+        eng._mix_ui(D.np.zeros((512, 2), D.np.float32), 512)
+    assert not eng.ui_voices
+
+
+def test_choke_after_open_hat_ends():
+    sk = D.SynthKit(48000)
+    n = len(D.SynthKit.sample(46, 48000))
+    sk.render([(0, bytes([0x99, 46, 100]))], n - 100)
+    sk.render([(300, bytes([0x99, 42, 100]))], 512)   # オープンが鳴り終わる所でクローズ (1.0.0 では例外)
+
+
 def test_sampler():
     """WAV を読んで部位に割り当て、音量・パン・音程・ハイハットのチョークが効くこと"""
     import tempfile
