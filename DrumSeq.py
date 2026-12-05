@@ -49,7 +49,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
@@ -272,6 +272,7 @@ EN = {
     'ライトテーマ': 'Light theme',
     '日本語': '日本語',
     'ボタンの角を丸くする': 'Rounded buttons',
+    'タップ拍子で確認音を鳴らす': 'Click sound while tapping a meter',
     '設定': 'Settings',
     '操作方法': 'How to use',
     '音源の準備 (インストール状況)': 'Sound setup (installed components)',
@@ -1990,6 +1991,8 @@ class SynthKit:
                 for vc in self.voices:
                     if vc[4] == 46:
                         cut = max(0, vc[1] + off)
+                        if cut >= len(vc[0]):
+                            continue
                         a = vc[0][:cut + 64].copy()
                         a[cut:] *= np.linspace(1, 0, len(a) - cut)
                         vc[0] = a
@@ -2014,6 +2017,31 @@ class SynthKit:
         self.voices = []
 
 
+_UI_CLICK = {}
+
+
+def ui_click(sr, kind):
+    """タップ拍子の確認音。head = まとまりの頭 (高い音)、sub = それ以外、done = 決定"""
+    key = (sr, kind)
+    if key not in _UI_CLICK:
+        def click(f, amp, dec, seed):
+            n = int(0.25 * sr)
+            t = np.arange(n) / sr
+            nz = np.random.default_rng(seed).uniform(-1, 1, n)
+            return ((np.sin(2 * np.pi * f * t) * 0.7 + nz * np.exp(-t / 0.004) * 0.5) * np.exp(-t / dec) * amp)
+        if kind == "head":
+            x = click(1500, 0.5, 0.03, 1)
+        elif kind == "sub":
+            x = click(900, 0.32, 0.02, 2)
+        else:
+            gap = int(0.09 * sr)
+            x = np.zeros(gap + int(0.25 * sr))
+            x[:int(0.25 * sr)] += click(880, 0.28, 0.25, 3)
+            x[gap:] += click(1320, 0.28, 0.25, 4)
+        _UI_CLICK[key] = x.astype(np.float32)
+    return _UI_CLICK[key]
+
+
 class AudioEngine:
     """sounddevice の出力ストリームを常時開き、試聴と再生を合成する"""
 
@@ -2029,6 +2057,8 @@ class AudioEngine:
         self.abs = 0
         self.gain = 0.8
         self.error = None
+        self.ui = deque()          # 操作の確認音 (MIDI出力中でもここから鳴らす)
+        self.ui_voices = []
         self.stream = sd.OutputStream(samplerate=self.sr, channels=2, dtype="float32", blocksize=512,
                                       latency="low", callback=self._cb, device=device)
         self.stream.start()
@@ -2043,6 +2073,7 @@ class AudioEngine:
         try:
             if self.paused:
                 outdata.fill(0)
+                self._mix_ui(outdata, frames)
                 return
             ev = []
             while self.q:
@@ -2062,12 +2093,29 @@ class AudioEngine:
             ev.sort(key=lambda e: e[0])
             a = self.instr.render(ev, frames)
             np.clip(a * self.gain, -1, 1, out=outdata)
+            self._mix_ui(outdata, frames)
         except Exception as ex:
             self.error = ex
             outdata.fill(0)
 
+    def _mix_ui(self, out, frames):
+        while self.ui:
+            self.ui_voices.append([self.ui.popleft(), 0])
+        keep = []
+        for vc in self.ui_voices:
+            seg = vc[0][vc[1]:vc[1] + frames]
+            out[:len(seg)] += seg[:, None]
+            vc[1] += frames
+            if vc[1] < len(vc[0]):
+                keep.append(vc)
+        self.ui_voices = keep
+        np.clip(out, -1, 1, out=out)
+
     def preview(self, n, v):
         self.q.append((n, v))
+
+    def ui_sound(self, kind):
+        self.ui.append(ui_click(self.sr, kind))
 
     def close(self):
         try:
@@ -2241,6 +2289,8 @@ class SampleKit(SynthKit):
                 for vc in self.voices:
                     if vc[4] == 46:
                         cut = max(0, vc[1] + off)
+                        if cut >= len(vc[0]):
+                            continue
                         a = vc[0][:cut + 64].copy()
                         ramp = np.linspace(1, 0, len(a) - cut)
                         a[cut:] *= ramp[:, None] if a.ndim == 2 else ramp
@@ -4252,6 +4302,9 @@ class App:
         self._round_var = tk.BooleanVar(value=_BOOT.get("rounded", True))
         v.add_checkbutton(label=tr("ボタンの角を丸くする"), variable=self._round_var,
                           command=lambda: self.set_pref("rounded", self._round_var.get()))
+        self._tapsnd_var = tk.BooleanVar(value=self.cfg.get("tap_sound", True))
+        v.add_checkbutton(label=tr("タップ拍子で確認音を鳴らす"), variable=self._tapsnd_var,
+                          command=self.save_tap_sound)
         v.add_separator()
         self._lang_var = tk.StringVar(value=LANG)
         v.add_radiobutton(label=tr("日本語"), value="ja", variable=self._lang_var,
@@ -4709,6 +4762,7 @@ class App:
             self.step_toggle(True)
         if len(self.step_taps) < 64:
             self.step_taps.append(bool(head))
+            self.tap_sound("head" if head or len(self.step_taps) == 1 else "sub")
         self.step_show()
         self._step_arm()
 
@@ -4745,6 +4799,7 @@ class App:
         self.set_dirty()
         self.redraw_all()
         self.focus_changed()
+        self.tap_sound("done")
         self.status(tr("拍子を %s にしました") % s.meter_label(s.meter_key(s.focus_bar)))
 
     def poll_midi_in(self):
@@ -6928,6 +6983,26 @@ class App:
         t.config(state="disabled")
         sb.pack(side="right", fill="y")
         t.pack(side="left", fill="both", expand=True)
+
+    def save_tap_sound(self):
+        self.cfg["tap_sound"] = bool(self._tapsnd_var.get())
+        save_config(self.cfg)
+
+    def tap_sound(self, kind):
+        """タップ拍子の確認音。MIDI出力を選んでいても、パソコンのスピーカーから鳴らす"""
+        if not self.cfg.get("tap_sound", True) or not self.audio_ok():
+            return
+        if self.engine is None:
+            try:
+                self.engine = AudioEngine(self.cfg.get("audio_device"))
+            except Exception:
+                return
+            if self.out[0] != "synth":
+                self.engine.paused = True
+        try:
+            self.engine.ui_sound(kind)
+        except Exception:
+            pass
 
     def set_pref(self, key, val):
         """テーマ / 言語。画面を作り直す必要があるので再起動して切り替える"""
