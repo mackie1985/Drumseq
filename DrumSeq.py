@@ -3761,6 +3761,8 @@ class App:
         self.LH = int(100 * S)
         self.cfg = load_config()
         self.kit = self.cfg.get("kit") or new_kit()          # ドラムサンプラーのキット
+        if self.kit.get("name") in ("マイキット", "My Kit"):      # 既定の名前は今の言語で
+            self.kit["name"] = tr("マイキット")
         self.kit.setdefault("slots", {})
         self.kit.setdefault("extra", {})
         self.kit_path = self.cfg.get("kit_path")
