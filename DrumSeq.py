@@ -2243,6 +2243,8 @@ class App:
         self.midi_in = MidiIn(self.midi.cm)
         self.learn_pad = None
         self.rec = False
+        self.row_hits = {}
+        self._hit_after = None
         self.rec_count = 0
         self.step_rec = False
         self.srec_pos = None
@@ -3172,6 +3174,7 @@ class App:
             while q:
                 t, note, vel = q.popleft()
                 self.last_midi = (note, vel)
+                self.flash_row(note, vel)
                 if self.learn_pad:                      # パッドの登録
                     key, self.learn_pad = self.learn_pad, None
                     other = "tap_sub_note" if key == "tap_head_note" else "tap_head_note"
@@ -3198,6 +3201,27 @@ class App:
             self.root.after(15, self.poll_midi_in)
 
     # ------------------------------------------------ MIDI パッドの演奏・録音
+    def flash_row(self, note, vel):
+        """MIDI パッドを叩いたら、その音が入る行を光らせる (パッドの割り当て確認用)"""
+        s = self.song
+        n = self.row_for_input(note)
+        if n not in s.rows:
+            if not (self.rec or self.step_rec or self.step_on or self.tapping()):
+                self.status("パッド: ノート %d (%s) … この音色の行は表示されていません" % (note, nname(note)))
+            return
+        self.row_hits[n] = (time.perf_counter(), vel)
+        if not (self.rec or self.step_rec or self.step_on or self.tapping()):
+            self.status("パッド: ノート %d → %s  (強さ %d)" % (note, s.row_name(n), vel))
+        self.draw_header()
+        if self._hit_after:
+            self.root.after_cancel(self._hit_after)
+        self._hit_after = self.root.after(260, self._hit_clear)
+
+    def _hit_clear(self):
+        self._hit_after = None
+        self.row_hits.clear()
+        self.draw_header()
+
     def set_cfg(self, k, v):
         self.cfg[k] = v
         save_config(self.cfg)
@@ -3585,7 +3609,11 @@ class App:
         for i, n in enumerate(s.rows):
             y0 = i * RH
             sel = n == self.sel_row
-            h.create_rectangle(0, y0, HW, y0 + RH, fill="#2c3443" if sel else C_PANEL, outline="#262a32")
+            hit = self.row_hits.get(n)
+            bg = "#2c3443" if sel else C_PANEL
+            if hit and time.perf_counter() - hit[0] < 0.25:        # MIDI パッドで叩かれた行を光らせる
+                bg = blend(bg, ncolor(n), 0.35 + 0.4 * hit[1] / 127.0)
+            h.create_rectangle(0, y0, HW, y0 + RH, fill=bg, outline="#262a32")
             h.create_rectangle(0, y0 + 1, int(4 * self.S), y0 + RH - 1, fill=ncolor(n), width=0)
             muted = n in s.mute
             h.create_text(int(12 * self.S), y0 + RH / 2, anchor="w", text=s.row_name(n),
