@@ -2755,7 +2755,7 @@ class App:
         Tooltip(self.srec_btn, tr("MIDI パッドでステップ録音。叩くたびにカーソル位置に置いてグリッド1つ分進む "
                                "(→ で休符、← で戻る、同時に叩くと和音)"))
 
-        g_tempo = G()
+        g_tempo = G(newline=True)
         lbl(g_tempo, tr("テンポ"), 0)
         self.tempo_var = tk.StringVar()
         spin(g_tempo, self.tempo_var, 20, 400, 6, self.on_tempo)
