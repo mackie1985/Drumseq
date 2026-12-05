@@ -9,6 +9,11 @@ Windows / macOS (Apple シリコン・Intel) / Linux で動きます。無料で
 MIDI パッドからの録音や、自分の WAV を割り当てるドラムサンプラーまで、ドラムのための機能だけを入れています。
 
 <p align="center"><img src="assets/screenshot-main.png" width="820" alt="Tsucchi のメイン画面"></p>
+## タップ拍子の使い方 (動画)
+
+
+https://github.com/user-attachments/assets/88ee749d-2cc6-4e96-989b-987d8608eb57
+
 
 ## できること
 
