@@ -94,6 +94,18 @@ if LANG not in ("ja", "en"):
 
 
 EN = {
+    'クリックで選択・試聴 / 右クリックで部位を追加': 'Click to select and listen / right-click to add a part',
+    '＋ 叩き方を追加…': '+ Add articulation…',
+    'ここに部位を追加': 'Add a part here',
+    '「%s」に叩き方を追加…': 'Add an articulation to "%s"…',
+    '「%s」を削除': 'Delete "%s"',
+    '部位の名前': 'Part name',
+    'この部位で鳴らすノート番号 (0〜127)\nメイン画面にこの番号の行が加わります': 'Note number this part plays (0–127)\nA row for it is added to the main screen',
+    '「%s」を削除しますか?\n(割り当てた音の設定も消えます。打ち込んだノートは残ります)': 'Delete "%s"?\n(Its sound settings are removed. Notes you entered stay)',
+    'メイン画面': 'Main window',
+    'ウィンドウ': 'Window',
+    'タム': 'Tom',
+    'シンバル': 'Cymbal',
     'マイキット': 'My Kit',
     'WAV ファイルではありません': 'Not a WAV file',
     'ドラムキット (サンプラー)': 'Drum kit (sampler)',
@@ -161,7 +173,7 @@ EN = {
     'クラップ': 'Clap',
     'タンバリン': 'Tambourine',
     'カウベル': 'Cowbell',
-    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  「＋ 割り当てを追加」で好きなノート番号の音を増やせます。割り当てのない音は内蔵音源で鳴ります。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  and "+ Add slot" adds sounds on any note number. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
+    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます\n  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  right-click the picture → "Add a part here" to add toms, cymbals and more on any note number (drag to move them),\n  and "+ Add articulation" adds sounds to a part. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
     '内蔵音源には numpy と sounddevice が必要です。\n\npip install numpy sounddevice': 'The built-in synth needs numpy and sounddevice.\n\npip install numpy sounddevice',
     '内蔵ドラム音源 (numpy, sounddevice): %s\nMIDI出力: %s\n\n入れ方:  pip install numpy sounddevice python-rtmidi\n(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)': 'Built-in drum synth (numpy, sounddevice): %s\nMIDI output: %s\n\nInstall:  pip install numpy sounddevice python-rtmidi\n(If sounddevice fails on Linux:  sudo apt install libportaudio2)',
     '1/8 3連': '1/8 triplet',
@@ -2577,10 +2589,11 @@ FLOOR_Y = 392
 _KIT_IMG = {}
 
 
-def render_kit(width, bg, realistic=False):
+def render_kit(width, bg, realistic=False, extras=()):
     """キットの絵 (base64 の PNG) と、部位ごとのクリック範囲 (設計図の単位) を返す。
     ふだんはアイコン風。一度描いたものは覚えておき、画面を開き直すときはすぐ出す"""
-    key = (width, bg, realistic)
+    key = (width, bg, realistic, tuple((e["id"], e["type"], round(float(e["x"])), round(float(e["y"])))
+                                       for e in extras))
     if key not in _KIT_IMG:
         if realistic:
             _KIT_IMG[key] = _render_kit(width, bg, "#7a1222")
@@ -2588,7 +2601,9 @@ def render_kit(width, bg, realistic=False):
             st = dict(KIT_STYLE)
             if KitPainter.c(bg).mean() > 0.5:       # 明るい背景では床の線を薄く
                 st["floor"] = "#c5cad3"
-            _KIT_IMG[key] = _render_kit_flat(width, bg, st)
+            _KIT_IMG[key] = _render_kit_flat(width, bg, st, extras)
+        if len(_KIT_IMG) > 12:              # 動かした分の古い絵は捨てる
+            _KIT_IMG.pop(next(iter(_KIT_IMG)))
     return _KIT_IMG[key]
 
 
@@ -2733,7 +2748,7 @@ class FlatKitPainter(KitPainter):
                      cx + (R - 13) * np.cos(a), cy + (R - 13) * np.sin(a), 3.2, "lug")
 
 
-def _render_kit_flat(width, bg, style):
+def _render_kit_flat(width, bg, style, extras=()):
     import base64
     P = FlatKitPainter(width, bg, style, ss=3 if width <= 700 else 2)
     lay = kit_layout()
@@ -2772,8 +2787,63 @@ def _render_kit_flat(width, bg, style):
             P.fcym(cx, cy + 7, rx, rx * 0.22)
             P.fcym(cx, cy, rx, rx * 0.22)
             regions[pid] = ("ell", cx, cy + 3, rx, 16)
+    for ex in extras:                   # 自分で足した部位 (手前に描く)
+        regions[ex["id"]] = draw_extra_piece(P, ex)
     rows = P.finish()
     return base64.b64encode(_png_rgba(P.W, P.H, rows)).decode(), regions, P.k
+
+
+EXTRA_TYPES = [("hihat", "ハイハット"), ("snare", "スネア"), ("kick", "キック"), ("tom", "タム"),
+               ("cymbal", "シンバル"), ("perc", "パーカッション")]
+
+
+def draw_extra_piece(P, ex):
+    """足した部位を (x, y) を中心に描き、クリック範囲を返す"""
+    t, x, y = ex["type"], float(ex["x"]), float(ex["y"])
+    if t == "cymbal":
+        rx = 58
+        P.fstand(x, y, FLOOR_Y, 22)
+        P.fcym(x, y, rx, rot=-0.06)
+        return ("ell", x, y, rx, max(rx * 0.26 * 1.5, 14))
+    if t == "hihat":
+        rx = 46
+        P.fstand(x, y, FLOOR_Y, 22)
+        P.fcym(x, y + 7, rx, rx * 0.22)
+        P.fcym(x, y, rx, rx * 0.22)
+        return ("ell", x, y + 3, rx, 16)
+    if t == "kick":
+        R = 62
+        cy = min(y, FLOOR_Y - R - 4)
+        for dx in (-R * 0.78, R * 0.78):
+            P.seg(x + dx, cy + R * 0.4, x + dx * 1.25, FLOOR_Y, 3.0)
+        P.fkick(x, cy, R)
+        return ("ell", x, cy, R, R)
+    if t == "snare":
+        rx, body, ry = 44, 26, 15
+        top = y - body / 2
+        P.fstand(x, top + body + 6, FLOOR_Y, 22)
+        P.fdrum(x, top, rx, body, ry, "snare")
+        return ("rect", x - rx, top - ry, x + rx, top + body + ry)
+    if t == "tom":
+        floor = y > 230             # 低い所に置いたらフロアタム (脚つき)
+        rx, body, ry = (46, 80, 15) if floor else (36, 36, 12)
+        top = y - body / 2
+        if floor:
+            for dx in (-rx * 0.88, rx * 0.88):
+                P.seg(x + dx, top + body * 0.5, x + dx * 1.1, FLOOR_Y, 3.0)
+        else:
+            P.fstand(x, top + body + 4, FLOOR_Y, 20)
+        P.fdrum(x, top, rx, body, ry, "shell")
+        return ("rect", x - rx, top - ry, x + rx, top + body + ry)
+    # パーカッション: カウベル風
+    sl, X, Y = P.grid(x - 26, y - 22, x + 26, y + 22)
+    if sl is not None:
+        w = 12 + (Y - (y - 18)) / 36.0 * 10
+        m = (np.abs(X - x) <= w) & (Y >= y - 18) & (Y <= y + 18)
+        P.put(sl, m, P.two_tone(X, x, 22, "lug"))
+        P.put(sl, m & (Y >= y + 13), P.col("hoop"))
+    P.seg(x, y - 18, x, y - 26, 3.0)
+    return ("rect", x - 24, y - 22, x + 24, y + 20)
 
 
 KIT_STYLE = dict(shell="#3b404b", snare="#c9ced6", hoop="#ff8a3d", head="#f2efe8", lug="#9aa1ad",
@@ -2782,11 +2852,8 @@ KIT_STYLE = dict(shell="#3b404b", snare="#c9ced6", hoop="#ff8a3d", head="#f2efe8
 
 
 def kit_hit(regions, x, y):
-    """設計図の座標 (x, y) にある部位。手前のものほど優先"""
-    for pid, _, _ in reversed(kit_layout()):
-        sh = regions.get(pid)
-        if not sh:
-            continue
+    """設計図の座標 (x, y) にある部位。手前 (あとで描いたもの) ほど優先"""
+    for pid, sh in reversed(list(regions.items())):
         if sh[0] == "ell":
             _, cx, cy, rx, ry = sh
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
@@ -2876,7 +2943,8 @@ HELP = tr("""■ 打ち込み (グリッド)
   内蔵ドラム音源 / MIDI出力 を切り替え。
   「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。
   叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、
-  「＋ 割り当てを追加」で好きなノート番号の音を増やせます。割り当てのない音は内蔵音源で鳴ります。
+  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます
+  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。
   macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。
   (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)
 
@@ -3229,7 +3297,9 @@ class KitWindow:
         S = app.S
         self.top = top = tk.Toplevel(app.root, bg=C_BAR)
         top.title(tr("ドラムキット (サンプラー)"))
+        top.transient(app.root)             # メイン画面の裏に隠れないようにする
         top.protocol("WM_DELETE_WINDOW", self.close)
+        self.drag = None
         self.sel = None
         self.hover = None
         self.cards = []
@@ -3252,20 +3322,25 @@ class KitWindow:
         # 左: キットの絵
         left = ttk.Frame(body, padding=(int(8 * S), int(8 * S)))
         left.pack(side="left", fill="y")
-        b64, self.regions, self.k = render_kit(int(560 * S), C_PANEL)
+        self.imgw = int(560 * S)
+        b64, self.regions, self.k = render_kit(self.imgw, C_PANEL, extras=app.kit.get("pieces", []))
         self.img = tk.PhotoImage(master=top, data=b64)
         self.cv = tk.Canvas(left, width=self.img.width(), height=self.img.height(), bg=C_PANEL,
                             highlightthickness=0, bd=0)
         self.cv.pack()
-        self.cv.create_image(0, 0, anchor="nw", image=self.img)
+        self.img_item = self.cv.create_image(0, 0, anchor="nw", image=self.img)
         self.cv.bind("<Motion>", self.on_motion)
         self.cv.bind("<Leave>", lambda e: self.set_hover(None))
         self.cv.bind("<ButtonPress-1>", self.on_click)
+        self.cv.bind("<B1-Motion>", self.on_drag)
+        self.cv.bind("<ButtonRelease-1>", self.on_release)
+        for b in ((2, 3) if IS_MAC else (3,)):
+            self.cv.bind("<ButtonPress-%d>" % b, self.on_menu)
         lb = ttk.Frame(left)
         lb.pack(fill="x", pady=(int(6 * S), 0))
         ttk.Button(lb, text=tr("パーカッション・その他…"), takefocus=0,
                    command=lambda: self.select("perc")).pack(side="left")
-        ttk.Label(lb, text=tr("部位をクリックで選択・試聴"), style="Dim.TLabel").pack(side="right")
+        ttk.Label(lb, text=tr("クリックで選択・試聴 / 右クリックで部位を追加"), style="Dim.TLabel").pack(side="right")
         tk.Frame(body, bg=C_SEP, width=1).pack(side="left", fill="y")
         # 右: 選んだ部位の割り当て
         right = ttk.Frame(body, padding=(int(10 * S), int(8 * S)))
@@ -3275,18 +3350,149 @@ class KitWindow:
         holder = ttk.Frame(right)
         holder.pack(fill="both", expand=True, pady=(int(6 * S), 0))
         self.lc = tk.Canvas(holder, bg=C_BAR, highlightthickness=0, bd=0, width=int(330 * S),
-                            height=self.img.height() - int(40 * S))
+                            height=self.img.height() - int(40 * S), yscrollincrement=int(24 * S))
         sb = ttk.Scrollbar(holder, orient="vertical", command=self.lc.yview)
         self.lc.configure(yscrollcommand=sb.set)
         self.lc.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
         self.inner = ttk.Frame(self.lc)
-        self.lc.create_window(0, 0, anchor="nw", window=self.inner)
+        self.inner_id = self.lc.create_window(0, 0, anchor="nw", window=self.inner)
         self.inner.bind("<Configure>", lambda e: self.lc.configure(scrollregion=self.lc.bbox("all")))
-        ttk.Button(right, text=tr("＋ 割り当てを追加…"), takefocus=0, command=self.add_slot).pack(
+        self.lc.bind("<Configure>", lambda e: self.lc.itemconfigure(self.inner_id, width=e.width))   # カードを横いっぱいに
+        ttk.Button(right, text=tr("＋ 叩き方を追加…"), takefocus=0, command=self.add_slot).pack(
             anchor="w", pady=(int(6 * S), 0))
+        # このウィンドウの中のホイールは、右の一覧を上下にスクロールする
+        for ev in ("<MouseWheel>", "<Shift-MouseWheel>"):
+            top.bind(ev, self.on_wheel)
+        top.bind("<Button-4>", lambda e: self.scroll(-1))
+        top.bind("<Button-5>", lambda e: self.scroll(1))
         self.update_out_note()
         self.select("snare")
+
+    # ---- スクロール
+    def scroll(self, d):
+        self.lc.yview_scroll(d, "units")
+        return "break"
+
+    def on_wheel(self, e):
+        d = e.delta
+        if not d:
+            return "break"
+        if IS_WIN:
+            d = d / 120.0
+        return self.scroll(-1 if d > 0 else 1)
+
+    # ---- 部位の追加・移動・削除 (右クリック)
+    def extras(self):
+        return self.app.kit.setdefault("pieces", [])
+
+    def extra(self, pid):
+        return next((p for p in self.extras() if p["id"] == pid), None)
+
+    def redraw_image(self):
+        b64, self.regions, self.k = render_kit(self.imgw, C_PANEL, extras=self.extras())
+        self.img = tk.PhotoImage(master=self.top, data=b64)
+        self.cv.itemconfigure(self.img_item, image=self.img)
+        self.draw_marks()
+
+    def on_menu(self, e):
+        x, y = self.to_design(e)
+        pid = kit_hit(self.regions, x, y)
+        m = tk.Menu(self.top, tearoff=0)
+        add = tk.Menu(m, tearoff=0)
+        for t, lab in EXTRA_TYPES:
+            add.add_command(label=tr(lab), command=lambda t=t: self.add_piece(t, x, y))
+        m.add_cascade(label=tr("ここに部位を追加"), menu=add)
+        if pid:
+            m.add_separator()
+            m.add_command(label=tr("「%s」に叩き方を追加…") % self.piece_name(pid),
+                          command=lambda: (self.select(pid), self.add_slot()))
+            if self.extra(pid):
+                m.add_command(label=tr("「%s」を削除") % self.piece_name(pid), command=lambda: self.remove_piece(pid))
+        m.tk_popup(e.x_root, e.y_root)
+
+    def free_note(self):
+        used = set()
+        for _, _, arts in KIT_PIECES:
+            used.update(n for n, _ in arts)
+        for lst in self.app.kit.get("extra", {}).values():
+            used.update(int(n) for n, _ in lst)
+        for n in list(range(27, 35)) + list(range(57, 128)) + list(range(0, 27)):
+            if n not in used:
+                return n
+        return 0
+
+    def add_piece(self, t, x, y):
+        kit = self.app.kit
+        lab0 = tr(dict(EXTRA_TYPES)[t])
+        k = 2 + sum(1 for p in self.extras() if p["type"] == t)
+        name = simpledialog.askstring(APP, tr("部位の名前"), initialvalue="%s %d" % (lab0, k), parent=self.top)
+        if not name:
+            return
+        n = simpledialog.askinteger(APP, tr("この部位で鳴らすノート番号 (0〜127)\nメイン画面にこの番号の行が加わります"),
+                                    initialvalue=self.free_note(), minvalue=0, maxvalue=127, parent=self.top)
+        if n is None:
+            return
+        owner = kit_piece_of(kit, n)
+        if owner:
+            messagebox.showinfo(APP, tr("ノート %d はもう「%s」で使っています") % (n, self.piece_name(owner)),
+                                parent=self.top)
+            return
+        pid = "x%d" % (max([int(p["id"][1:]) for p in self.extras()] + [0]) + 1)
+        self.extras().append({"id": pid, "type": t, "x": round(x), "y": round(y), "label": name.strip()})
+        kit.setdefault("extra", {})[pid] = [[n, name.strip()]]
+        self.app.kit_new_row(n, name.strip())
+        self.app.kit_changed(n, reload=False)
+        self.redraw_image()
+        self.select(pid)
+
+    def remove_piece(self, pid):
+        if not messagebox.askyesno(APP, tr("「%s」を削除しますか?\n(割り当てた音の設定も消えます。打ち込んだノートは残ります)")
+                                   % self.piece_name(pid), parent=self.top):
+            return
+        kit = self.app.kit
+        kit["pieces"] = [p for p in self.extras() if p["id"] != pid]
+        for n, _ in kit.get("extra", {}).pop(pid, []):
+            kit.get("slots", {}).pop(str(n), None)
+            self.app.kit_changed(int(n), reload=True)
+        if self.sel == pid:
+            self.sel = "snare"
+        self.redraw_image()
+        self.select(self.sel)
+
+    def on_drag(self, e):
+        d = self.drag
+        if not d:
+            return
+        x, y = self.to_design(e)
+        if not d["moved"] and abs(x - d["x"]) + abs(y - d["y"]) < 4:
+            return
+        d["moved"] = True
+        ex = self.extra(d["pid"])
+        sc = self.shape_coords(d["pid"])
+        if ex is None or not sc:
+            return
+        dx, dy = (x - d["x"]) * self.k, (y - d["y"]) * self.k
+        self.cv.delete("drag")
+        c = sc[1]
+        mk = self.cv.create_oval if sc[0] == "oval" else self.cv.create_rectangle
+        mk(c[0] + dx, c[1] + dy, c[2] + dx, c[3] + dy, outline=C_ACC, width=2, dash=(4, 3), tags="drag")
+        self.cv.config(cursor="fleur")
+
+    def on_release(self, e):
+        d, self.drag = self.drag, None
+        self.cv.delete("drag")
+        if not d or not d["moved"]:
+            return
+        self.cv.config(cursor="")
+        ex = self.extra(d["pid"])
+        if ex is None:
+            return
+        x, y = self.to_design(e)
+        ex["x"] = round(min(590, max(10, ex["x"] + x - d["x"])))
+        ex["y"] = round(min(FLOOR_Y - 10, max(20, ex["y"] + y - d["y"])))
+        self.app.kit_changed(None, reload=False)
+        self.redraw_image()
 
     # ---- 出力が内蔵音源でないときの案内
     def update_out_note(self):
@@ -3345,7 +3551,9 @@ class KitWindow:
         self.set_hover(kit_hit(self.regions, *self.to_design(e)))
 
     def on_click(self, e):
-        pid = kit_hit(self.regions, *self.to_design(e))
+        x, y = self.to_design(e)
+        pid = kit_hit(self.regions, x, y)
+        self.drag = {"pid": pid, "x": x, "y": y, "moved": False} if pid and self.extra(pid) else None
         if pid:
             self.select(pid)
             slots = kit_piece_slots(self.app.kit, pid)
@@ -3363,8 +3571,10 @@ class KitWindow:
         i = mk(*c, outline=C_CURSOR, width=3)
         self.cv.after(140, lambda: self.cv.delete(i))
 
-    @staticmethod
-    def piece_name(pid):
+    def piece_name(self, pid):
+        ex = self.extra(pid)
+        if ex:
+            return ex.get("label") or pid
         return tr(dict((p[0], p[1]) for p in KIT_PIECES).get(pid, pid))
 
     # ---- 右側のカード
@@ -3527,6 +3737,9 @@ class KitWindow:
     def refresh(self):
         self.name_var.set(self.app.kit.get("name", ""))
         self.update_out_note()
+        self.redraw_image()
+        if self.sel and self.sel.startswith("x") and not self.extra(self.sel):
+            self.sel = "snare"
         self.select(self.sel or "snare")
 
     def close(self):
@@ -4041,6 +4254,10 @@ class App:
         v.add_radiobutton(label="English", value="en", variable=self._lang_var,
                           command=lambda: self.set_pref("lang", self._lang_var.get()))
         m.add_cascade(label=tr("設定"), menu=v)
+        w = tk.Menu(m, tearoff=0, name="window") if IS_MAC else tk.Menu(m, tearoff=0)
+        w.add_command(label=tr("メイン画面"), command=self.show_main)
+        w.add_command(label=tr("ドラムキット (サンプラー)"), command=self.open_kit_window)
+        m.add_cascade(label=tr("ウィンドウ"), menu=w)
         h = tk.Menu(m, tearoff=0)
         h.add_command(label=tr("操作方法"), command=self.show_help)
         h.add_command(label=tr("音源の準備 (インストール状況)"), command=self.show_deps)
@@ -4197,9 +4414,27 @@ class App:
 
     def open_kit_window(self):
         if self.kit_win:
+            self.kit_win.top.deiconify()
             self.kit_win.top.lift()
+            self.kit_win.top.focus_force()
             return
         self.kit_win = KitWindow(self)
+
+    def kit_new_row(self, n, name):
+        """足した部位のノートを、メイン画面の行に加える"""
+        s = self.song
+        if n not in s.rows:
+            self.push_undo()
+            s.rows.append(n)
+        if not (n in JP or n in GM) or s.row_name(n) != name:
+            s.names[n] = name
+        self.set_dirty()
+        self.redraw_all()
+
+    def show_main(self):
+        self.root.deiconify()
+        self.root.lift()
+        self.root.focus_force()
 
     def save_kit(self, path):
         """サンプルがキットと同じフォルダ (の下) にあれば相対パスで保存する"""
