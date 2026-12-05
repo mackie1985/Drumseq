@@ -828,51 +828,137 @@ class MidiIn:
 
 
 class TapTempo:
-    """タップの間隔からテンポを、1拍目 (強いタップ) の間隔から拍子を求める"""
+    """タップからテンポと拍子を求める。
+    ・全部同じ間隔で叩いた場合 … 1タップ = 4分音符。1拍目 (Shift / 強く / 別のパッド) の周期が分子、分母は4
+    ・2+2+3 のように間隔が混ざる場合 … 一番細かい単位を8分音符とみなし、分母は8。
+      間隔の並びがくり返す長さ (または1拍目の周期) が分子
+    """
     RESET = 2.5          # これ以上あいたら最初から
+    TOL = 0.2            # 間隔のずれの許容 (単位の何割まで)
 
     def __init__(self):
         self.taps = []   # (時刻, 1拍目フラグ or None, ノート番号 or None, ベロシティ or None)
+        self.groups = None
 
     def tap(self, t, strong=None, note=None, vel=None):
         if self.taps and (t - self.taps[-1][0] > self.RESET or t < self.taps[-1][0]):
             self.taps = []
         self.taps.append((t, strong, note, vel))
-        del self.taps[:-33]
+        del self.taps[:-49]
         return self.result()
 
-    def strong_flags(self):
-        flags = [x[1] for x in self.taps]
-        if any(f is not None for f in flags):
-            return [bool(f) for f in flags]
-        notes = [x[2] for x in self.taps if x[2] is not None]
-        if len(set(notes)) == 2:                   # 2つのパッド: 低い方 (キックなど) が1拍目
-            low = min(notes)
-            return [x[2] == low for x in self.taps]
-        vels = [x[3] for x in self.taps if x[3] is not None]
-        if len(vels) == len(self.taps) and vels and max(vels) - min(vels) >= 20:
-            th = (max(vels) + min(vels)) / 2.0     # 強く叩いたものが1拍目
-            return [v >= th for v in vels]
-        return [False] * len(self.taps)
+    def _unit(self, iv):
+        """すべての間隔がほぼ整数倍になる、いちばん大きい単位 u と、最小間隔を何分割したか"""
+        med = sorted(iv)[len(iv) // 2]
+        iv = [x for x in iv if 0.3 * med <= x <= 3.5 * med] or iv      # 押し損ねなどの外れ値を除く
+        m = min(iv)
+        for div in (1, 2, 3, 4):
+            u = m / div
+            if all(abs(x / u - round(x / u)) <= self.TOL for x in iv):
+                k = [max(1, int(round(x / u))) for x in iv]
+                return sum(iv) / float(sum(k)), div
+        return med, 1
+
+    def _period_from_flags(self, pos, flags):
+        idx = [p for p, f in zip(pos, flags) if f]
+        if len(idx) < 2:
+            return None
+        gaps = [b - a for a, b in zip(idx, idx[1:])]
+        cand = max(set(gaps), key=gaps.count)
+        return cand if gaps.count(cand) >= max(1, len(gaps) // 2) else None
+
+    def _period_from_vel(self, pos, vels):
+        """強弱のくり返しの長さ。いちばん強い位置が2回以上現れる最小の周期"""
+        if max(vels) - min(vels) < 15:
+            return None
+        avg = sum(vels) / float(len(vels))
+        span = pos[-1] - pos[0]
+        scores = {}
+        for L in range(2, 33):
+            if span < L:
+                break
+            best = None
+            for ph in range(L):
+                vs = [v for p, v in zip(pos, vels) if (p - pos[0]) % L == ph]
+                if len(vs) >= 2 and (pos[0] + ph) <= pos[-1] - L + 1 + L:
+                    sc = sum(vs) / len(vs) - avg
+                    best = sc if best is None else max(best, sc)
+            if best is not None:
+                scores[L] = best
+        if not scores:
+            return None
+        top = max(scores.values())
+        if top < 8:
+            return None
+        for L in sorted(scores):
+            if scores[L] >= 0.85 * top:
+                # 小節の先頭 = 一番強い位置。2回以上叩いていないと決めない
+                return L
+        return None
+
+    def _period_from_pattern(self, k):
+        """間隔の並び (例: 2,2,3,2,2,3) がくり返す最小の長さ"""
+        n = len(k)
+        for p in range(1, 9):
+            if n >= 2 * p and all(k[i] == k[i + p] for i in range(n - p)):
+                return p
+        return None
 
     def result(self):
-        """(BPM または None, 拍子の分子 または None, タップ数)"""
+        """(4分音符のBPM または None, 分子 または None, 分母 または None, タップ数)"""
+        self.groups = None
         n = len(self.taps)
         if n < 3:
-            return None, None, n
-        iv = [b[0] - a[0] for a, b in zip(self.taps, self.taps[1:])][-16:]
-        med = sorted(iv)[len(iv) // 2]
-        good = [x for x in iv if 0.6 * med <= x <= 1.6 * med] or iv
-        bpm = 60.0 / (sum(good) / len(good))
-        flags = self.strong_flags()
-        idx = [i for i, f in enumerate(flags) if f]
-        num = None
-        if len(idx) >= 3 or (len(idx) == 2 and n - 1 >= idx[1]):
-            gaps = [b - a for a, b in zip(idx, idx[1:])]
-            cand = max(set(gaps), key=gaps.count)
-            if 1 <= cand <= 16 and gaps.count(cand) >= max(1, len(gaps) // 2):
-                num = cand
-        return bpm, num, n
+            return None, None, None, n
+        times = [x[0] for x in self.taps]
+        iv = [b - a for a, b in zip(times, times[1:])]
+        u, div = self._unit(iv)
+        k = [max(1, int(round(x / u))) for x in iv]
+        if len(set(k)) > 1 and len(k) >= 4 and self._period_from_pattern(k) is None:
+            common = max(set(k), key=k.count)
+            if k.count(common) >= len(k) - 1:     # 1回だけもたついた: 均等に叩いたとみなす
+                good = [x for x, kk in zip(iv, k) if kk == common]
+                u = sum(good) / len(good)
+                k = [max(1, int(round(x / u))) for x in iv]
+        pos = [0]
+        for x in k:
+            pos.append(pos[-1] + x)
+        uniform = all(x == 1 for x in k)
+
+        # 1拍目の手がかり
+        flags = [x[1] for x in self.taps]
+        notes = [x[2] for x in self.taps]
+        vels = [x[3] for x in self.taps]
+        L = None
+        if any(f is not None for f in flags):
+            L = self._period_from_flags(pos, [bool(f) for f in flags])
+        elif all(v is not None for v in notes) and len(set(notes)) == 2:
+            low = min(notes)
+            L = self._period_from_flags(pos, [x == low for x in notes])
+        elif all(v is not None for v in vels):
+            L = self._period_from_vel(pos, vels)
+        if L is None and not uniform:
+            p = self._period_from_pattern(k)
+            if p:
+                L = sum(k[:p])
+                self.groups = k[:p]
+        if L and not uniform and self.groups is None:
+            # 1小節ぶんのまとまり方 (例 2+2+3) を表示用に
+            g, acc = [], 0
+            for x in k:
+                g.append(x)
+                acc += x
+                if acc >= L:
+                    break
+            if acc == L:
+                self.groups = g
+
+        if uniform:                     # 均等なタップ = 4分音符の拍
+            num = L if L and L <= 16 else None
+            return 60.0 / u, num, (4 if num else None), n
+        # まとまりで叩いた: 単位 = 8分音符
+        num = L if L and L <= 16 else None
+        return 30.0 / u, num, 8, n
 
 
 class MidiPlayer(threading.Thread):
@@ -1554,8 +1640,11 @@ HELP = """■ 打ち込み (グリッド)
 ■ タップテンポ
   ツールバーの「TAP」をクリック / T キー / MIDI キーボードやパッドを叩く (再生 → MIDI入力 で選択)
   3回以上タップするとテンポが決まります (2.5秒あくとやり直し)。
-  1拍目だけ Shift+クリック / Shift+T、MIDI なら1拍目だけ強く叩くか別のパッド (低い音) を叩くと、
-  2小節ぶん叩いたところで拍子 (分子) も自動で設定されます。
+  1拍目だけ Shift+クリック / Shift+T、MIDI なら1拍目を一番強く叩くか別のパッド (低い音) を叩くと、
+  2小節ぶん叩いたところで拍子も自動で設定されます。
+  変拍子: 7/8 を 2+2+3 のように「まとまりの頭」だけ叩くと、分母8の拍子として判定します
+  (1拍目の区別がなくても、間隔の並びのくり返しから分かります)。
+  全部を均等に叩いた場合は、1タップ = 4分音符として 5/4・7/4 などになります。
 
 ■ その他
   Space … 再生 / 停止   Home … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し
@@ -2251,7 +2340,7 @@ class App:
 
     # ------------------------------------------------ タップテンポ
     def do_tap(self, t, strong=None, note=None, vel=None):
-        bpm, num, n = self.tapper.tap(t, strong, note, vel)
+        bpm, num, den, n = self.tapper.tap(t, strong, note, vel)
         if n == 1:
             self.status("タップ: あと2回以上 … (1拍目は Shift+クリック / Shift+T / 強く叩く で拍子も判定)")
             self.flash_tap()
@@ -2260,19 +2349,26 @@ class App:
             self.status("タップ: %d回 …" % n)
             self.flash_tap()
             return
+        s = self.song
         bpm = clamp(bpm, 20, 400)
         bpm = round(bpm) if abs(bpm - round(bpm)) < 0.15 else round(bpm, 1)
-        if bpm != self.song.tempo:
-            self.song.tempo = float(bpm)
+        if bpm != s.tempo:
+            s.tempo = float(bpm)
             self.set_dirty()
         self.tempo_var.set("%g" % bpm)
         msg = "タップ: %g BPM (%d回)" % (bpm, n)
-        if num and num != self.song.num:
-            self.num_var.set(str(num))
-            self.on_ts()
-            msg += "  拍子を %d/%d にしました" % (num, self.song.den)
-        elif num:
-            msg += "  拍子 %d/%d" % (num, self.song.den)
+        if num:
+            nd = den or s.den
+            if (num, nd) != (s.num, s.den):
+                self.num_var.set(str(num))
+                self.den_var.set(str(nd))
+                self.on_ts()
+                msg += "  拍子を %d/%d にしました" % (num, nd)
+            else:
+                msg += "  拍子 %d/%d" % (num, nd)
+            g = self.tapper.groups
+            if g and len(g) > 1:
+                msg += " (%s)" % "+".join(str(x) for x in g)
         self.status(msg)
         self.flash_tap()
 
