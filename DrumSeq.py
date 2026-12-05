@@ -1691,7 +1691,10 @@ def setup_style(root):
     st.map("TCheckbutton", background=[("active", C_BAR)])
     st.configure("TCombobox", fieldbackground=C_FIELD, background=C_FIELD, foreground=C_TEXT, arrowcolor=C_TEXT)
     st.map("TCombobox", fieldbackground=[("readonly", C_FIELD)], foreground=[("readonly", C_TEXT)],
-           selectbackground=[("readonly", C_FIELD)], selectforeground=[("readonly", C_TEXT)])
+           selectbackground=[("readonly", C_FIELD)], selectforeground=[("readonly", C_TEXT)],
+           background=[("readonly", C_FIELD), ("active", "#2c313b"), ("pressed", "#2c313b")],
+           arrowcolor=[("disabled", C_DIM), ("readonly", C_TEXT)])
+    st.map("TSpinbox", background=[("readonly", C_FIELD), ("active", "#2c313b"), ("pressed", "#2c313b")])
     st.configure("TSpinbox", fieldbackground=C_FIELD, background=C_FIELD, foreground=C_TEXT, arrowcolor=C_TEXT)
     st.configure("Horizontal.TScale", background=C_ACC, troughcolor=C_BORDER, bordercolor=C_BAR,
                  lightcolor=C_ACC, darkcolor=C_ACC)
@@ -1859,7 +1862,7 @@ class App:
         spin(bar2, self.v_ghost, 1, 127, 4, lambda: None)
         lbl(bar2, "音源", 24)
         self.out_var = tk.StringVar()
-        self.out_combo = ttk.Combobox(bar2, textvariable=self.out_var, width=30, state="readonly",
+        self.out_combo = ttk.Combobox(bar2, textvariable=self.out_var, width=26, state="readonly",
                                       takefocus=0, font=FONT, postcommand=self.fill_out_combo)
         self.out_combo.bind("<<ComboboxSelected>>", lambda e: (self.on_out_combo(), self.grid.focus_set()))
         self.out_combo.pack(side="left")
@@ -1867,10 +1870,10 @@ class App:
         self.edit_btn.pack(side="left", padx=(6, 0))
         lbl(bar2, "GMキット", 14)
         self.kit_var = tk.StringVar()
-        combo(bar2, self.kit_var, ["%s (%d)" % k for k in KITS], 14, self.on_kit)
+        combo(bar2, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
         ttk.Button(bar2, text="－", width=3, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="right")
         ttk.Button(bar2, text="＋", width=3, command=lambda: self.zoom(1.25), takefocus=0).pack(side="right", padx=(0, 4))
-        ttk.Label(bar2, text="ズーム", style="Dim.TLabel").pack(side="right", padx=6)
+        ttk.Label(bar2, text="ズーム", style="Dim.TLabel").pack(side="right", padx=(12, 6))
 
         main = tk.Frame(r, bg=C_BG)
         main.grid(row=2, column=0, sticky="nsew")
@@ -2539,7 +2542,8 @@ class App:
     def note_box(self, n, t):
         i = self.row_index[n]
         x0 = t * self.ppx + 1
-        w = max(3, self.step() * self.ppx - 2)
+        # ドラムは「打点」なので、グリッドが粗くても横に伸ばさない (最大14px、隣と必ずすき間)
+        w = clamp(self.step() * self.ppx - 3, 3, 14 * self.S)
         p = max(2, int(4 * self.S))
         return x0, i * self.RH + p, x0 + w, (i + 1) * self.RH - p + 1
 
