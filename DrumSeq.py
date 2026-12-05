@@ -2784,7 +2784,12 @@ class App:
         lbl(g_meas, tr("小節数"), 0)
         self.meas_var = tk.StringVar()
         spin(g_meas, self.meas_var, 1, 999, 5, self.on_measures)
-        g_mode = G(newline=True)
+        # 編集ツール (左端) とズーム (右端) は、グリッドのすぐ上の段に置く
+        vb = ttk.Frame(r, padding=(int(8 * self.S), int(4 * self.S)))
+        vb.grid(row=2, column=0, sticky="ew")
+        self.viewbar = vb
+        g_mode = ttk.Frame(vb)
+        g_mode.pack(side="left")
         for icon, txt, val, tip in (("pencil", tr("鉛筆"), "pencil", tr("鉛筆: 打ち込み (P)")),
                                     ("select", tr("選択"), "select", tr("選択: 囲んで選ぶ・移動・コピー (S)"))):
             rb = ttk.Radiobutton(g_mode, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
@@ -2793,7 +2798,7 @@ class App:
                 rb.config(image=self.icons[icon], compound="image", width=0)
             rb.pack(side="left", padx=(0, 2))
             Tooltip(rb, tip)
-        g_grid = G()
+        g_grid = G(newline=True)
         lbl(g_grid, tr("グリッド"), 0)
         self.grid_var = tk.StringVar(value="1/16")
         combo(g_grid, self.grid_var, [g[0] for g in GRIDS], 8, self.on_grid)
@@ -2814,7 +2819,8 @@ class App:
         spin(g_vel, self.v_acc, 1, 127, 4, lambda: None)
         lbl(g_vel, GHOST_KEY, 10)
         spin(g_vel, self.v_ghost, 1, 127, 4, lambda: None)
-        g_zoom = G()
+        g_zoom = ttk.Frame(vb)
+        g_zoom.pack(side="right")
         ttk.Label(g_zoom, text=tr("ズーム"), style="Dim.TLabel").pack(side="left", padx=(0, 6))
         ttk.Button(g_zoom, text="+", width=2, command=lambda: self.zoom(1.25), takefocus=0).pack(side="left", padx=(0, 3))
         ttk.Button(g_zoom, text="−", width=2, command=lambda: self.zoom(1 / 1.25), takefocus=0).pack(side="left")
@@ -2833,8 +2839,8 @@ class App:
         self.kit_var = tk.StringVar()
         combo(g_kit, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
         main = tk.Frame(r, bg=C_BG)
-        main.grid(row=2, column=0, sticky="nsew")
-        r.rowconfigure(2, weight=1)
+        main.grid(row=3, column=0, sticky="nsew")
+        r.rowconfigure(3, weight=1)
         r.columnconfigure(0, weight=1)
         mk = lambda **kw: tk.Canvas(main, **dict(dict(bg=C_BG, highlightthickness=0, bd=0), **kw))
         self.corner = mk(width=self.HW, height=self.RUL, bg=C_PANEL)
@@ -2861,7 +2867,7 @@ class App:
                                 fill=C_DIM, font=FONT)
 
         sb = ttk.Frame(r, style="Menu.TFrame", padding=(12, 4))
-        sb.grid(row=3, column=0, sticky="ew")
+        sb.grid(row=4, column=0, sticky="ew")
         self.status_var = tk.StringVar()
         self.out_status = tk.StringVar()
         ttk.Label(sb, textvariable=self.status_var, style="Status.TLabel").pack(side="left")
