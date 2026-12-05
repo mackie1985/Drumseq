@@ -85,6 +85,18 @@ print('wav', os.path.getsize(td + '/a.wav'), 'err', app.export_err)
 app.dirty = False
 filedialog.NEXT[:] = [td + '/a.dseq']; app.open_file(); print('reopened notes', sum(len(d) for d in app.song.notes.values()))
 filedialog.NEXT[:] = [td + '/a.mid']; app.import_mid(); print('imported notes', sum(len(d) for d in app.song.notes.values()))
-app.new(); app.vst_dialog(); app.open_vst_editor()
+app.new()
+app.open_kit_window(); kw = app.kit_win
+for pid in ("hihat", "ride", "kick", "perc"):
+    kw.select(pid)
+kw.set_param(38, "vol", -3); kw.set_param(38, "pan", 20); kw.set_param(38, "tune", 1)
+kw.flash(38)
+import DrumSeq as _D
+_ans = iter(["タム 4", 60])
+_D.simpledialog.askstring = lambda *a, **k: next(_ans)
+_D.simpledialog.askinteger = lambda *a, **k: next(_ans)
+kw.add_piece("tom", 450, 150)
+assert _D.kit_hit(kw.regions, 450, 150) == "x1" and 60 in app.song.rows
+kw.scroll(1); kw.close()
 print('messageboxes', messagebox.LOG)
 app.quit(); print('ALL UI PATHS OK')

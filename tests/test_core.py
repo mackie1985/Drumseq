@@ -71,6 +71,39 @@ def test_synth_render():
         assert len(D.SynthKit.sample(n, 48000)) > 100
 
 
+
+def test_sampler():
+    """WAV を読んで部位に割り当て、音量・パン・音程・ハイハットのチョークが効くこと"""
+    import tempfile
+    import wave
+    import numpy as np
+    sr = 44100
+    t = np.arange(int(sr * 0.2)) / sr
+    sig = np.sin(2 * np.pi * 300 * t) * np.exp(-t * 12) * 0.7
+    p = os.path.join(tempfile.mkdtemp(), "s.wav")
+    with wave.open(p, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((sig * 32767).astype("<i2").tobytes())
+    x, r = D.read_wav(p)
+    assert x.shape == (len(sig), 2) and r == sr
+    kit = {"name": "t", "slots": {"38": {"file": p, "vol": 0, "pan": -100, "tune": 0},
+                                  "46": {"file": p, "vol": 0, "pan": 0, "tune": 12}}, "extra": {}}
+    sk = D.SampleKit(48000, kit)
+    assert len(sk.smp[38]) == int(len(sig) * 48000 / sr)
+    assert abs(len(sk.smp[46]) - len(sk.smp[38]) / 2) <= 2          # 1オクターブ上 = 半分の長さ
+    out = sk.render([(0, bytes([0x99, 38, 127]))], 1024)
+    assert out[:, 0].max() > 0.3 and abs(out[:, 1]).max() == 0     # 左いっぱい
+    sk.reset()
+    sk.render([(0, bytes([0x99, 46, 127]))], 256)
+    sk.render([(0, bytes([0x99, 42, 100]))], 4096)
+    assert all(v[4] != 46 for v in sk.voices)                        # クローズでオープンが止まる
+    out = sk.render([(0, bytes([0x99, 49, 100]))], 512)              # 割り当てのない音は内蔵音源
+    assert abs(out).max() > 0
+    assert D.kit_hit(D.render_kit(300, "#202020")[1], 300, 292) == "kick"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
