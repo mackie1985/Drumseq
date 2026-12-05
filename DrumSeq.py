@@ -3685,7 +3685,7 @@ class App:
 
     def toggle_rec(self):
         if self.rec:
-            self.stop()
+            self.stop_here()
             return
         if not self.midi_in.key:
             messagebox.showinfo(APP, tr("先に「再生 → MIDI入力」で MIDI 入力 (パッド) を選んでください"))
@@ -5403,9 +5403,23 @@ class App:
 
     def toggle_play(self):
         if self.is_playing():
-            self.stop()
+            self.stop_here()
         else:
             self.play()
+
+    def stop_here(self):
+        """止めた位置にカーソルを残す (次の再生はそこから。頭に戻すのは Enter / Home)"""
+        t = self.current_tick() if self.is_playing() else None
+        self.stop()
+        if t is None:
+            return
+        s = self.song
+        st = self.step()
+        bs = s.bar_start(s.bar_at(int(t)))
+        self.start_tick = int(clamp(bs + int((t - bs) // st) * st, 0, max(0, s.total() - 1)))
+        self.focus_changed()
+        self.draw_overlays()
+        self.draw_ruler()
 
     def play(self):
         if self.out[0] == "none":
