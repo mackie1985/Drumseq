@@ -70,6 +70,9 @@ jobs:
       - name: テスト
         run: python tests/test_core.py
 
+      - name: 同梱ライブラリのライセンス一覧を作る
+        run: python tools/make_notices.py THIRD_PARTY_NOTICES.txt
+
       - name: ビルド
         shell: bash
         run: |
@@ -80,6 +83,7 @@ jobs:
           esac
           pyinstaller --noconfirm --clean --onefile --windowed --name Tsucchi \
             --add-data "assets/icon.png:assets" \
+            --add-data "LICENSE.txt:." --add-data "THIRD_PARTY_NOTICES.txt:." \
             $EXTRA \
             DrumSeq.py
 
@@ -89,18 +93,21 @@ jobs:
         run: |
           mkdir out
           cp dist/Tsucchi.exe out/
-          cp README.md out/
+          cp README.md LICENSE.txt THIRD_PARTY_NOTICES.txt out/
           cd out && 7z a ../Tsucchi-Windows.zip .
 
       - name: パッケージ (macOS)
         if: runner.os == 'macOS'
         run: |
-          ditto -c -k --keepParent dist/Tsucchi.app Tsucchi-${{ matrix.name }}.zip
+          mkdir -p out/Tsucchi
+          ditto dist/Tsucchi.app out/Tsucchi/Tsucchi.app
+          cp README.md LICENSE.txt THIRD_PARTY_NOTICES.txt out/Tsucchi/
+          ditto -c -k --keepParent out/Tsucchi Tsucchi-${{ matrix.name }}.zip
 
       - name: パッケージ (Linux)
         if: runner.os == 'Linux'
         run: |
-          mkdir out && cp dist/Tsucchi README.md assets/icon.png out/
+          mkdir out && cp dist/Tsucchi README.md LICENSE.txt THIRD_PARTY_NOTICES.txt assets/icon.png out/
           chmod +x out/Tsucchi
           tar -czf Tsucchi-Linux.tar.gz -C out .
 
