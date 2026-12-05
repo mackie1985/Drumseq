@@ -164,12 +164,37 @@ class Song:
         self.outmap = {}         # 行 -> 実際に送るノート番号 (ドラムマップ)。無ければ行の番号そのまま
         self.names = {}          # 行 -> 表示名 (自分で付けた名前)
         self.map_name = "GM (標準)"
+        self.grouping = []       # 拍のまとまり (例 [3,3,2])。空なら均等な拍
 
     def tpm(self):
         return PPQ * 4 * self.num // self.den
 
     def total(self):
         return self.tpm() * self.measures
+
+    UNITS = (PPQ * 2, PPQ, PPQ // 2, PPQ // 4, PPQ // 8)    # 2分 4分 8分 16分 32分
+
+    def group_unit(self, g=None):
+        """まとまり g の1単位の tick。1小節にきっちり収まらなければ None"""
+        g = self.grouping if g is None else g
+        if not g or self.tpm() % sum(g):
+            return None
+        u = self.tpm() // sum(g)
+        return u if u in self.UNITS else None
+
+    def beat_ticks(self):
+        """1小節の中の拍の頭 (tick)。まとまりが設定されていればその区切り"""
+        tpm = self.tpm()
+        g = self.grouping
+        u = self.group_unit()
+        if u:
+            acc, out = 0, []
+            for x in g:
+                out.append(acc * u)
+                acc += x
+            return out
+        beat = PPQ * 4 // self.den
+        return list(range(0, tpm, beat))
 
     def snapshot(self):
         return (copy.deepcopy(self.notes), self.measures, list(self.rows), dict(self.outmap), dict(self.names),
@@ -272,6 +297,8 @@ class Song:
         if self.vst:
             j["vst"] = self.vst
         j["drummap"] = self.map_json()
+        if self.grouping:
+            j["grouping"] = self.grouping
         return j
 
     @classmethod
@@ -286,6 +313,7 @@ class Song:
         s.swing_unit = int(j.get("swing_unit", 16))
         s.mute = set(int(x) for x in j.get("mute", []))
         s.vst = j.get("vst")
+        s.grouping = [int(x) for x in j.get("grouping", [])]
         dm = j.get("drummap")
         if dm:
             s.map_name = dm.get("name", s.map_name)
@@ -839,6 +867,7 @@ class TapTempo:
     def __init__(self):
         self.taps = []   # (時刻, 1拍目フラグ or None, ノート番号 or None, ベロシティ or None)
         self.groups = None
+        self.unit_name = ""
 
     def tap(self, t, strong=None, note=None, vel=None):
         if self.taps and (t - self.taps[-1][0] > self.RESET or t < self.taps[-1][0]):
@@ -924,6 +953,7 @@ class TapTempo:
     def result(self):
         """(4分音符のBPM または None, 分子 または None, 分母 または None, タップ数)"""
         self.groups = None
+        self.unit_name = ""
         n = len(self.taps)
         if n < 3:
             return None, None, None, n
@@ -1006,11 +1036,26 @@ class TapTempo:
         if uniform:                     # 均等なタップ = 4分音符の拍
             num = L if L and L <= 16 else None
             return 60.0 / u, num, (4 if num else None), n
-        # まとまりで叩いた: 単位 = 8分音符
-        num = L if L and L <= 16 else None
-        if num == 8 and self.groups and sorted(self.groups) == [2, 3, 3]:
-            return 30.0 / u, 4, 4, n      # 3+3+2 は 4/4 のノリとして扱う
-        return 30.0 / u, num, 8, n
+        # まとまりで叩いた: 一番細かい単位を8分音符とみなす。
+        # ただしそれだとテンポが速すぎる (200超) ときは16分音符とみなす (16分の 3+3+2 など)
+        if 30.0 / u <= 200:
+            self.unit_name = "8分"
+            num = L if L and L <= 16 else None
+            if num == 8 and self.groups and sorted(self.groups) == [2, 3, 3]:
+                return 30.0 / u, 4, 4, n      # 8分の 3+3+2 は 4/4 のノリとして扱う
+            return 30.0 / u, num, 8, n
+        self.unit_name = "16分"
+        num, den = None, 16
+        if L:
+            if L % 4 == 0:
+                num, den = L // 4, 4          # 16分8つ (3+3+2) = 2/4
+            elif L % 2 == 0:
+                num, den = L // 2, 8
+            else:
+                num, den = L, 16
+            if num > 16:
+                num = None
+        return 15.0 / u, num, (den if num else None), n
 
 
 class MidiPlayer(threading.Thread):
@@ -1671,6 +1716,19 @@ HELP = """■ 打ち込み (グリッド)
   右クリック / ドラッグ … 消す
   ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)
 
+■ 編集モード (ツールバー左 / P・S・E キー)
+  鉛筆 (P) … 上の通り打ち込み
+  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除
+             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱
+             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け
+             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート
+  消しゴム (E) … クリック/ドラッグで消す
+
+■ 拍のまとまり (ツールバーの「まとまり」)
+  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。
+  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。
+  タップで「まとまり」を判定したときは自動で設定されます。
+
 ■ ベロシティ (下のレーン)
   左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。
 
@@ -1772,6 +1830,11 @@ class App:
         self.clip = None
         self.note_items = {}
         self.drag = None
+        self.selnotes = set()        # 選択モードで選んだノート {(行, tick)}
+        self.note_clip = None        # ノート単位のコピー
+        self.clip_kind = None        # 最後にコピーしたもの "notes" / "measures"
+        self.paste_tick = None       # 選択モードでクリックした貼り付け位置
+        self.sdrag = None
         self.r_anchor, self.r_moved = None, False
         self.l_last = (0, 0)
         self._poll_id = None
@@ -1795,6 +1858,7 @@ class App:
         self.follow = tk.BooleanVar(value=True)
         self.swing_export = tk.BooleanVar(value=True)
         self.map_export = tk.BooleanVar(value=True)
+        self.mode = tk.StringVar(value="pencil")
         self.wheel_mode = tk.StringVar(value=self.cfg.get("wheel", "v"))
 
         setup_style(root)
@@ -1879,6 +1943,14 @@ class App:
         ttk.Label(bar1, text="/").pack(side="left", padx=3)
         self.den_var = tk.StringVar()
         combo(bar1, self.den_var, [str(d) for d in DENS], 3, self.on_ts)
+        lbl(bar1, "まとまり", 10)
+        self.group_var = tk.StringVar()
+        gc = ttk.Combobox(bar1, textvariable=self.group_var, width=9, font=FONT, takefocus=0,
+                          values=["", "3+3+2", "2+2+3", "3+2+2", "2+3+2", "3+3+2+2", "3+3+3+3+2+2", "3+2", "2+3"])
+        gc.bind("<<ComboboxSelected>>", lambda e: (self.on_grouping(), self.grid.focus_set()))
+        gc.bind("<Return>", lambda e: (self.on_grouping(), self.grid.focus_set()))
+        gc.bind("<FocusOut>", lambda e: self.on_grouping())
+        gc.pack(side="left")
         lbl(bar1, "小節数")
         self.meas_var = tk.StringVar()
         spin(bar1, self.meas_var, 1, 999, 5, self.on_measures)
@@ -1894,7 +1966,10 @@ class App:
         self.swu_var = tk.StringVar(value="16分")
         combo(bar1, self.swu_var, ["8分", "16分"], 5, self.on_swing)
 
-        lbl(bar2, "ベロシティ  通常", 0)
+        for txt, val in (("鉛筆 P", "pencil"), ("選択 S", "select"), ("消しゴム E", "erase")):
+            ttk.Radiobutton(bar2, text=txt, value=val, variable=self.mode, style="Loop.Toolbutton",
+                            takefocus=0, command=self.on_mode).pack(side="left", padx=(0, 2))
+        lbl(bar2, "ベロシティ  通常", 16)
         spin(bar2, self.v_norm, 1, 127, 4, lambda: None)
         lbl(bar2, "Shift", 10)
         spin(bar2, self.v_acc, 1, 127, 4, lambda: None)
@@ -1973,14 +2048,18 @@ class App:
             c.bind("<Button-4>", lambda e: self.on_wheel(e, 1))
             c.bind("<Button-5>", lambda e: self.on_wheel(e, -1))
 
-        keys = {"<space>": self.toggle_play, "<Home>": self.to_start, "<Delete>": self.clear_sel,
-                "<BackSpace>": self.clear_sel, "<Escape>": self.clear_selection,
+        keys = {"<space>": self.toggle_play, "<Home>": self.to_start, "<Delete>": self.delete_any,
+                "<BackSpace>": self.delete_any, "<Escape>": self.escape,
+                "<KeyPress-p>": lambda: self.set_mode("pencil"), "<KeyPress-s>": lambda: self.set_mode("select"),
+                "<KeyPress-e>": lambda: self.set_mode("erase"),
+                "<Left>": lambda: self.nudge(-1), "<Right>": lambda: self.nudge(1),
+                "<Up>": lambda: self.vel_sel(5), "<Down>": lambda: self.vel_sel(-5),
                 "<KeyPress-t>": lambda: self.do_tap(time.perf_counter(), strong=False),
                 "<KeyPress-T>": lambda: self.do_tap(time.perf_counter(), strong=True),
                 "<KeyPress-j>": lambda: self.do_tap(time.perf_counter(), strong=True),
                 "<KeyPress-f>": lambda: self.do_tap(time.perf_counter(), strong=False)}
-        mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_sel, "x": self.cut_sel,
-                "v": self.paste, "d": self.duplicate, "a": self.select_all, "s": self.save,
+        mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_any, "x": self.cut_any,
+                "v": self.paste_any, "d": self.dup_any, "a": self.select_all_any, "s": self.save,
                 "o": self.open_file, "n": self.new, "e": self.export_mid}
         for k, fn in keys.items():
             r.bind_all(k, self._key(fn))
@@ -2026,14 +2105,15 @@ class App:
         e.add_command(label="元に戻す", accelerator=MODL + "Z", command=self.undo)
         e.add_command(label="やり直し", accelerator=MODL + "Y", command=self.redo)
         e.add_separator()
-        e.add_command(label="コピー", accelerator=MODL + "C", command=self.copy_sel)
-        e.add_command(label="切り取り", accelerator=MODL + "X", command=self.cut_sel)
-        e.add_command(label="貼り付け (上書き)", accelerator=MODL + "V", command=self.paste)
-        e.add_command(label="直後に複製", accelerator=MODL + "D", command=self.duplicate)
-        e.add_command(label="選択範囲を消去", accelerator="Delete", command=self.clear_sel)
+        e.add_command(label="コピー", accelerator=MODL + "C", command=self.copy_any)
+        e.add_command(label="切り取り", accelerator=MODL + "X", command=self.cut_any)
+        e.add_command(label="貼り付け (上書き)", accelerator=MODL + "V", command=self.paste_any)
+        e.add_command(label="直後に複製", accelerator=MODL + "D", command=self.dup_any)
+        e.add_command(label="選択範囲を消去", accelerator="Delete", command=self.delete_any)
         e.add_separator()
-        e.add_command(label="全小節を選択", accelerator=MODL + "A", command=self.select_all)
-        e.add_command(label="選択を解除", accelerator="Esc", command=self.clear_selection)
+        e.add_command(label="全部選択 (選択モード: 全ノート / それ以外: 全小節)", accelerator=MODL + "A",
+                      command=self.select_all_any)
+        e.add_command(label="選択を解除", accelerator="Esc", command=self.escape)
         e.add_separator()
         e.add_command(label="小節を挿入…", command=self.insert_measures)
         e.add_command(label="選択した小節を削除 (詰める)", command=self.delete_measures)
@@ -2098,6 +2178,7 @@ class App:
         self.swing_var.set(s.swing)
         self.swing_lbl.config(text="%d%%" % s.swing)
         self.swu_var.set("8分" if s.swing_unit == 8 else "16分")
+        self.group_var.set("+".join(map(str, s.grouping)))
         self.update_loop_label()
 
     # ------------------------------------------------ 音源
@@ -2429,7 +2510,12 @@ class App:
                 msg += "  拍子 %d/%d" % (num, nd)
             g = self.tapper.groups
             if g and len(g) > 1:
-                msg += " (%s)" % "+".join(str(x) for x in g)
+                msg += " (%sで %s)" % (self.tapper.unit_name, "+".join(str(x) for x in g))
+                if s.group_unit(g) and g != s.grouping:      # グリッドの拍の線もまとまりに合わせる
+                    s.grouping = list(g)
+                    self.group_var.set("+".join(map(str, g)))
+                    self.set_dirty()
+                    self.redraw_all()
         self.status(msg)
         self.flash_tap()
 
@@ -2555,19 +2641,23 @@ class App:
         g = self.grid
         g.delete("all")
         g.config(scrollregion=(0, 0, W, H))
-        for b in range(tot // beat + 1):
-            x0 = b * beat * ppx
-            if x0 >= W:
-                break
-            g.create_rectangle(x0, 0, min(W, x0 + beat * ppx), H, width=0, tags="bg",
-                               fill=C_BEAT_A if (b % s.num) % 2 == 0 else C_BEAT_B)
+        bt = s.beat_ticks()                     # 拍 (まとまり) の頭
+        beats = []
+        for m in range(s.measures):
+            beats += [m * tpm + b for b in bt]
+        beats.append(tot)
+        for i, (b0, b1) in enumerate(zip(beats, beats[1:])):
+            g.create_rectangle(b0 * ppx, 0, b1 * ppx, H, width=0, tags="bg",
+                               fill=C_BEAT_A if (i % len(bt)) % 2 == 0 else C_BEAT_B)
         st = self.step()
-        for t in sorted(set(range(0, tot + 1, st)) | set(range(0, tot + 1, beat))):
-            col = C_MEAS if t % tpm == 0 else C_BEAT if t % beat == 0 else C_STEP
+        bset = set(beats)
+        for t in sorted(set(range(0, tot + 1, st)) | bset):
+            col = C_MEAS if t % tpm == 0 else C_BEAT if t in bset else C_STEP
             g.create_line(t * ppx, 0, t * ppx, H, fill=col, tags="lines")
         for i in range(len(s.rows) + 1):
             g.create_line(0, i * RH, W, i * RH, fill="#262a32", tags="lines")
         self.note_items = {}
+        self.selnotes = {k for k in self.selnotes if k[1] in s.notes.get(k[0], {})}
         for n, d in s.notes.items():
             if n in self.row_index:
                 for t in d:
@@ -2597,6 +2687,10 @@ class App:
             return
         v = d[t]
         col = blend(C_BG, ncolor(n), 0.3 + 0.7 * v / 127)
+        if key in self.selnotes:
+            self.note_items[key] = self.grid.create_rectangle(*self.note_box(n, t), fill=blend(col, "#ffffff", .35),
+                                                              outline="#ffffff", width=2, tags="note")
+            return
         edge = "#ffffff" if v >= 120 else col
         self.note_items[key] = self.grid.create_rectangle(*self.note_box(n, t), fill=col, outline=edge, tags="note")
 
@@ -2617,6 +2711,10 @@ class App:
                 g.tag_raise("selarea", "selrow")
         x = self.start_tick * self.ppx
         g.create_line(x, 0, x, H, fill=C_CURSOR, dash=(4, 3), tags="cursor")
+        g.delete("pastepos")
+        if self.paste_tick is not None and self.mode.get() == "select":
+            x = self.paste_tick * self.ppx
+            g.create_line(x, 0, x, H, fill=C_ACC, width=2, dash=(2, 2), tags="pastepos")
 
     def draw_header(self):
         h, s, RH, HW = self.header, self.song, self.RH, self.HW
@@ -2659,9 +2757,9 @@ class App:
                 r.create_text(x + 6, self.RUL / 2, anchor="w", text=str(mi + 1),
                               fill="#ffd2ad" if insel else C_TEXT, font=FONTB)
             if mi < s.measures:
-                for b in range(1, -(-tpm // beat)):
-                    bx = x + b * beat * ppx
-                    r.create_line(bx, self.RUL * 0.7, bx, self.RUL, fill=C_BEAT)
+                for b in s.beat_ticks()[1:]:
+                    bx = x + b * ppx
+                    r.create_line(bx, self.RUL * 0.6, bx, self.RUL, fill=C_BEAT)
         x = self.start_tick * ppx
         k = 6 * self.S
         r.create_polygon(x - k, 0, x + k, 0, x, k * 1.4, fill=C_CURSOR, outline="")
@@ -2768,6 +2866,11 @@ class App:
 
     def g_press(self, e, btn):
         self.grid.focus_set()
+        m = self.mode.get()
+        if m == "select":
+            return self.s_press(e) if btn == 1 else self.s_menu(e)
+        if m == "erase":
+            btn = 3
         p = self.g_pos(e)
         if not p:
             return
@@ -2790,6 +2893,8 @@ class App:
         self.apply_cell(i, cell)
 
     def g_drag(self, e):
+        if self.sdrag:
+            return self.s_drag(e)
         if not self.drag:
             return
         p = self.g_pos(e)
@@ -2798,7 +2903,304 @@ class App:
         self.g_hover(e)
 
     def g_release(self, e):
+        if self.sdrag:
+            return self.s_release(e)
         self.drag = None
+
+    # ------------------------------------------------ 編集モード / 選択モード
+    def on_mode(self):
+        m = self.mode.get()
+        cur = {"pencil": "pencil", "select": "arrow", "erase": "X_cursor"}[m]
+        try:
+            self.grid.config(cursor=cur)
+        except Exception:
+            self.grid.config(cursor="")
+        if m != "select" and self.selnotes:
+            self.set_selnotes(set())
+        self.draw_overlays()
+        self.status({"pencil": "鉛筆: クリック/ドラッグで置く (置いてある所から始めると消す)。右クリックで消す",
+                     "select": "選択: ドラッグで囲んで選ぶ / Shift+クリックで追加 / 選んだノートをドラッグで移動。"
+                               "空いた所をクリックした位置に貼り付け",
+                     "erase": "消しゴム: クリック/ドラッグで消す"}[m])
+
+    def set_mode(self, m):
+        self.mode.set(m)
+        self.on_mode()
+
+    def set_selnotes(self, new):
+        old = self.selnotes
+        self.selnotes = set(new)
+        for k in old ^ self.selnotes:
+            if k[1] in self.song.notes.get(k[0], {}):
+                self.draw_note(*k)
+        if self.selnotes:
+            self.status("%d音を選択中  (%sC コピー / %sV 貼り付け / %sD 複製 / Delete 削除 / ←→ 移動 / ↑↓ 強弱)"
+                        % (len(self.selnotes), MODL, MODL, MODL))
+
+    def hit_note(self, e):
+        p = self.g_pos(e)
+        if not p:
+            return None
+        n = self.song.rows[p[0]]
+        x = self.grid.canvasx(e.x)
+        for t in self.song.notes.get(n, {}):
+            x0, _, x1, _ = self.note_box(n, t)
+            if x0 - 2 <= x <= x1 + 2:
+                return (n, t)
+        return None
+
+    def s_press(self, e):
+        x, y = self.grid.canvasx(e.x), self.grid.canvasy(e.y)
+        hit = self.hit_note(e)
+        shift = e.state & 0x1
+        if hit:
+            if shift:
+                self.set_selnotes(self.selnotes ^ {hit})
+                self.sdrag = None
+                return
+            if hit not in self.selnotes:
+                self.set_selnotes({hit})
+            if hit[0] != self.sel_row:
+                self.sel_row = hit[0]
+                self.draw_overlays()
+                self.draw_header()
+                self.draw_lane()
+                self.draw_lanelbl()
+            self.preview(hit[0], self.song.notes[hit[0]][hit[1]])
+            self.sdrag = {"kind": "move", "x0": x, "y0": y, "dt": 0, "dr": 0, "px": 0, "py": 0}
+        else:
+            p = self.g_pos(e)
+            self.sdrag = {"kind": "band", "x0": x, "y0": y, "base": set(self.selnotes) if shift else set(),
+                          "cell": p[1] if p else None, "moved": False}
+            if not shift:
+                self.set_selnotes(set())
+
+    def s_drag(self, e):
+        d = self.sdrag
+        x, y = self.grid.canvasx(e.x), self.grid.canvasy(e.y)
+        g, s = self.grid, self.song
+        if d["kind"] == "band":
+            if abs(x - d["x0"]) + abs(y - d["y0"]) > 4:
+                d["moved"] = True
+            g.delete("band")
+            g.create_rectangle(d["x0"], d["y0"], x, y, outline=C_ACC, dash=(3, 2), tags="band")
+            t0, t1 = sorted((d["x0"] / self.ppx, x / self.ppx))
+            r0, r1 = sorted((int(d["y0"] // self.RH), int(y // self.RH)))
+            inside = set()
+            for i in range(max(0, r0), min(len(s.rows) - 1, r1) + 1):
+                n = s.rows[i]
+                for t in s.notes.get(n, {}):
+                    bx0, _, bx1, _ = self.note_box(n, t)
+                    if bx1 / self.ppx >= t0 and bx0 / self.ppx <= t1:
+                        inside.add((n, t))
+            self.set_selnotes(d["base"] | inside)
+            return
+        st = self.step()
+        dt = int(round((x - d["x0"]) / self.ppx / st)) * st
+        dr = int(round((y - d["y0"]) / self.RH))
+        idx = [self.row_index[n] for n, _ in self.selnotes if n in self.row_index]
+        ts = [t for _, t in self.selnotes]
+        if not idx:
+            return
+        dr = clamp(dr, -min(idx), len(s.rows) - 1 - max(idx))
+        dt = clamp(dt, -min(ts), s.total() - 1 - max(ts))
+        px, py = dt * self.ppx, dr * self.RH
+        for k in self.selnotes:
+            it = self.note_items.get(k)
+            if it:
+                g.move(it, px - d["px"], py - d["py"])
+        d.update(dt=dt, dr=dr, px=px, py=py)
+        tpm, beat = s.tpm(), PPQ * 4 // s.den
+        self.status("移動: %+d 拍 %+d tick / %+d 行" % (dt // beat, dt % beat if dt >= 0 else -((-dt) % beat), dr))
+
+    def s_release(self, e):
+        d, self.sdrag = self.sdrag, None
+        if d["kind"] == "band":
+            self.grid.delete("band")
+            if not d["moved"] and d["cell"] is not None:     # 空いた所をクリック = 貼り付け位置
+                self.paste_tick = d["cell"]
+                self.draw_overlays()
+                if self.note_clip:
+                    self.status("貼り付け位置を決めました。%sV で貼り付け" % MODL)
+                return
+            self.set_selnotes(self.selnotes)
+            return
+        if not (d["dt"] or d["dr"]):
+            return
+        s = self.song
+        self.push_undo()
+        moved = [(n, t, s.notes[n][t]) for n, t in self.selnotes if t in s.notes.get(n, {})]
+        for n, t, v in moved:
+            del s.notes[n][t]
+        new = set()
+        for n, t, v in moved:
+            nn = s.rows[self.row_index[n] + d["dr"]] if n in self.row_index else n
+            s.put(nn, t + d["dt"], v)
+            new.add((nn, t + d["dt"]))
+        self.selnotes = new
+        self.redraw_all()
+        self.set_selnotes(new)
+
+    def s_menu(self, e):
+        hit = self.hit_note(e)
+        if hit and hit not in self.selnotes:
+            self.set_selnotes({hit})
+        p = self.g_pos(e)
+        if p and not hit:
+            self.paste_tick = p[1]
+            self.draw_overlays()
+        m = tk.Menu(self.root, tearoff=0)
+        on = "normal" if self.selnotes else "disabled"
+        m.add_command(label="コピー", accelerator=MODL + "C", command=self.copy_notes, state=on)
+        m.add_command(label="切り取り", accelerator=MODL + "X", command=self.cut_any, state=on)
+        m.add_command(label="ここに貼り付け", accelerator=MODL + "V", command=self.paste_notes,
+                      state="normal" if self.note_clip else "disabled")
+        m.add_command(label="直後に複製", accelerator=MODL + "D", command=self.dup_notes, state=on)
+        m.add_command(label="削除", accelerator="Delete", command=self.delete_notes, state=on)
+        m.add_separator()
+        m.add_command(label="ベロシティを一括で増減…", command=self.scale_vel, state=on)
+        m.add_command(label="ベロシティをばらつかせる…", command=self.humanize, state=on)
+        m.tk_popup(e.x_root, e.y_root)
+
+    def sel_span(self, keys):
+        """選んだノートの先頭 (グリッドに合わせる) と、拍単位に切り上げた長さ"""
+        st, beat = self.step(), PPQ * 4 // self.song.den
+        ts = [t for _, t in keys]
+        base = min(ts) // st * st
+        span = -(-(max(ts) - base + 1) // beat) * beat
+        return base, span
+
+    def copy_notes(self):
+        if not self.selnotes:
+            return
+        s = self.song
+        base, span = self.sel_span(self.selnotes)
+        self.note_clip = (span, [(n, t - base, s.notes[n][t]) for n, t in sorted(self.selnotes)
+                                 if t in s.notes.get(n, {})])
+        self.clip_kind = "notes"
+        self.paste_tick = base + span          # 何もしなければ直後に貼る。空いた所をクリックすればそこへ
+        self.draw_overlays()
+        self.status("%d音をコピーしました (貼り付けは空いた所をクリックしてから %sV)" % (len(self.note_clip[1]), MODL))
+
+    def paste_notes(self, dest=None):
+        if not self.note_clip:
+            self.status("ノートがコピーされていません")
+            return
+        s = self.song
+        span, items = self.note_clip
+        if dest is None:
+            dest = self.paste_tick if self.paste_tick is not None else self.start_tick
+        self.push_undo()
+        new = set()
+        for n, t, v in items:
+            s.put(n, dest + t, v)
+            new.add((n, dest + t))
+        tpm = s.tpm()
+        need = -(-(dest + span) // tpm)
+        if need > s.measures:
+            s.measures = need
+            self.meas_var.set(str(need))
+        self.paste_tick = dest + span           # 続けて貼ると後ろにつながる
+        if self.mode.get() != "select":
+            self.mode.set("select")
+            self.on_mode()
+        self.selnotes = new
+        self.redraw_all()
+        self.set_selnotes(new)
+
+    def dup_notes(self):
+        if not self.selnotes:
+            return
+        base, span = self.sel_span(self.selnotes)
+        self.copy_notes()
+        self.paste_notes(base + span)
+
+    def delete_notes(self):
+        if not self.selnotes:
+            return
+        self.push_undo()
+        for n, t in self.selnotes:
+            self.song.notes.get(n, {}).pop(t, None)
+        self.selnotes = set()
+        self.redraw_all()
+
+    def nudge(self, d):
+        if not self.selnotes:
+            return
+        s, dt = self.song, d * self.step()
+        ts = [t for _, t in self.selnotes]
+        if min(ts) + dt < 0 or max(ts) + dt >= s.total():
+            return
+        self.push_undo()
+        moved = [(n, t, s.notes[n][t]) for n, t in self.selnotes]
+        for n, t, v in moved:
+            del s.notes[n][t]
+        for n, t, v in moved:
+            s.put(n, t + dt, v)
+        self.selnotes = {(n, t + dt) for n, t, v in moved}
+        self.redraw_all()
+
+    def vel_sel(self, d):
+        if not self.selnotes:
+            return
+        self.push_undo()
+        for n, t in self.selnotes:
+            dd = self.song.notes[n]
+            dd[t] = clamp(dd[t] + d, 1, 127)
+            self.draw_note(n, t)
+        self.draw_lane()
+        vs = [self.song.notes[n][t] for n, t in self.selnotes]
+        self.status("ベロシティ %d〜%d" % (min(vs), max(vs)))
+
+    # 選択モードのノート選択と、ルーラーの小節選択を状況で使い分ける
+    def copy_any(self):
+        if self.selnotes:
+            self.copy_notes()
+        else:
+            self.copy_sel()
+            if self.sel:
+                self.clip_kind = "measures"
+
+    def cut_any(self):
+        if self.selnotes:
+            self.copy_notes()
+            self.delete_notes()
+        else:
+            self.cut_sel()
+            if self.sel:
+                self.clip_kind = "measures"
+
+    def paste_any(self):
+        if self.clip_kind == "notes" and self.note_clip:
+            self.paste_notes()
+        else:
+            self.paste()
+
+    def dup_any(self):
+        if self.selnotes:
+            self.dup_notes()
+        else:
+            self.duplicate()
+
+    def delete_any(self):
+        if self.selnotes:
+            self.delete_notes()
+        else:
+            self.clear_sel()
+
+    def select_all_any(self):
+        if self.mode.get() == "select":
+            self.set_selnotes({(n, t) for n, d in self.song.notes.items() if n in self.row_index
+                               for t in d if t < self.song.total()})
+        else:
+            self.select_all()
+
+    def escape(self):
+        if self.selnotes:
+            self.set_selnotes(set())
+            self.status("選択を解除しました")
+        else:
+            self.clear_selection()
 
     def apply_cell(self, i, cell):
         if self.drag["last"] == (i, cell):
@@ -2827,7 +3229,10 @@ class App:
         tpm, beat = s.tpm(), PPQ * 4 // s.den
         hit = s.in_range(n, cell, cell + self.step())
         vel = "  ｜  ベロシティ %d" % s.notes[n][hit[0]] if hit else ""
-        self.status("%d小節 %d拍 %03d  ｜  %s (%d)%s" % (cell // tpm + 1, cell % tpm // beat + 1, cell % beat,
+        bt = s.beat_ticks()
+        r = cell % tpm
+        bi = max(i for i, b in enumerate(bt) if b <= r)
+        self.status("%d小節 %d拍 %03d  ｜  %s (%d)%s" % (cell // tpm + 1, bi + 1, r - bt[bi],
                                                      s.row_name(n), s.out_note(n), vel))
 
     @staticmethod
@@ -3262,6 +3667,12 @@ class App:
         if not amt:
             return
         self.push_undo()
+        if self.selnotes:
+            for n, t in self.selnotes:
+                d = self.song.notes[n]
+                d[t] = clamp(d[t] + random.randint(-amt, amt), 1, 127)
+            self.redraw_all()
+            return
         a, b = self.sel_ticks() if self.sel else (0, self.song.total())
         for d in self.song.notes.values():
             for t in d:
@@ -3270,6 +3681,17 @@ class App:
         self.redraw_all()
 
     def scale_vel(self):
+        if self.selnotes:
+            amt = simpledialog.askinteger(APP, "選んだ %d音のベロシティに足す値 (マイナス可)" % len(self.selnotes),
+                                          initialvalue=-10, minvalue=-126, maxvalue=126, parent=self.root)
+            if amt is None:
+                return
+            self.push_undo()
+            for n, t in self.selnotes:
+                d = self.song.notes[n]
+                d[t] = clamp(d[t] + amt, 1, 127)
+            self.redraw_all()
+            return
         amt = simpledialog.askinteger(APP, "表示中の行「%s」のベロシティに足す値 (マイナス可)\n(選択範囲、なければ全体)"
                                       % self.song.row_name(self.sel_row), initialvalue=-10, minvalue=-126, maxvalue=126,
                                       parent=self.root)
@@ -3305,10 +3727,46 @@ class App:
             self.stop()
             self.song.num, self.song.den = num, den
             tpm = self.song.tpm()
+            if self.song.grouping:              # 拍子が変わったらまとまりは入れ直し
+                self.song.grouping = []
+                self.group_var.set("")
             self.start_tick = min(self.start_tick // tpm * tpm, self.song.total() - tpm)
             self.sel = None
             self.set_dirty()
             self.redraw_all()
+
+    def parse_grouping(self, text):
+        text = text.replace("＋", "+").replace(" ", "").replace(",", "+")
+        if not text:
+            return []
+        g = [int(x) for x in text.split("+") if x]
+        if not g or min(g) < 1:
+            raise ValueError
+        return g
+
+    def on_grouping(self):
+        s = self.song
+        try:
+            g = self.parse_grouping(self.group_var.get())
+        except ValueError:
+            self.status("まとまりは 3+3+2 のように数字を + でつないで入力してください")
+            self.group_var.set("+".join(map(str, s.grouping)))
+            return
+        if g and not s.group_unit(g):
+            self.status("%d/%d の1小節は %s (合計%d) では、8分・16分などの単位で割り切れません"
+                        % (s.num, s.den, "+".join(map(str, g)), sum(g)))
+            self.group_var.set("+".join(map(str, s.grouping)))
+            return
+        if g != s.grouping:
+            s.grouping = g
+            self.set_dirty()
+            self.redraw_all()
+        if g:
+            if True:
+                u = s.group_unit(g)
+                unit = {PPQ * 2: "2分", PPQ: "4分", PPQ // 2: "8分", PPQ // 4: "16分", PPQ // 8: "32分"}[u]
+                self.status("拍のまとまり: %s (%s音符単位)。グリッドの拍の線がこの区切りになります"
+                            % ("+".join(map(str, g)), unit))
 
     def on_measures(self):
         try:
