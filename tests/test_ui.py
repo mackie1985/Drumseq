@@ -1,0 +1,90 @@
+"""画面の操作を偽の tkinter でひと通り実行し、例外が出ないことを確かめる (python tests/test_ui.py)"""
+import sys, os, time, types, threading
+os.environ.setdefault("TSUCCHI_LANG", "ja")
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, 'faketk')); sys.path.insert(1, os.path.join(HERE, '..'))
+import numpy as np
+# fake sounddevice
+sdm = types.SimpleNamespace()
+class OS:
+    def __init__(s, **k): s.cb = k['callback']; s.latency = 0.01
+    def start(s): pass
+    def stop(s): pass
+    def close(s): pass
+sdm.OutputStream = OS
+sdm.query_devices = lambda dev=None, kind=None: ({'default_samplerate': 48000.0, 'name': 'x', 'max_output_channels': 2} if kind else [{'name': 'Out', 'max_output_channels': 2}])
+import DrumSeq as D
+import tkinter as tk
+from tkinter import filedialog, messagebox
+D.sd = sdm
+D.save_config = lambda c: None
+D.load_config = lambda: {}
+class E:
+    def __init__(s, x=0, y=0, state=0, delta=0): s.x=x; s.y=y; s.state=state; s.delta=delta; s.x_root=0; s.y_root=0; s.widget=None; s.keysym='a'
+root = tk.Tk(); app = D.App(root)
+print('init ok, out =', app.out, '|', app.status_var.get())
+RH = app.RH; ppx = app.ppx
+cell = lambda step: step * 120 * ppx + 2
+row = lambda i: i * RH + 3
+# paint a beat
+for i, n in enumerate(app.song.rows):
+    pass
+ki = app.song.rows.index(36); si = app.song.rows.index(38); hi = app.song.rows.index(42)
+app.g_press(E(cell(0), row(ki)), 1); app.g_release(E())
+app.g_press(E(cell(4), row(si), state=1), 1); app.g_release(E())
+app.g_press(E(cell(7), row(si), state=0x4), 1); app.g_release(E())
+app.g_press(E(cell(0), row(hi)), 1)
+for st in range(1, 16): app.g_drag(E(cell(st), row(hi)))
+app.g_release(E())
+print('notes', {n: sorted(d.items()) for n, d in app.song.notes.items() if d})
+app.g_press(E(cell(5), row(hi)), 3); app.g_release(E())
+app.g_hover(E(cell(2), row(hi)))
+app.h_press(E(10, row(hi))); app.h_press(E(app.HW - 5, row(hi)))
+app.l_press(E(cell(0), 20)); app.l_drag(E(cell(15), 80))
+print('hh vel after lane', sorted(app.song.notes[42].items())[:4], 'mute', app.song.mute)
+app.on_wheel(E(delta=120)); app.on_wheel(E(delta=-120, state=1)); app.on_wheel(E(delta=120, state=4)); app.on_wheel(E(), 1)
+app.zoom(1.25)
+# ruler select 1 measure and copy/dup
+tpm_px = app.song.tpm() * app.ppx
+app.r_press(E(5, 5)); app.r_drag(E(tpm_px * 0.5, 5)); app.r_release(E())
+app.r_press(E(5, 5)); app.r_drag(E(tpm_px * 1.5, 5)); app.r_release(E())
+print('sel', app.sel)
+app.r_press(E(5, 5)); app.r_drag(E(tpm_px * 0.3, 5)); app.r_drag(E(tpm_px*0.1+1,5)); app.r_release(E())
+app.sel = (0, 1); app.copy_sel(); app.duplicate(); app.paste(); app.insert_measures(); app.delete_measures()
+app.humanize(); app.scale_vel(); app.clear_sel(); app.undo(); app.undo(); app.redo()
+app.grid_var.set('1/8 3連'); app.on_grid(); app.grid_var.set('1/16'); app.on_grid()
+app.num_var.set('7'); app.den_var.set('8'); app.on_ts(); app.num_var.set('4'); app.den_var.set('4'); app.on_ts()
+app.meas_var.set('8'); app.on_measures(); app.tempo_var.set('abc'); app.on_tempo(); app.tempo_var.set('140'); app.on_tempo()
+app.swing_var.set(62); app.swu_var.set('8分'); app.on_swing()
+app.kit_var.set('TR-808 (25)'); app.on_kit()
+app.v_norm.set(''); print('vget fallback', app.vget(app.v_norm, 100))
+app.move_row(0, 1); app.clear_row(36); app.undo(); app.hide_row(57); app.reset_rows()
+app.rows_dialog(); app.show_help(); app.show_deps(); app.fill_out_combo(); app.fill_src_menu(); app.fill_adev_menu()
+app.select_all(); app.clear_selection(); app.to_start()
+# playback with fake engine
+print('choices', [c[0] for c in app.out_choices()])
+app.out_var.set('内蔵ドラム音源'); app.on_out_combo(); print('out', app.out)
+app.play(); print('playing', app.is_playing())
+out = np.zeros((512, 2), np.float32)
+for _ in range(300): app.engine.stream.cb(out, 512, None, None)
+app.poll(); print('tick', round(app.current_tick() or 0), 'err', app.engine.error)
+app.h_press(E(10, row(ki)))
+app.r_press(E(tpm_px*2+3, 5)); app.r_release(E())  # restart from measure 3 while playing
+app.toggle_play(); print('stopped', not app.is_playing()); app.poll()
+app.set_audio_device(0); print('dev switch out', app.out)
+# files
+import tempfile; td = tempfile.mkdtemp()
+filedialog.NEXT[:] = [td + '/a.dseq']; app.save_as()
+filedialog.NEXT[:] = [td + '/a.mid']; app.export_mid()
+filedialog.NEXT[:] = [td + '/a.wav']; app.export_wav()
+for _ in range(200):
+    if not app.exporting: break
+    time.sleep(0.05)
+for i, fn, a in list(tk.AFTER):
+    pass
+print('wav', os.path.getsize(td + '/a.wav'), 'err', app.export_err)
+app.dirty = False
+filedialog.NEXT[:] = [td + '/a.dseq']; app.open_file(); print('reopened notes', sum(len(d) for d in app.song.notes.values()))
+filedialog.NEXT[:] = [td + '/a.mid']; app.import_mid(); print('imported notes', sum(len(d) for d in app.song.notes.values()))
+app.new(); app.vst_dialog(); app.open_vst_editor()
+print('messageboxes', messagebox.LOG)
+app.quit(); print('ALL UI PATHS OK')

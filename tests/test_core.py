@@ -1,9 +1,10 @@
 """画面を出さずに、データ・MIDI・シーケンサー・内蔵音源を確かめるテスト (python tests/test_core.py)"""
 import os
 import sys
+os.environ.setdefault("TSUCCHI_LANG", "ja")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import DrumSeq as D  # noqa: E402
+import DrumSeq as D  # noqa: E402  (アプリ名は Tsucchi)
 
 
 def make_song():
