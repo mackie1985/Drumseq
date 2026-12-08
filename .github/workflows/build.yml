@@ -82,6 +82,7 @@ jobs:
             *)       EXTRA="" ;;
           esac
           pyinstaller --noconfirm --clean --onefile --windowed --name Tsucchi \
+            --collect-all tkinterdnd2 \
             --add-data "assets/icon.png:assets" \
             --add-data "LICENSE.txt:." --add-data "THIRD_PARTY_NOTICES.txt:." \
             $EXTRA \
