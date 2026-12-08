@@ -98,5 +98,9 @@ _D.simpledialog.askinteger = lambda *a, **k: next(_ans)
 kw.add_piece("tom", 450, 150)
 assert _D.kit_hit(kw.regions, 450, 150) == "x1" and 60 in app.song.rows
 kw.scroll(1); kw.close()
+_mid = app.drag_mid_file()
+assert open(_mid, "rb").read(4) == b"MThd"
+app.dnd_ok = True; app.dnd_click()
+print('drag file', os.path.basename(_mid))
 print('messageboxes', messagebox.LOG)
 app.quit(); print('ALL UI PATHS OK')

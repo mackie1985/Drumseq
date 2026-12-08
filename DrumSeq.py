@@ -46,10 +46,14 @@ if sys.platform.startswith("linux"):      # macOS は CoreMIDI を直接使う
         rtmidi = None
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
+try:                       # DAW へのドラッグ&ドロップ (tkdnd)。無くても動く
+    from tkinterdnd2 import TkinterDnD as _TkDnD
+except Exception:
+    _TkDnD = None
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.1.0"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
@@ -272,6 +276,10 @@ EN = {
     'ライトテーマ': 'Light theme',
     '日本語': '日本語',
     'ボタンの角を丸くする': 'Rounded buttons',
+    'DAW へドラッグ': 'Drag to DAW',
+    'ここから DAW のトラックへドラッグすると、曲全体が MIDI で入ります (テンポと拍子の変化も)': 'Drag from here onto a track in your DAW to drop the whole song as MIDI (with tempo and meter changes)',
+    'MIDIファイルを用意しました。表示されたファイルを DAW のトラックへドラッグしてください: ': 'MIDI file ready. Drag the file shown onto a track in your DAW: ',
+    'DAW のトラックへドラッグしてください (クリックではなく、押したまま引っ張ります)': 'Drag onto a track in your DAW (press and hold, then drag)',
     'タップ拍子で確認音を鳴らす': 'Click sound while tapping a meter',
     '設定': 'Settings',
     '操作方法': 'How to use',
@@ -4063,6 +4071,11 @@ class App:
         lbl(g_kit, tr("GMキット"))
         self.kit_var = tk.StringVar()
         combo(g_kit, self.kit_var, ["%s (%d)" % k for k in KITS], 12, self.on_kit)
+        tk.Frame(vb, width=1, height=int(18 * self.S), bg=C_BORDER).pack(side="right", padx=int(10 * self.S))
+        self.dnd_btn = ttk.Button(vb, text="⇲ " + tr("DAW へドラッグ"), takefocus=0, command=self.dnd_click)
+        self.dnd_btn.pack(side="right")
+        Tooltip(self.dnd_btn, tr("ここから DAW のトラックへドラッグすると、曲全体が MIDI で入ります (テンポと拍子の変化も)"))
+        self.dnd_ok = self.setup_dnd(self.dnd_btn)
         main = tk.Frame(r, bg=C_BG)
         main.grid(row=3, column=0, sticky="nsew")
         r.rowconfigure(3, weight=1)
@@ -6826,6 +6839,57 @@ class App:
             with open(p, "wb") as f:
                 f.write(build_smf(self.song, self.swing_export.get(), base, self.map_export.get()))
             self.status(tr("MIDIファイルを書き出しました: ") + p)
+        except Exception as ex:
+            messagebox.showerror(APP, tr("書き出せませんでした:\n%s") % ex)
+
+    # ------------------------------------------------ DAW へのドラッグ&ドロップ
+    def drag_mid_file(self):
+        """ドラッグ用の MIDI ファイルを一時フォルダに書く (毎回同じ名前で上書き)"""
+        import tempfile
+        d = os.path.join(tempfile.gettempdir(), "Tsucchi")
+        os.makedirs(d, exist_ok=True)
+        base = self.base_name()
+        safe = "".join(c for c in base if c not in '\\/:*?"<>|').strip() or "drums"
+        p = os.path.join(d, safe + ".mid")
+        with open(p, "wb") as f:
+            f.write(build_smf(self.song, self.swing_export.get(), base, self.map_export.get()))
+        return p
+
+    def setup_dnd(self, w):
+        """tkdnd が使えれば、ボタンをドラッグ元にする"""
+        if _TkDnD is None:
+            return False
+        try:
+            _TkDnD._require(self.root)
+            self.root.tk.call("tkdnd::drag_source", "register", w._w, "DND_Files")
+
+            def init(*_):
+                try:
+                    p = self.drag_mid_file()
+                except Exception as ex:
+                    self.status(tr("書き出せませんでした:\n%s") % ex)
+                    return "refuse_drop"
+                return ("copy", "DND_Files", (p,))
+            cmd = self.root.register(init)
+            self.root.tk.call("bind", w._w, "<<DragInitCmd>>", cmd)
+            return True
+        except Exception:
+            return False
+
+    def dnd_click(self):
+        if self.dnd_ok:
+            self.status(tr("DAW のトラックへドラッグしてください (クリックではなく、押したまま引っ張ります)"))
+            return
+        try:                    # ドラッグが使えない環境: ファイルを書いて、フォルダで選んだ状態にする
+            p = self.drag_mid_file()
+            import subprocess
+            if IS_MAC:
+                subprocess.Popen(["open", "-R", p])
+            elif IS_WIN:
+                subprocess.Popen(["explorer", "/select,", p])
+            else:
+                subprocess.Popen(["xdg-open", os.path.dirname(p)])
+            self.status(tr("MIDIファイルを用意しました。表示されたファイルを DAW のトラックへドラッグしてください: ") + p)
         except Exception as ex:
             messagebox.showerror(APP, tr("書き出せませんでした:\n%s") % ex)
 

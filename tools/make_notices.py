@@ -17,6 +17,7 @@ PACKAGES = [
     ("cffi", "sounddevice が使う / used by sounddevice"),
     ("pycparser", "cffi が使う / used by cffi"),
     ("python-rtmidi", "MIDI 入出力 (Windows・Linux 版) / MIDI I/O (Windows and Linux builds)"),
+    ("tkinterdnd2", "DAW へのドラッグ&ドロップ (tkdnd を同梱) / drag and drop to your DAW (bundles tkdnd)"),
 ]
 LICENSE_NAMES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "AUTHORS")
 LINE = "=" * 78
@@ -133,6 +134,10 @@ Tsucchi includes the following third-party software. Each is licensed under the 
     pa = find_portaudio_license()
     parts.append(section("PortAudio (MIT-style License) — sounddevice に同梱 / bundled with sounddevice",
                          "\n\n".join(read(p) for p in pa) if pa else "http://www.portaudio.com/license.html"))
+    # tkdnd (tkinterdnd2 に同梱)
+    parts.append(section("tkdnd (BSD-style License) — tkinterdnd2 に同梱 / bundled with tkinterdnd2",
+                         "Copyright (c) Georgios Petasis and contributors.\n"
+                         "https://github.com/petasis/tkdnd  (license: https://github.com/petasis/tkdnd/blob/master/license.terms)"))
     # PyInstaller
     parts.append(section("PyInstaller bootloader (GPL 2.0 with a special exception)",
                          "Tsucchi is packaged with PyInstaller (https://pyinstaller.org).\n"
