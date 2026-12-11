@@ -95,6 +95,97 @@ def test_choke_after_open_hat_ends():
     sk.render([(300, bytes([0x99, 42, 100]))], 512)   # オープンが鳴り終わる所でクローズ (1.0.0 では例外)
 
 
+def _wav(path, freq, amp, dur=0.15, sr=44100):
+    import wave
+    import numpy as np
+    t = np.arange(int(sr * dur)) / sr
+    sig = np.sin(2 * np.pi * freq * t) * np.exp(-t * 10) * amp
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((sig * 32767).astype("<i2").tobytes())
+    return path
+
+
+def test_zones_and_sfz():
+    """強さ別・ラウンドロビン・SFZ (#define/#include/音名/group-off_by) が効くこと"""
+    import tempfile
+    import numpy as np
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, "samples"))
+    soft = [_wav(os.path.join(d, "samples", "sn_soft_rr%d.wav" % i), 200 + i * 10, 0.2) for i in (1, 2)]
+    hard = [_wav(os.path.join(d, "samples", "sn_hard_rr%d.wav" % i), 400 + i * 10, 0.8) for i in (1, 2)]
+    zones, seq_len, nl = D.auto_zones(hard + soft)
+    assert nl == 2 and seq_len == 2 and len(zones) == 4
+    lo_files = {z["file"] for z in zones if z["hi"] < 100}
+    assert lo_files == set(soft)                                       # 静かな方が弱い段
+    kit = {"name": "t", "slots": {"38": {"vol": 0, "pan": 0, "tune": 0, "zones": zones, "seq_len": 2}},
+           "extra": {}}
+    sk = D.SampleKit(44100, kit)
+    a1 = [id(a) for _, a in sk.pick_zones(38, 30, kit["slots"]["38"])]
+    a2 = [id(a) for _, a in sk.pick_zones(38, 30, kit["slots"]["38"])]
+    assert len(a1) == 1 and a1 != a2                                   # 同じ強さでも交互に変わる
+    hz = sk.pick_zones(38, 120, kit["slots"]["38"])
+    assert hz and hz[0][0]["file"] in hard
+    out = sk.render([(0, bytes([0x99, 38, 120]))], 2048)
+    assert abs(out).max() > 0.1
+    # SFZ
+    with open(os.path.join(d, "common.sfzh"), "w") as fp:
+        fp.write("<group> group=1 off_by=2\n<region> sample=$DIR/sn_soft_rr1.wav key=42\n")
+    with open(os.path.join(d, "kit.sfz"), "w") as fp:
+        fp.write("""// test kit
+#define $DIR samples
+<control> default_path=
+<global> amp_veltrack=80
+<group> key=c2 seq_length=2  /* kick on 36 */
+<region> sample=$DIR/sn_soft_rr1.wav seq_position=1 hivel=64
+<region> sample=$DIR/sn_soft_rr2.wav seq_position=2 hivel=64
+<region> sample=$DIR/sn_hard_rr1.wav lovel=65 volume=-3 pan=20
+<region> sample=$DIR/missing.flac lovel=65
+#include "common.sfzh"
+<group> group=2
+<region> sample=$DIR/sn_hard_rr2.wav key=46 tune=50
+<region> sample=$DIR/sn_hard_rr2.wav key=46 trigger=release
+""")
+    notes, seq, skipped = D.read_sfz(os.path.join(d, "kit.sfz"))
+    assert set(notes) == {36, 42, 46} and seq[36] == 2 and skipped == 1
+    assert len(notes[36]) == 3 and notes[36][2]["vol"] == -3 and notes[36][2]["veltrack"] == 80
+    assert notes[42][0]["off_by"] == 2 and notes[46][0]["group"] == 2 and notes[46][0]["tune"] == 0.5
+    assert D.sfz_note("c4") == 60 and D.sfz_note("C#2") == 37 and D.sfz_note("eb3") == 51
+    kit = {"name": "s", "extra": {}, "slots": {str(n): {"zones": z, "seq_len": seq.get(n, 0)} for n, z in notes.items()}}
+    sk = D.SampleKit(44100, kit)
+    assert not sk.errors
+    sk.render([(0, bytes([0x99, 46, 100]))], 256)
+    assert any(v[4] == 46 for v in sk.voices)
+    sk.render([(0, bytes([0x99, 42, 100]))], 4096)                     # 42 (off_by=2) がグループ2 (46) を止める
+    assert all(v[4] != 46 for v in sk.voices)
+    for _ in range(200):                                               # 同時発音の上限
+        sk.render([(0, bytes([0x99, 36, 127]))] * 2, 64)
+    assert len(sk.voices) <= D.MAX_VOICES + 2
+
+
+def test_builtin_kit():
+    """同梱のドラムキット (MuseScore General Standard) が読めて、GM の音が強さ別に鳴ること"""
+    import numpy as np
+    bank = D.BuiltinBank(44100)
+    assert bank.error is None and all(n in bank.notes for n in range(35, 82))
+    assert len(bank.notes[38]) >= 5                                        # スネアは強さ別
+    kit = {"name": "b", "slots": {"38": {"vol": 0, "pan": 0, "tune": 2}}, "extra": {}}
+    sk = D.SampleKit(44100, kit, model=True)
+    assert sk.model is not None and 38 in sk.mz                            # 音程を変えた版
+    soft = sk.render([(0, bytes([0x99, 36, 30]))], 4096)
+    sk.voices = []
+    hard = sk.render([(0, bytes([0x99, 36, 127]))], 4096)
+    assert abs(hard).max() > abs(soft).max() * 1.5                          # 強いほど大きい
+    sk.voices = []
+    sk.render([(0, bytes([0x99, 46, 100]))], 256)
+    sk.render([(0, bytes([0x99, 42, 100]))], 4096)                         # クローズでオープンが止まる
+    assert all(v[4] != 46 for v in sk.voices)
+    sk2 = D.SampleKit(44100, kit, model=False)
+    assert sk2.model is None
+
+
 def test_sampler():
     """WAV を読んで部位に割り当て、音量・パン・音程・ハイハットのチョークが効くこと"""
     import tempfile

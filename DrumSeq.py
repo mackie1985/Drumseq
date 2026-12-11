@@ -15,7 +15,7 @@ Tsucchi — Simple Drum Seq
   どれも入っていなくても、打ち込み・保存・MIDI書き出しはできます。
   Linux で tkinter が無い場合は  sudo apt install python3-tk  などで入れてください。
 """
-import sys, os, json, time, threading, heapq, random, copy, struct, base64, bisect, wave, math
+import sys, os, json, time, threading, heapq, random, copy, struct, base64, bisect, wave, math, re
 from collections import deque
 
 IS_WIN, IS_MAC = sys.platform == "win32", sys.platform == "darwin"
@@ -53,7 +53,7 @@ except Exception:
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
@@ -277,6 +277,19 @@ EN = {
     '日本語': '日本語',
     'ボタンの角を丸くする': 'Rounded buttons',
     'DAW へドラッグ': 'Drag to DAW',
+    'SFZ を読み込む…': 'Import SFZ…',
+    'SFZ を読み込む': 'Import SFZ',
+    'SFZ ファイル': 'SFZ files',
+    '%d 個のサンプルを読めません': '%d samples could not be read',
+    '%d ファイル・強さ %d 段': '%d files, %d velocity layers',
+    '・%d 通り': ', %d round robins',
+    'サンプルを選択 (複数選ぶと、強さ別・ラウンドロビンになります)': 'Choose samples (pick several for velocity layers and round robins)',
+    '%d 個のファイルを、強さ %d 段に分けて割り当てました': 'Assigned %d files as %d velocity layers',
+    '鳴らせる音が見つかりませんでした。': 'No playable sounds were found.',
+    'この SFZ のサンプルは WAV 以外 (FLAC など) です。今は WAV だけに対応しています。': 'The samples in this SFZ are not WAV (FLAC, for example). Only WAV is supported for now.',
+    'SFZ「%s」を読み込みました: %d 個の音': 'Imported SFZ "%s": %d sounds',
+    ' (WAV 以外の %d 個は飛ばしました)': ' (skipped %d non-WAV samples)',
+    ' / 読めないサンプルのある音: %d': ' / sounds with unreadable samples: %d',
     'ここから DAW のトラックへドラッグすると、曲全体が MIDI で入ります (テンポと拍子の変化も)': 'Drag from here onto a track in your DAW to drop the whole song as MIDI (with tempo and meter changes)',
     'MIDIファイルを用意しました。表示されたファイルを DAW のトラックへドラッグしてください: ': 'MIDI file ready. Drag the file shown onto a track in your DAW: ',
     'DAW のトラックへドラッグしてください (クリックではなく、押したまま引っ張ります)': 'Drag onto a track in your DAW (press and hold, then drag)',
@@ -2025,6 +2038,53 @@ class SynthKit:
         self.voices = []
 
 
+# ================================================================ 内蔵ドラム (録音された音: MuseScore General の Standard キット)
+def builtin_kit_dir():
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, "assets", "kits", "standard")
+
+
+class BuiltinBank:
+    """同梱のドラムキット (WAV) を読んで、ノート番号ごとの zone にしておく (サンプルレートごとに1つ)"""
+    _banks = {}
+
+    def __init__(self, sr, folder=None):
+        self.sr = sr
+        self.notes = {}
+        self.seq = {}
+        self.error = None
+        folder = folder or builtin_kit_dir()
+        try:
+            with open(os.path.join(folder, "kit.json"), encoding="utf-8") as fp:
+                kit = json.load(fp)
+            cache = {}
+            for k, sl in kit.get("slots", {}).items():
+                zs = []
+                for z in sl.get("zones") or []:
+                    f = os.path.join(folder, z["file"])
+                    if f not in cache:
+                        x, fsr = read_wav(f)
+                        x = resample(x, fsr / float(sr))
+                        cache[f] = np.ascontiguousarray(x.mean(1) if x.ndim == 2 else x, dtype=np.float32)
+                    zs.append((z, cache[f]))
+                if zs:
+                    self.notes[int(k)] = zs
+                    if sl.get("seq_len"):
+                        self.seq[int(k)] = int(sl["seq_len"])
+        except Exception as e:
+            self.error = str(e)
+
+    @classmethod
+    def get(cls, sr):
+        b = cls._banks.get(sr)
+        if b is None:
+            b = cls._banks[sr] = cls(sr)
+        return b
+
+    def zones(self, n):
+        return self.notes.get(n)
+
+
 _UI_CLICK = {}
 
 
@@ -2240,15 +2300,45 @@ def resample(x, ratio):
     return np.stack([np.interp(idx, src, x[:, c]) for c in range(x.shape[1])], 1).astype(np.float32)
 
 
-class SampleKit(SynthKit):
-    """割り当てた WAV を鳴らす。割り当てのない音は内蔵音源。音量・パン・音程は内蔵音源の音にも効く"""
+MAX_VOICES = 96          # 同時に鳴らす数の上限 (超えたら古い音から止める)
 
-    def __init__(self, sr, kit=None, base=None):
+
+def fade_voice(vc, off, n=64):
+    """鳴っている音 vc を、このブロックの off の位置から短く消す (チョーク・ボイス制限)"""
+    cut = max(0, vc[1] + off)
+    if cut >= len(vc[0]):
+        return
+    a = vc[0][:cut + n].copy()
+    ramp = np.linspace(1, 0, len(a) - cut)
+    a[cut:] *= ramp[:, None] if a.ndim == 2 else ramp
+    vc[0] = a
+
+
+def zone_gain(v, veltrack):
+    """SFZ の amp_veltrack と同じ考え方: 100 なら (v/127)^2、0 なら強さで音量は変わらない"""
+    vt = max(0.0, min(100.0, float(veltrack))) / 100.0
+    return 1.0 - vt * (1.0 - (v / 127.0) ** 2)
+
+
+class SampleKit(SynthKit):
+    """割り当てた WAV を鳴らす。割り当てのない音は内蔵音源。音量・パン・音程は内蔵音源の音にも効く。
+    1つの叩き方に複数のサンプル (zones) を持てる: 強さで切り替え (lo〜hi)、順番に切り替え (seq = ラウンドロビン)、
+    同時に鳴らす (マイク違いなど)。SFZ から読んだキットもこの形にする"""
+
+    def __init__(self, sr, kit=None, base=None, model=False):
         super().__init__(sr)
+        self.model = BuiltinBank.get(sr) if model else None   # 同梱のドラムキット (録音された音)
+        if self.model is not None and not self.model.notes:
+            self.model = None                                     # 読めなければシンプルな音
+        self.mz = {}                    # note -> 音程を変えた同梱キットの zone
         self.kit = kit or new_kit()
         self.base = base or ""          # キットファイルのある場所 (相対パスの基準)
         self.smp = {}                   # note -> (N, 2) float32 (音程を反映済み)
+        self.zsmp = {}                  # note -> [(zone, (N, 2) float32)]
         self.errors = {}
+        self.rr = {}                    # note -> 何回目か (ラウンドロビン)
+        self.rng = np.random.default_rng()
+        self._wav = {}                  # (path, ratio) -> 配列 (同じファイルを何度も読まない)
         for k in list(self.kit.get("slots", {})):
             self.load_slot(int(k))
 
@@ -2257,26 +2347,55 @@ class SampleKit(SynthKit):
             return os.path.join(self.base, f)
         return f
 
-    def load_slot(self, n):
-        """設定を読み直す (UI で変えたとき)。辞書の入れ替えだけなので再生中でも安全"""
-        sl = self.kit.get("slots", {}).get(str(n))
-        self.errors.pop(n, None)
-        if not sl:
-            self.smp.pop(n, None)
-            return
-        tune = float(sl.get("tune", 0))
-        f = self.path_of(sl.get("file"))
-        try:
-            if f:
-                x, fsr = read_wav(f)
-                ratio = fsr / float(self.sr) * 2 ** (tune / 12.0)
-            else:
-                m = SynthKit.sample(n, self.sr)
-                x, ratio = np.stack([m, m], 1), 2 ** (tune / 12.0)
+    def _load(self, f, tune):
+        x, fsr = read_wav(f)
+        ratio = fsr / float(self.sr) * 2 ** (tune / 12.0)
+        key = (f, round(ratio, 6))
+        if key not in self._wav:
             x = resample(x, ratio)
             fade = min(len(x), int(self.sr * 0.003))
             if fade:
                 x[-fade:] *= np.linspace(1, 0, fade)[:, None]
+            self._wav[key] = x
+        return self._wav[key]
+
+    def load_slot(self, n):
+        """設定を読み直す (UI で変えたとき)。辞書の入れ替えだけなので再生中でも安全"""
+        sl = self.kit.get("slots", {}).get(str(n))
+        self.errors.pop(n, None)
+        self.zsmp.pop(n, None)
+        if not sl:
+            self.smp.pop(n, None)
+            return
+        tune = float(sl.get("tune", 0))
+        zones = sl.get("zones")
+        if zones:
+            out, bad = [], []
+            for z in zones:
+                try:
+                    out.append((z, self._load(self.path_of(z["file"]), tune + float(z.get("tune", 0)))))
+                except Exception as e:
+                    bad.append("%s: %s" % (os.path.basename(str(z.get("file"))), e))
+            self.smp.pop(n, None)
+            if out:
+                self.zsmp[n] = out
+            if bad:
+                self.errors[n] = (tr("%d 個のサンプルを読めません") % len(bad)) + " (" + bad[0] + ")"
+            return
+        f = self.path_of(sl.get("file"))
+        self.mz.pop(n, None)
+        if not f and tune and self.model is not None and self.model.zones(n):
+            self.mz[n] = [(z, resample(a[:, None], 2 ** (tune / 12.0))[:, 0].astype(np.float32))
+                          for z, a in self.model.zones(n)]
+        try:
+            if f:
+                x = self._load(f, tune)
+            else:
+                m = SynthKit.sample(n, self.sr)
+                x = resample(np.stack([m, m], 1), 2 ** (tune / 12.0))
+                fade = min(len(x), int(self.sr * 0.003))
+                if fade:
+                    x[-fade:] *= np.linspace(1, 0, fade)[:, None]
             self.smp[n] = x
         except Exception as e:
             self.errors[n] = str(e)
@@ -2284,7 +2403,30 @@ class SampleKit(SynthKit):
 
     def has_file(self, n):
         sl = self.kit.get("slots", {}).get(str(n))
-        return bool(sl and sl.get("file"))
+        return bool(sl and (sl.get("file") or sl.get("zones")))
+
+    def pick_zones(self, n, v, sl, zs=None):
+        """強さ・順番・乱数に合う zone を全部選ぶ (同時に鳴らすものは複数)"""
+        zs = self.zsmp.get(n) if zs is None else zs
+        if not zs:
+            return []
+        seq_len = int(sl.get("seq_len") or max([int(z.get("seq", 0)) for z, _ in zs] + [1]))
+        k = self.rr.get(n, 0)
+        self.rr[n] = k + 1
+        pos = k % max(1, seq_len) + 1
+        r = self.rng.random()
+        out = []
+        for z, arr in zs:
+            if not (int(z.get("lo", 1)) <= v <= int(z.get("hi", 127))):
+                continue
+            q = int(z.get("seq", 0))
+            if q and q != pos:
+                continue
+            rl, rh = z.get("rand", (0.0, 1.0))
+            if not (rl <= r < rh or (rh >= 1.0 and r >= rl)):
+                continue
+            out.append((z, arr))
+        return out
 
     def render(self, events, frames):
         out = np.zeros((frames, 2), np.float32)
@@ -2293,29 +2435,60 @@ class SampleKit(SynthKit):
             if msg[0] & 0xF0 != 0x90 or msg[2] == 0:
                 continue
             n, v = msg[1], msg[2]
+            sl = slots.get(str(n))
             if n in (42, 44):           # クローズ・ペダルでオープンHHを止める
                 for vc in self.voices:
                     if vc[4] == 46:
-                        cut = max(0, vc[1] + off)
-                        if cut >= len(vc[0]):
-                            continue
-                        a = vc[0][:cut + 64].copy()
-                        ramp = np.linspace(1, 0, len(a) - cut)
-                        a[cut:] *= ramp[:, None] if a.ndim == 2 else ramp
-                        vc[0] = a
+                        fade_voice(vc, off)
+            if sl is not None and sl.get("zones") and n in self.zsmp:
+                g0 = 10 ** (float(sl.get("vol", 0)) / 20.0)
+                p0 = float(sl.get("pan", 0))
+                picked = self.pick_zones(n, v, sl)
+                for z, _ in picked:          # この音が属するグループを止める音 (off_by) を先に止める
+                    grp = z.get("group")
+                    if grp is not None:
+                        for vc in self.voices:
+                            if vc[5] is not None and vc[5] == grp and vc[4] != n:
+                                fade_voice(vc, off, 256)
+                for z, arr in picked:
+                    g = g0 * zone_gain(v, z.get("veltrack", 100)) * 10 ** (float(z.get("vol", 0)) / 20.0)
+                    p = max(-1.0, min(1.0, (p0 + float(z.get("pan", 0))) / 100.0))
+                    self.voices.append([arr, -off, g * min(1.0, 1 - p), g * min(1.0, 1 + p), n, z.get("off_by")])
+                continue
+            if self.model is not None and not (sl and sl.get("file")):
+                tune = float(sl.get("tune", 0)) if sl else 0.0
+                zs = self.mz.get(n) if tune else self.model.zones(n)
+                if zs:
+                    g0 = 10 ** (float(sl.get("vol", 0)) / 20.0) if sl else 1.0
+                    p = max(-1.0, min(1.0, float(sl.get("pan", 0)) / 100.0)) if sl else 0.0
+                    picked = self.pick_zones(n, v, {"seq_len": self.model.seq.get(n, 0)}, zs)
+                    for z, _ in picked:              # ハイハットなど: 同じグループの音を止める
+                        grp = z.get("group")
+                        if grp is not None:
+                            for vc in self.voices:
+                                if vc[5] is not None and vc[5] == grp:
+                                    fade_voice(vc, off, 256)
+                    for z, arr in picked:
+                        g = g0 * zone_gain(v, z.get("veltrack", 100)) * 10 ** (float(z.get("vol", 0)) / 20.0)
+                        pp = max(-1.0, min(1.0, p + float(z.get("pan", 0)) / 100.0))
+                        self.voices.append([arr, -off, g * min(1.0, 1 - pp), g * min(1.0, 1 + pp), n,
+                                            z.get("off_by")])
+                    continue
             g = (v / 127.0) ** 1.6
             arr = self.smp.get(n)
-            sl = slots.get(str(n))
             if arr is not None and sl is not None:
                 g *= 10 ** (float(sl.get("vol", 0)) / 20.0)
                 p = max(-1.0, min(1.0, float(sl.get("pan", 0)) / 100.0))
                 if not sl.get("file"):
                     g *= 0.9
-                self.voices.append([arr, -off, g * min(1.0, 1 - p), g * min(1.0, 1 + p), n])
+                self.voices.append([arr, -off, g * min(1.0, 1 - p), g * min(1.0, 1 + p), n, None])
             else:
                 p = self.PAN.get(n, 0.0)
                 self.voices.append([self.sample(n, self.sr), -off, g * (1 - p) ** .5 * .9,
-                                    g * (1 + p) ** .5 * .9, n])
+                                    g * (1 + p) ** .5 * .9, n, None])
+        if len(self.voices) > MAX_VOICES:      # 多すぎたら古い音から消す
+            for vc in self.voices[:len(self.voices) - MAX_VOICES]:
+                fade_voice(vc, 0, 128)
         keep = []
         for vc in self.voices:
             arr, pos = vc[0], vc[1]
@@ -2333,6 +2506,176 @@ class SampleKit(SynthKit):
                 keep.append(vc)
         self.voices = keep
         return out
+
+
+# ---------------------------------------------------------------- SFZ の読み込み
+NOTE_NAMES = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+
+
+def sfz_note(v):
+    """'36' や 'c#4' をノート番号に (SFZ の c4 = 60)"""
+    v = v.strip().lower()
+    if re.fullmatch(r"-?\d+", v):
+        return int(v)
+    m = re.fullmatch(r"([a-g])([#b♯♭]?)(-?\d+)", v)
+    if not m:
+        raise ValueError(v)
+    n = NOTE_NAMES[m.group(1)] + {"#": 1, "♯": 1, "b": -1, "♭": -1}.get(m.group(2), 0)
+    return n + (int(m.group(3)) + 1) * 12
+
+
+def _sfz_text(path, defines, depth=0):
+    """#include と #define を展開した本文"""
+    if depth > 8:
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as fp:
+        t = fp.read()
+    t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
+    t = re.sub(r"//[^\n]*", " ", t)
+    root = os.path.dirname(path)
+    out = []
+    for line in t.splitlines():
+        m = re.match(r"\s*#define\s+(\$\w+)\s+(.*?)\s*$", line)
+        if m:
+            defines[m.group(1)] = m.group(2)
+            continue
+        m = re.match(r'\s*#include\s+"([^"]+)"', line)
+        if m:
+            inc = os.path.join(root, m.group(1).replace("\\", "/"))
+            if os.path.exists(inc):
+                out.append(_sfz_text(inc, defines, depth + 1))
+            continue
+        for k in sorted(defines, key=len, reverse=True):
+            line = line.replace(k, defines[k])
+        out.append(line)
+    return "\n".join(out)
+
+
+def _sfz_opcodes(text):
+    ops = {}
+    ms = list(re.finditer(r"([A-Za-z0-9_]+)=", text))
+    for i, m in enumerate(ms):
+        v = text[m.end(): ms[i + 1].start() if i + 1 < len(ms) else len(text)].strip()
+        if m.group(1) != "sample":
+            v = v.split()[0] if v.split() else ""
+        ops[m.group(1)] = v
+    return ops
+
+
+def read_sfz(path):
+    """SFZ を読んで {ノート番号: [zone, ...]} と、使えなかったサンプルの数を返す。
+    対応: sample, key/lokey/hikey, lovel/hivel, seq_length/seq_position, lorand/hirand, volume, pan,
+    tune/transpose, pitch_keycenter/pitch_keytrack, amp_veltrack, group/off_by, default_path, #define, #include"""
+    root = os.path.dirname(os.path.abspath(path))
+    text = _sfz_text(path, {})
+    parts = re.split(r"<(\w+)>", text)
+    levels = {"control": {}, "global": {}, "master": {}, "group": {}}
+    order = ("global", "master", "group")
+    notes, seq, skipped = {}, {}, 0
+
+    def num(o, k, d, f=float):
+        try:
+            return f(o[k]) if k in o else d
+        except ValueError:
+            return d
+    for i in range(1, len(parts), 2):
+        head, body = parts[i].lower(), _sfz_opcodes(parts[i + 1])
+        if head in ("control", "global", "master", "group"):
+            if head == "global":
+                levels.update(master={}, group={})
+                levels["global"] = body
+            elif head == "master":
+                levels["master"], levels["group"] = body, {}
+            elif head == "group":
+                levels["group"] = body
+            else:
+                levels["control"] = body
+            continue
+        if head != "region":
+            continue
+        o = {}
+        for lv in order:
+            o.update(levels[lv])
+        o.update(body)
+        smp = o.get("sample", "")
+        if not smp or smp.startswith("*") or o.get("trigger", "attack") in ("release", "release_key"):
+            continue
+        smp = (levels["control"].get("default_path", "") + smp).replace("\\", "/")
+        f = os.path.normpath(os.path.join(root, smp))
+        if not f.lower().endswith(".wav"):
+            skipped += 1
+            continue
+        try:
+            if "key" in o:
+                lo = hi = sfz_note(o["key"])
+            elif "lokey" in o or "hikey" in o:
+                lo, hi = sfz_note(o.get("lokey", "0")), sfz_note(o.get("hikey", "127"))
+            else:
+                continue
+            center = sfz_note(o["pitch_keycenter"]) if "pitch_keycenter" in o else lo
+        except ValueError:
+            continue
+        seq_len = num(o, "seq_length", 1, int)
+        rl, rh = num(o, "lorand", 0.0), num(o, "hirand", 1.0)
+        z0 = {"file": f, "lo": num(o, "lovel", 1, int), "hi": num(o, "hivel", 127, int),
+              "seq": num(o, "seq_position", 1, int) if seq_len > 1 else 0,
+              "vol": num(o, "volume", 0.0), "pan": num(o, "pan", 0.0),
+              "veltrack": num(o, "amp_veltrack", 100.0)}
+        if (rl, rh) != (0.0, 1.0):
+            z0["rand"] = [rl, rh]
+        if "group" in o and o["group"] not in ("0", ""):
+            z0["group"] = num(o, "group", 0, int)
+        if "off_by" in o and o["off_by"] not in ("0", ""):
+            z0["off_by"] = num(o, "off_by", 0, int)
+        base_tune = num(o, "tune", 0.0) / 100.0 + num(o, "transpose", 0.0)
+        kt = num(o, "pitch_keytrack", 100.0) / 100.0
+        for n in range(max(0, lo), min(127, hi) + 1):
+            z = dict(z0)
+            t = base_tune + (n - center) * kt
+            if abs(t) > 1e-6:
+                z["tune"] = round(t, 4)
+            notes.setdefault(n, []).append(z)
+            if seq_len > 1:
+                seq[n] = max(seq.get(n, 0), seq_len)
+    return notes, seq, skipped
+
+
+RR_RE = re.compile(r"(?:[ _\-.]|^)(?:rr|r|round[ _\-]?robin|var|alt)[ _\-]?0*(\d+)(?=[ _\-.]|$)", re.I)
+
+
+def auto_zones(paths):
+    """何個かの WAV を、1つの叩き方の強さ別・ラウンドロビン用に並べる。
+    ファイル名の「rr2」「_r3」などで同じ強さの仲間を見分け、仲間の組を音の大きさの順に低い強さから割り当てる"""
+    groups = {}
+    for p in paths:
+        stem = os.path.splitext(os.path.basename(p))[0]
+        m = RR_RE.search(stem)
+        key = (stem[:m.start()] + stem[m.end():]) if m else stem
+        groups.setdefault(key, []).append(p)
+    # rr の印がないファイルは、それぞれが別の強さとみなす
+    def loud(p):
+        x, sr = read_wav(p, max_sec=0.3)
+        return float(np.sqrt(np.mean(x[: int(sr * 0.1)] ** 2)) + 1e-9)
+    layers = sorted(groups.values(), key=lambda g: np.mean([loud(p) for p in g]))
+    zones, nl = [], len(layers)
+    seq_len = max(len(g) for g in layers)
+    for i, g in enumerate(layers):
+        lo = 1 + (127 * i) // nl
+        hi = (127 * (i + 1)) // nl
+        for j, p in enumerate(sorted(g)):
+            zones.append({"file": p, "lo": lo, "hi": hi, "seq": (j + 1) if len(g) > 1 else 0,
+                          "veltrack": 60 if nl > 1 else 100})
+    return zones, (seq_len if seq_len > 1 else 0), nl
+
+
+def zones_summary(sl):
+    zs = sl.get("zones") or []
+    layers = len({(z.get("lo", 1), z.get("hi", 127)) for z in zs})
+    seq = int(sl.get("seq_len") or max([int(z.get("seq", 0)) for z in zs] + [0]))
+    t = tr("%d ファイル・強さ %d 段") % (len(zs), layers)
+    if seq > 1:
+        t += tr("・%d 通り") % seq
+    return t
 
 
 class KitPainter:
@@ -3373,7 +3716,7 @@ class KitWindow:
         ne.pack(side="left")
         ne.bind("<KeyRelease>", lambda e: self.rename())
         for txt, cmd in ((tr("新規"), self.new), (tr("開く…"), self.open), (tr("保存"), self.save),
-                         (tr("名前を付けて保存…"), self.save_as)):
+                         (tr("名前を付けて保存…"), self.save_as), (tr("SFZ を読み込む…"), self.import_sfz)):
             ttk.Button(bar, text=txt, command=cmd, takefocus=0).pack(side="left", padx=(6, 0))
         self.out_note = ttk.Frame(bar)
         self.out_note.pack(side="right")
@@ -3676,13 +4019,20 @@ class KitWindow:
                    command=lambda: self.app.kit_audition(n)).pack(side="right")
         r2 = ttk.Frame(f)
         r2.pack(fill="x", pady=(int(3 * S), 0))
-        fn = sl.get("file")
+        fn = sl.get("file") or bool(sl.get("zones"))
         err = self.app.kit_error(n)
-        txt = os.path.basename(fn) if fn else tr("内蔵音源")
+        if sl.get("zones"):
+            txt = zones_summary(sl)
+        else:
+            txt = os.path.basename(sl["file"]) if sl.get("file") else tr("内蔵音源")
         if err:
-            txt = tr("読み込めません: ") + txt
-        tk.Label(r2, text=txt, bg=C_BAR, fg=("#d9534f" if err else (C_ACC if fn else C_DIM)), font=FONT,
-                 anchor="w").pack(side="left", fill="x", expand=True)
+            txt = tr("読み込めません: ") + (err if sl.get("zones") else txt)
+        lbl = tk.Label(r2, text=txt, bg=C_BAR, fg=("#d9534f" if err else (C_ACC if fn else C_DIM)), font=FONT,
+                       anchor="w")
+        lbl.pack(side="left", fill="x", expand=True)
+        if sl.get("zones"):
+            Tooltip(lbl, "\n".join(os.path.basename(z["file"]) for z in sl["zones"][:12]) +
+                    ("\n…" if len(sl["zones"]) > 12 else ""))
         if fn:
             ttk.Button(r2, text=tr("外す"), takefocus=0,
                        command=lambda: self.set_file(n, None)).pack(side="right", padx=(4, 0))
@@ -3718,25 +4068,49 @@ class KitWindow:
         self.app.kit_changed(n, reload=(key == "tune"))
 
     def pick_file(self, n):
-        p = filedialog.askopenfilename(parent=self.top, title=tr("サンプルを選択"),
-                                       filetypes=[(tr("WAV ファイル"), "*.wav *.WAV"), (tr("すべて"), "*.*")])
-        if p:
-            try:
-                read_wav(p)
-            except Exception as e:
-                messagebox.showerror(APP, tr("読み込めませんでした:\n%s") % e, parent=self.top)
-                return
-            self.set_file(n, p)
-            self.app.kit_audition(n)
+        ps = filedialog.askopenfilenames(parent=self.top, title=tr("サンプルを選択 (複数選ぶと、強さ別・ラウンドロビンになります)"),
+                                         filetypes=[(tr("WAV ファイル"), "*.wav *.WAV"), (tr("すべて"), "*.*")])
+        ps = list(ps or [])
+        if not ps:
+            return
+        try:
+            for p in ps:
+                read_wav(p, max_sec=0.1)
+        except Exception as e:
+            messagebox.showerror(APP, tr("読み込めませんでした:\n%s") % e, parent=self.top)
+            return
+        if len(ps) == 1:
+            self.set_file(n, ps[0])
+        else:
+            zones, seq_len, nl = auto_zones(ps)
+            sl = self.slot(n, create=True)
+            sl.pop("file", None)
+            sl["zones"] = zones
+            if seq_len:
+                sl["seq_len"] = seq_len
+            else:
+                sl.pop("seq_len", None)
+            self.app.kit_changed(n, reload=True)
+            self.build_cards()
+            self.app.status(tr("%d 個のファイルを、強さ %d 段に分けて割り当てました") % (len(ps), nl))
+        self.app.kit_audition(n)
 
     def set_file(self, n, p):
         sl = self.slot(n, create=True)
+        sl.pop("zones", None)
+        sl.pop("seq_len", None)
         if p:
             sl["file"] = p
         else:
             sl.pop("file", None)
         self.app.kit_changed(n, reload=True)
         self.build_cards()
+
+    def import_sfz(self):
+        p = filedialog.askopenfilename(parent=self.top, title=tr("SFZ を読み込む"),
+                                       filetypes=[(tr("SFZ ファイル"), "*.sfz *.SFZ"), (tr("すべて"), "*.*")])
+        if p:
+            self.app.import_sfz(p)
 
     def add_slot(self):
         kit = self.app.kit
@@ -4439,7 +4813,8 @@ class App:
 
     # ------------------------------------------------ ドラムサンプラー
     def make_instr(self, sr):
-        return SampleKit(sr, self.kit)
+        # 同梱キットで鳴らす (読めないときだけ、計算で作る簡単な音)。テストでは real_drums=False で速くする
+        return SampleKit(sr, self.kit, model=self.cfg.get("real_drums", True))
 
     def sample_kit(self):
         e = self.engine
@@ -4509,19 +4884,58 @@ class App:
         self.root.lift()
         self.root.focus_force()
 
+    def import_sfz(self, path):
+        """SFZ のドラム音源を、今のキットとして読み込む"""
+        self.root.config(cursor="watch")
+        self.root.update_idletasks()
+        try:
+            notes, seq, skipped = read_sfz(path)
+        except Exception as ex:
+            self.root.config(cursor="")
+            messagebox.showerror(APP, tr("読み込めませんでした:\n%s") % ex)
+            return
+        if not notes:
+            self.root.config(cursor="")
+            msg = tr("鳴らせる音が見つかりませんでした。")
+            if skipped:
+                msg += "\n" + tr("この SFZ のサンプルは WAV 以外 (FLAC など) です。今は WAV だけに対応しています。")
+            messagebox.showwarning(APP, msg)
+            return
+        kit = new_kit(os.path.splitext(os.path.basename(path))[0])
+        base_notes = set(n for _, _, arts in KIT_PIECES for n, _ in arts)
+        for n, zs in sorted(notes.items()):
+            sl = {"vol": 0, "pan": 0, "tune": 0, "zones": zs}
+            if seq.get(n):
+                sl["seq_len"] = seq[n]
+            kit["slots"][str(n)] = sl
+            if n not in base_notes:                 # 絵の部位にない番号は「パーカッション」に並べる
+                kit["extra"].setdefault("perc", []).append([n, nname(n)])
+        self.set_kit(kit, None)
+        self.root.config(cursor="")
+        bad = [n for n in notes if self.kit_error(n)]
+        msg = tr("SFZ「%s」を読み込みました: %d 個の音") % (kit["name"], len(notes))
+        if skipped:
+            msg += tr(" (WAV 以外の %d 個は飛ばしました)") % skipped
+        if bad:
+            msg += tr(" / 読めないサンプルのある音: %d") % len(bad)
+        self.status(msg)
+
     def save_kit(self, path):
         """サンプルがキットと同じフォルダ (の下) にあれば相対パスで保存する"""
         base = os.path.dirname(os.path.abspath(path))
         out = json.loads(json.dumps(self.kit))
+
+        def rel(f):
+            try:
+                r = os.path.relpath(f, base)
+                return r.replace(os.sep, "/") if not r.startswith("..") else f
+            except ValueError:              # Windows でドライブが違うとき
+                return f
         for sl in out.get("slots", {}).values():
-            f = sl.get("file")
-            if f:
-                try:
-                    rel = os.path.relpath(f, base)
-                    if not rel.startswith(".."):
-                        sl["file"] = rel.replace(os.sep, "/")
-                except ValueError:          # Windows でドライブが違うとき
-                    pass
+            if sl.get("file"):
+                sl["file"] = rel(sl["file"])
+            for z in sl.get("zones") or []:
+                z["file"] = rel(z["file"])
         out["app"] = "Tsucchi kit"
         try:
             with open(path, "w", encoding="utf-8") as fp:
@@ -4548,9 +4962,14 @@ class App:
             f = sl.get("file")
             if f and not os.path.isabs(f):
                 sl["file"] = os.path.normpath(os.path.join(base, f))
+            for z in sl.get("zones") or []:
+                if not os.path.isabs(z["file"]):
+                    z["file"] = os.path.normpath(os.path.join(base, z["file"]))
         kit.pop("app", None)
         self.set_kit(kit, path)
         missing = [sl["file"] for sl in kit["slots"].values() if sl.get("file") and not os.path.exists(sl["file"])]
+        missing += [z["file"] for sl in kit["slots"].values() for z in (sl.get("zones") or [])
+                    if not os.path.exists(z["file"])]
         if missing:
             messagebox.showwarning(APP, tr("見つからないサンプルがあります (内蔵音源で鳴らします):\n") +
                                    "\n".join(missing[:8]))

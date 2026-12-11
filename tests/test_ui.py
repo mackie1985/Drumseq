@@ -21,6 +21,7 @@ D.load_config = lambda: {}
 class E:
     def __init__(s, x=0, y=0, state=0, delta=0): s.x=x; s.y=y; s.state=state; s.delta=delta; s.x_root=0; s.y_root=0; s.widget=None; s.keysym='a'
 root = tk.Tk(); app = D.App(root)
+app.cfg["real_drums"] = False          # テストを速くするため (リアルな音は test_core で確かめる)
 print('init ok, out =', app.out, '|', app.status_var.get())
 RH = app.RH; ppx = app.ppx
 cell = lambda step: step * 120 * ppx + 2
@@ -97,6 +98,23 @@ _D.simpledialog.askstring = lambda *a, **k: next(_ans)
 _D.simpledialog.askinteger = lambda *a, **k: next(_ans)
 kw.add_piece("tom", 450, 150)
 assert _D.kit_hit(kw.regions, 450, 150) == "x1" and 60 in app.song.rows
+import wave as _wave, numpy as _np
+def _mk(path, amp):
+    with _wave.open(path, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100)
+        w.writeframes((_np.sin(_np.arange(4000) / 7.0) * amp * 32767).astype("<i2").tobytes())
+    return path
+_fs = [_mk(td + "/k_%s_rr%d.wav" % (l, i), a) for l, a in (("p", .2), ("f", .8)) for i in (1, 2)]
+filedialog.NEXT[:] = [_fs]; kw.select("kick"); kw.pick_file(36)
+assert len(app.kit["slots"]["36"]["zones"]) == 4 and app.kit["slots"]["36"]["seq_len"] == 2
+kw.build_cards()
+with open(td + "/t.sfz", "w") as fp:
+    fp.write("<region> sample=k_p_rr1.wav key=38\n<region> sample=k_f_rr1.wav key=c3\n<region> sample=x.flac key=40\n")
+filedialog.NEXT[:] = [td + "/t.sfz"]; kw.import_sfz()
+assert app.kit["name"] == "t" and set(app.kit["slots"]) == {"38", "48"}
+app.save_kit(td + "/t.tkit"); app.open_kit(td + "/t.tkit")
+assert os.path.isabs(app.kit["slots"]["38"]["zones"][0]["file"])
+print('zones/sfz ui ok', app.status_text if hasattr(app, "status_text") else "")
 kw.scroll(1); kw.close()
 _mid = app.drag_mid_file()
 assert open(_mid, "rb").read(4) == b"MThd"

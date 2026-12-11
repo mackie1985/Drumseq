@@ -8,6 +8,7 @@
 import glob
 import importlib.metadata as md
 import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 
 # アプリに入る Python パッケージ (PyInstaller が DrumSeq.py の import からたどるもの)
@@ -134,6 +135,11 @@ Tsucchi includes the following third-party software. Each is licensed under the 
     pa = find_portaudio_license()
     parts.append(section("PortAudio (MIT-style License) — sounddevice に同梱 / bundled with sounddevice",
                          "\n\n".join(read(p) for p in pa) if pa else "http://www.portaudio.com/license.html"))
+    # 内蔵ドラムキット
+    lic = os.path.join(ROOT, "assets", "kits", "standard", "LICENSE.txt")
+    if os.path.exists(lic):
+        parts.append(section("MuseScore_General SoundFont (MIT) — 内蔵ドラムキット / built-in drum kit",
+                             open(lic, encoding="utf-8").read()))
     # tkdnd (tkinterdnd2 に同梱)
     parts.append(section("tkdnd (BSD-style License) — tkinterdnd2 に同梱 / bundled with tkinterdnd2",
                          "Copyright (c) Georgios Petasis and contributors.\n"

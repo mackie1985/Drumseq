@@ -1,0 +1,1240 @@
+{
+ "name": "Standard (MuseScore General)",
+ "slots": {
+  "27": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "27_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -6.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "28": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "28_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "29": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "29_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -6.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "30": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "30_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -6.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "31": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "31_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "31_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "32": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "32_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -8.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "33": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "33_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -3.2,
+     "pan": 0.0
+    }
+   ]
+  },
+  "34": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "34_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.8,
+     "pan": 0.0
+    }
+   ]
+  },
+  "35": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "35_001-080.wav",
+     "lo": 1,
+     "hi": 80,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_081-088.wav",
+     "lo": 81,
+     "hi": 88,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_089-096.wav",
+     "lo": 89,
+     "hi": 96,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_097-104.wav",
+     "lo": 97,
+     "hi": 104,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_105-112.wav",
+     "lo": 105,
+     "hi": 112,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_113-120.wav",
+     "lo": 113,
+     "hi": 120,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "35_121-127.wav",
+     "lo": 121,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "36": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "36_001-080.wav",
+     "lo": 1,
+     "hi": 80,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_081-088.wav",
+     "lo": 81,
+     "hi": 88,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_089-096.wav",
+     "lo": 89,
+     "hi": 96,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_097-104.wav",
+     "lo": 97,
+     "hi": 104,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_105-112.wav",
+     "lo": 105,
+     "hi": 112,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_113-120.wav",
+     "lo": 113,
+     "hi": 120,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    },
+    {
+     "file": "36_121-127.wav",
+     "lo": 121,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "37": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "37_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "38": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "38_001-080.wav",
+     "lo": 1,
+     "hi": 80,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_081-088.wav",
+     "lo": 81,
+     "hi": 88,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_089-096.wav",
+     "lo": 89,
+     "hi": 96,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_097-104.wav",
+     "lo": 97,
+     "hi": 104,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_105-112.wav",
+     "lo": 105,
+     "hi": 112,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_113-120.wav",
+     "lo": 113,
+     "hi": 120,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "38_121-127.wav",
+     "lo": 121,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "39": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "39_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "40": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "40_001-080.wav",
+     "lo": 1,
+     "hi": 80,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_081-088.wav",
+     "lo": 81,
+     "hi": 88,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_089-096.wav",
+     "lo": 89,
+     "hi": 96,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_097-104.wav",
+     "lo": 97,
+     "hi": 104,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_105-112.wav",
+     "lo": 105,
+     "hi": 112,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_113-120.wav",
+     "lo": 113,
+     "hi": 120,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    },
+    {
+     "file": "40_121-127.wav",
+     "lo": 121,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "41": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "41_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.8,
+     "pan": 0.0
+    }
+   ]
+  },
+  "42": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "42_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.8,
+     "pan": 0.0,
+     "group": 1,
+     "off_by": 1
+    }
+   ]
+  },
+  "43": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "43_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.8,
+     "pan": 0.0
+    }
+   ]
+  },
+  "44": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "44_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.8,
+     "pan": 0.0,
+     "group": 1,
+     "off_by": 1
+    }
+   ]
+  },
+  "45": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "45_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "46": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "46_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 1.2,
+     "pan": 0.0,
+     "group": 1,
+     "off_by": 1
+    }
+   ]
+  },
+  "47": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "47_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "48": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "48_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "49": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "49_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -7.2,
+     "pan": 0.0
+    }
+   ]
+  },
+  "50": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "50_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "51": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "51_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -8.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "52": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "52_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -7.2,
+     "pan": 0.0
+    }
+   ]
+  },
+  "53": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "53_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -8.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "54": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "54_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "55": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "55_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -6.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "56": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "56_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "57": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "57_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -8.8,
+     "pan": 0.0
+    }
+   ]
+  },
+  "58": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "58_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "59": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "59_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -8.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "60": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "60_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "61": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "61_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "62": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "62_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "63": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "63_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "64": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "64_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "65": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "65_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "66": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "66_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -3.2,
+     "pan": 0.0
+    }
+   ]
+  },
+  "67": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "67_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.8,
+     "pan": 0.0
+    }
+   ]
+  },
+  "68": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "68_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -6.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "69": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "69_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "70": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "70_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "71": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "71_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "72": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "72_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "73": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "73_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -4.0,
+     "pan": 0.0,
+     "group": 5,
+     "off_by": 5
+    }
+   ]
+  },
+  "74": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "74_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -0.8,
+     "pan": 0.0,
+     "group": 5,
+     "off_by": 5
+    }
+   ]
+  },
+  "75": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "75_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "76": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "76_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "77": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "77_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "78": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "78_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0,
+     "group": 4,
+     "off_by": 4
+    }
+   ]
+  },
+  "79": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "79_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0,
+     "group": 4,
+     "off_by": 4
+    }
+   ]
+  },
+  "80": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "80_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0,
+     "group": 5,
+     "off_by": 5
+    }
+   ]
+  },
+  "81": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "81_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0,
+     "group": 5,
+     "off_by": 5
+    }
+   ]
+  },
+  "82": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "82_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -0.6,
+     "pan": 0.0
+    }
+   ]
+  },
+  "83": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "83_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "84": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "84_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "85": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "85_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": 0.0,
+     "pan": 0.0
+    }
+   ]
+  },
+  "86": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "86_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0,
+     "group": 6,
+     "off_by": 6
+    }
+   ]
+  },
+  "87": {
+   "vol": 0,
+   "pan": 0,
+   "tune": 0,
+   "zones": [
+    {
+     "file": "87_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0,
+     "group": 6,
+     "off_by": 6
+    },
+    {
+     "file": "87_001-127.wav",
+     "lo": 1,
+     "hi": 127,
+     "seq": 0,
+     "veltrack": 60,
+     "vol": -2.0,
+     "pan": 0.0,
+     "group": 6,
+     "off_by": 6
+    }
+   ]
+  }
+ },
+ "extra": {}
+}
