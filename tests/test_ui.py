@@ -116,6 +116,37 @@ app.save_kit(td + "/t.tkit"); app.open_kit(td + "/t.tkit")
 assert os.path.isabs(app.kit["slots"]["38"]["zones"][0]["file"])
 print('zones/sfz ui ok', app.status_text if hasattr(app, "status_text") else "")
 kw.scroll(1); kw.close()
+# 変拍子パターン集とフィル
+s = app.song
+n0 = s.measures
+app.start_tick = 0
+top = app.pattern_dialog()
+ui = app._pattern_ui
+assert len(ui["tv"].get_children()) == len(D.pattern_catalog()) > 700
+ui["mf"].set("7/8 (2+2+3)"); ui["fill"]()
+assert len(ui["tv"].get_children()) == 11 * 3                     # 8分の拍子はシャッフルなし
+ui["sf"].set(D.tr(D.STYLE_LABELS["metal"])); ui["fill"]()
+assert len(ui["tv"].get_children()) == 3
+ui["mf"].set(D.tr("すべて")); ui["fill"](); ui["sort"]("style"); ui["sort"]("style")
+PM = {m[0]: m for m in D.PATTERN_METERS}
+app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0)
+assert s.measures == n0 + 4 and s.meter_of(0)[:2] == (7, 8) and s.meter_of(0)[2] == [2, 2, 3]
+assert s.meter_of(4)[:2] != (7, 8) or n0 == 0
+assert any(0 <= t < s.bar_start(4) for t in s.notes.get(38, {}))
+app.sel = (1, 3)
+app.apply_pattern(PM["5/4 (3+2)"], "funk", 2, "over", False, 1, 2)
+assert s.meter_of(1)[:2] == (5, 4) and s.meter_of(3)[:2] == (7, 8)
+for _ in range(2):
+    app.undo()
+assert s.measures == n0
+app.sel = None; app.start_tick = 0
+before = sum(len(d) for d in s.notes.values())
+ft = app.fill_dialog()
+after = sum(len(d) for d in s.notes.values())
+app.make_fill_at(0, "accent", "bar", 3)
+app.undo()
+assert sum(len(d) for d in s.notes.values()) == before
+print("pattern/fill ui ok")
 _mid = app.drag_mid_file()
 assert open(_mid, "rb").read(4) == b"MThd"
 app.dnd_ok = True; app.dnd_click()

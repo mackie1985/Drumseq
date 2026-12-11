@@ -53,7 +53,7 @@ except Exception:
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
@@ -277,6 +277,49 @@ EN = {
     '日本語': '日本語',
     'ボタンの角を丸くする': 'Rounded buttons',
     'DAW へドラッグ': 'Drag to DAW',
+    'パターン': 'Patterns',
+    '変拍子パターン集…': 'Odd-meter pattern library…',
+    '変拍子パターン集': 'Odd-meter pattern library',
+    'フィルを作る…': 'Make a fill…',
+    'フィルを作る': 'Make a fill',
+    '拍子': 'Meter',
+    'スタイル': 'Style',
+    'ロック': 'Rock',
+    'メタル (ツーバス)': 'Metal (double bass)',
+    'ブラスト': 'Blast beat',
+    'ジェント (シンコペーション)': 'Djent (syncopated)',
+    'シャッフル': 'Shuffle',
+    'ラテン (ボサノバ風)': 'Latin (bossa-style)',
+    'ダンス (4つ打ち風)': 'Dance (four-on-the-floor style)',
+    'レゲエ (ワンドロップ)': 'Reggae (one drop)',
+    '基本': 'Basic',
+    'キック多め': 'Busier kick',
+    'シンコペーション': 'Syncopated',
+    'ジャンル': 'Genre',
+    '形': 'Variation',
+    '%d 個': '%d patterns',
+    'ハーフタイム': 'Half-time',
+    'ファンク (16分・ゴースト)': 'Funk (16ths, ghost notes)',
+    'ライド': 'Ride',
+    'タム (トライバル)': 'Toms (tribal)',
+    '小節数': 'Bars',
+    '最後の小節にフィル': 'Fill in the last bar',
+    '別の形にする': 'Try another variation',
+    'カーソルの位置に挿入': 'Insert at cursor',
+    '選んだ小節に上書き': 'Replace selected bars',
+    '閉じる': 'Close',
+    '「%s」%s を %d小節目から %d小節 入れました': 'Added "%s" %s from bar %d (%d bars)',
+    '%d小節目 (%s) にフィルを入れます。次の小節の頭にはクラッシュが入ります': 'Fill for bar %d (%s). A crash goes on the first beat of the next bar.',
+    '長さ': 'Length',
+    '種類': 'Type',
+    '最後のまとまり': 'Last group',
+    '小節の後半': 'Second half of the bar',
+    '1小節まるごと': 'Whole bar',
+    'タム回し': 'Tom roll',
+    'スネア (だんだん強く)': 'Snare (crescendo)',
+    'まとまり強調': 'Group accents',
+    'おまかせ': 'Surprise me',
+    '作り直す': 'Make another',
     'SFZ を読み込む…': 'Import SFZ…',
     'SFZ を読み込む': 'Import SFZ',
     'SFZ ファイル': 'SFZ files',
@@ -2036,6 +2079,307 @@ class SynthKit:
 
     def reset(self):
         self.voices = []
+
+
+# ================================================================ 変拍子のパターン集とフィル
+# (表記, 分子, 分母, まとまり)。まとまりは「小節の長さ ÷ まとまりの合計」を1単位として数える
+PATTERN_METERS = (
+    ("4/4 (3+3+2)", 4, 4, [3, 3, 2]),
+    ("5/4 (3+2)", 5, 4, [3, 2]),
+    ("5/4 (2+3)", 5, 4, [2, 3]),
+    ("5/8 (3+2)", 5, 8, [3, 2]),
+    ("5/8 (2+3)", 5, 8, [2, 3]),
+    ("6/8 (3+3)", 6, 8, [3, 3]),
+    ("7/4 (4+3)", 7, 4, [4, 3]),
+    ("7/4 (2+2+3)", 7, 4, [2, 2, 3]),
+    ("7/8 (2+2+3)", 7, 8, [2, 2, 3]),
+    ("7/8 (3+2+2)", 7, 8, [3, 2, 2]),
+    ("7/8 (2+3+2)", 7, 8, [2, 3, 2]),
+    ("7/16 (2+2+3)", 7, 16, [2, 2, 3]),
+    ("9/8 (2+2+2+3)", 9, 8, [2, 2, 2, 3]),
+    ("9/8 (3+3+3)", 9, 8, [3, 3, 3]),
+    ("9/16 (2+2+2+3)", 9, 16, [2, 2, 2, 3]),
+    ("10/8 (3+3+2+2)", 10, 8, [3, 3, 2, 2]),
+    ("10/8 (3+2+3+2)", 10, 8, [3, 2, 3, 2]),
+    ("11/8 (3+3+3+2)", 11, 8, [3, 3, 3, 2]),
+    ("11/8 (2+2+3+2+2)", 11, 8, [2, 2, 3, 2, 2]),
+    ("11/16 (3+3+3+2)", 11, 16, [3, 3, 3, 2]),
+    ("12/8 (3+3+3+3)", 12, 8, [3, 3, 3, 3]),
+    ("13/8 (3+3+3+2+2)", 13, 8, [3, 3, 3, 2, 2]),
+    ("13/8 (3+2+3+2+3)", 13, 8, [3, 2, 3, 2, 3]),
+    ("15/8 (3+3+3+3+3)", 15, 8, [3, 3, 3, 3, 3]),
+    ("15/8 (2+2+2+3+3+3)", 15, 8, [2, 2, 2, 3, 3, 3]),
+    ("17/8 (3+3+3+3+3+2)", 17, 8, [3, 3, 3, 3, 3, 2]),
+)
+PATTERN_STYLES = ("rock", "half", "funk", "ride", "metal", "blast", "djent", "shuffle", "latin", "dance",
+                  "reggae", "tom")
+STYLE_LABELS = {"rock": "ロック", "half": "ハーフタイム", "funk": "ファンク (16分・ゴースト)", "ride": "ライド",
+                "metal": "メタル (ツーバス)", "blast": "ブラスト", "djent": "ジェント (シンコペーション)",
+                "shuffle": "シャッフル", "latin": "ラテン (ボサノバ風)", "dance": "ダンス (4つ打ち風)",
+                "reggae": "レゲエ (ワンドロップ)", "tom": "タム (トライバル)"}
+PATTERN_VARIANTS = ("基本", "キック多め", "シンコペーション")
+FILL_KINDS = ("toms", "snare", "accent", "random")
+FILL_LABELS = {"toms": "タム回し", "snare": "スネア (だんだん強く)", "accent": "まとまり強調",
+               "random": "おまかせ"}
+FILL_LENGTHS = ("group", "half", "bar")
+FILL_LEN_LABELS = {"group": "最後のまとまり", "half": "小節の後半", "bar": "1小節まるごと"}
+TOMS_DOWN = (38, 50, 48, 47, 45, 43, 41)            # スネア → ハイタム → … → フロアタム
+
+
+def pattern_catalog():
+    """パターン集の一覧 [(拍子の番号, ジャンル, 形の番号)]。シャッフルは4分の拍子だけ"""
+    out = []
+    for mi, (_, num, den, g) in enumerate(PATTERN_METERS):
+        for st in PATTERN_STYLES:
+            if st == "shuffle" and den != 4:
+                continue
+            for vi in range(len(PATTERN_VARIANTS)):
+                out.append((mi, st, vi))
+    return out
+
+
+def meter_sort_key(mi):
+    _, num, den, g = PATTERN_METERS[mi]
+    return (num / den, den, PATTERN_METERS[mi][0])
+
+
+def group_heads(L, groups):
+    """まとまりの頭 (小節の中の tick)"""
+    if not groups or L % sum(groups):
+        return [0]
+    gu = L // sum(groups)
+    out, acc = [], 0
+    for g in groups:
+        out.append(acc * gu)
+        acc += g
+    return out
+
+
+def make_groove(num, den, groups, style, var=0, seed=0, variant=0):
+    """1小節ぶんのグルーヴ [(tick, ノート, 強さ)]。var=1 は2小節目用の少し変えた形、
+    variant は形 (0 基本 / 1 キック多め / 2 シンコペーション)"""
+    rnd = random.Random(seed * 7919 + var * 31 + variant)
+    L = PPQ * 4 * num // den
+    heads = group_heads(L, groups)
+    gu = L // max(1, sum(groups))
+    e8, e16 = PPQ // 2, PPQ // 4
+    st8 = e8 if gu % e8 == 0 or den <= 8 else e16      # 8分で刻む (16分の拍子は16分)
+    ev = {}
+
+    def put(t, n, v):
+        if 0 <= t < L:
+            ev[(t, n)] = int(clamp(v + rnd.randint(-4, 4), 1, 127))
+
+    def has(t, n):
+        return (t, n) in ev
+    ends = heads[1:] + [L]
+    even = [h for i, h in enumerate(heads) if i % 2 == 0]
+    odd = [h for i, h in enumerate(heads) if i % 2 == 1]
+    if len(heads) % 2 and len(heads) > 1 and ends[-1] - heads[-1] >= 3 * gu:
+        odd = odd + [L - gu]                    # 奇数個のまとまり: 最後のまとまりの終わりにもスネア
+    mid = next((h for h in heads if h >= L // 2), heads[-1])
+
+    def hats(n=42, step=None, acc=100, off=74):
+        for t in range(0, L, step or st8):
+            put(t, n, acc if t in heads else off)
+    if style in ("rock", "half", "ride"):
+        hats(51 if style == "ride" else 42)
+        if style == "ride":
+            for h in heads:
+                put(h, 44, 70)
+            if var:
+                put(0, 53, 104)
+        if style == "half":
+            put(0, 36, 118)
+            if heads[1:] and heads[1] < mid:
+                put(heads[1] + st8, 36, 96)
+            put(mid, 38, 120)
+            if var:
+                put(mid - e16, 38, 34)
+                put(L - st8, 36, 92)
+        else:
+            for h in even:
+                put(h, 36, 116)
+            for h in odd:
+                put(h, 38, 118)
+            if var:
+                for h in odd:
+                    if not has(h - st8, 36):
+                        put(h - st8, 36, 94)
+                if style == "rock":
+                    ev.pop((L - st8, 42), None)
+                    put(L - st8, 46, 92)
+    elif style == "funk":
+        hats(42, e16, 100, 60)
+        for t in range(0, L, e8):
+            if t not in heads:
+                put(t, 42, 82)
+        for h in even:
+            put(h, 36, 116)
+        if heads[1:]:
+            put(heads[0] + 3 * e16, 36, 98)
+        for h in odd:
+            put(h, 38, 118)
+            put(h - e16, 38, 32)
+        free = [t for t in range(0, L, e16) if not has(t, 38) and not has(t, 36) and t not in heads]
+        for t in rnd.sample(free, min(len(free), 2 + var)):
+            put(t, 38, 30)
+    elif style == "metal":
+        step = e16 if variant != 1 else e8
+        for t in range(0, L, step):
+            put(t, 36, 104 if t in heads else 92)
+        for h in (odd if variant != 1 else [mid]):
+            put(h, 38, 122)
+        for i, h in enumerate(heads):
+            put(h, 49 if i == 0 else (52 if i % 2 else 57), 110)
+        if variant == 2:
+            for t in range(0, L, e8):
+                if t not in heads:
+                    put(t, 51, 84)
+    elif style == "blast":
+        for t in range(0, L, e8):
+            put(t, 51, 96)
+        for t in range(0, L, e16 if variant != 1 else e8):
+            if (t // (e16 if variant != 1 else e8)) % 2 == 0:
+                put(t, 36, 108)
+            else:
+                put(t, 38, 112)
+        for h in heads:
+            put(h, 49 if variant == 2 else 51, 112)
+    elif style == "djent":
+        for h in heads:
+            put(h, 52 if h else 49, 104)
+            put(h, 36, 118)
+            if h + 3 * e16 < L and h + 3 * e16 not in heads:
+                put(h + 3 * e16, 36, 104)
+        for t in range(0, L, e8):
+            if t not in heads:
+                put(t, 51, 76)
+        put(mid, 38, 122)
+        if var:
+            put(L - e16, 36, 100)
+    elif style == "shuffle":
+        for b in range(0, L, PPQ):
+            put(b, 42, 100 if b in heads else 80)
+            put(b + PPQ * 2 // 3, 42, 64)
+            if var and rnd.random() < .4:
+                put(b + PPQ * 2 // 3, 38, 30)
+        for h in even:
+            put(h, 36, 114)
+        for h in odd:
+            put(h, 38, 118)
+        if heads[1:]:
+            put(heads[0] + PPQ * 2 // 3 + PPQ, 36, 90)
+    elif style == "latin":
+        hats(42, e8, 88, 66)
+        for gi, (a, b) in enumerate(zip(heads, ends)):
+            put(a, 36, 108)
+            if b - a >= 2 * gu and a + 3 * e16 < b:
+                put(a + 3 * e16, 36, 84)
+            if b - a >= 2 * gu:
+                put(a + gu, 37, 96 if gi % 2 else 88)
+            if b - a >= 3 * gu:
+                put(b - gu // 2 if gu >= e8 else b - gu, 37, 82)
+    elif style == "dance":
+        for h in heads:
+            put(h, 36, 118)
+            put(h + e8 if h + e8 < ends[heads.index(h)] else h + e16, 46, 90)
+        for t in range(0, L, e16):
+            if not any(has(t, n) for n in (46,)):
+                put(t, 42, 58 if t % e8 else 72)
+        for h in odd:
+            put(h, 39, 112)
+            put(h, 38, 96)
+    elif style == "reggae":
+        for t in range(0, L, e8):
+            put(t, 42, 92 if t % PPQ else 62)
+        put(mid, 36, 116)
+        put(mid, 37, 112)
+        if var:
+            put(heads[-1] + e16 * 3 if heads[-1] + e16 * 3 < L else L - e16, 37, 70)
+    elif style == "tom":
+        for h in heads:
+            put(h, 44, 72)
+        for t in range(0, L, st8):
+            if t in heads:
+                put(t, 43, 112)
+            else:
+                put(t, 45 if (t // st8) % 2 else 47, 78)
+        for h in even:
+            put(h, 36, 112)
+        put(heads[-1], 38, 116)
+        if var:
+            for t in range(heads[-1], L, e16):
+                put(t, 41 if (t // e16) % 2 else 43, 90)
+    # 形: キック多め / シンコペーション (メタル・ブラストは上で別の形にしている)
+    if style not in ("metal", "blast"):
+        snare_t = {t for (t, n) in ev if n in (38, 37, 39)}
+        if variant == 1:
+            for a, b in zip(heads, ends):
+                for t in (a + st8, a + 2 * st8) if b - a >= 3 * gu else (a + st8,):
+                    if t < b and t not in snare_t and rnd.random() < 0.8:
+                        put(t, 36, 92)
+        elif variant == 2:
+            for h in heads[1:]:
+                if h - e16 not in snare_t:
+                    put(h - e16, 36, 98)
+                if h in even and has(h, 36) and rnd.random() < 0.5:
+                    del ev[(h, 36)]
+                    put(h + e16, 36, 96)
+            put(L - e16, 38, 40)
+    return sorted((t, n, v) for (t, n), v in ev.items())
+
+
+def make_fill(L, heads, start, kind, seed=0):
+    """小節の start〜終わりに入れるフィル [(tick, ノート, 強さ)]。まとまりの区切りで太鼓を変える"""
+    rnd = random.Random(seed)
+    e8, e16 = PPQ // 2, PPQ // 4
+    bounds = sorted(set([h for h in heads if start <= h < L] + [start])) + [L]
+    groups = list(zip(bounds[:-1], bounds[1:]))
+    span = max(1, L - start)
+    ev = []
+
+    def vel(t, base=72, top=120):
+        return int(base + (top - base) * (t - start) / span)
+    if kind == "random":
+        kind = rnd.choice(("toms", "snare", "accent", "mix"))
+    k = len(groups)
+    if kind == "toms":
+        idx = [round(i * (len(TOMS_DOWN) - 1) / max(1, k - 1)) for i in range(k)] if k > 1 else [3]
+        for gi, (a, b) in enumerate(groups):
+            d = TOMS_DOWN[idx[gi]]
+            for t in range(a, b, e16):
+                ev.append((t, d, vel(t) + (8 if t == a else 0)))
+            ev.append((a, 36, 100))
+    elif kind == "snare":
+        for t in range(start, L, e16):
+            ev.append((t, 38, vel(t, 46, 122)))
+        for a, _ in groups:
+            ev.append((a, 36, 96))
+    elif kind == "accent":
+        for gi, (a, b) in enumerate(groups):
+            ev += [(a, 36, 120), (a, 43 if gi % 2 else 38, 122), (a, 49 if gi == k - 1 and k > 1 else 46, 100)]
+            for t in range(a + e16, b, e16):
+                ev.append((t, 38, 34 if t % e8 else 46))
+    else:                                   # mix: 落ちていくタムに休みや 8分を混ぜる
+        for gi, (a, b) in enumerate(groups):
+            step = e8 if rnd.random() < 0.35 else e16
+            for t in range(a, b, step):
+                if t != a and rnd.random() < 0.15:
+                    continue
+                pos = min(len(TOMS_DOWN) - 1, int((t - start) / span * len(TOMS_DOWN)))
+                d = TOMS_DOWN[max(0, min(len(TOMS_DOWN) - 1, pos + rnd.choice((-1, 0, 0, 1))))]
+                ev.append((t, d, vel(t)))
+            ev.append((a, 36, 104))
+    return sorted(set(ev))
+
+
+def fill_start(L, heads, length):
+    if length == "bar":
+        return 0
+    if length == "half":
+        return next((h for h in heads if h >= L // 2), heads[-1] if heads else L // 2)
+    return heads[-1] if heads else L - PPQ
 
 
 # ================================================================ 内蔵ドラム (録音された音: MuseScore General の Standard キット)
@@ -4525,7 +4869,7 @@ class App:
                 "<KeyPress-f>": lambda: self.step_add(False)}
         mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_any, "x": self.cut_any,
                 "v": self.paste_any, "d": self.dup_any, "a": self.select_all_any, "s": self.save,
-                "o": self.open_file, "n": self.new, "e": self.export_mid}
+                "o": self.open_file, "n": self.new, "e": self.export_mid, "f": self.fill_dialog}
         for k, fn in keys.items():
             r.bind_all(k, self._key(fn))
         # 数字の欄に入力中でも、タップ・再生・モード切替のキーはグリッドに戻して実行する
@@ -4648,6 +4992,10 @@ class App:
         e.add_command(label=tr("ヒューマナイズ (ベロシティを人間らしく)…"), command=self.humanize)
         e.add_command(label=tr("ベロシティを一括で増減…"), command=self.scale_vel)
         m.add_cascade(label=tr("編集"), menu=e)
+        pm = tk.Menu(m, tearoff=0)
+        pm.add_command(label=tr("変拍子パターン集…"), command=self.pattern_dialog)
+        pm.add_command(label=tr("フィルを作る…"), accelerator=MODL + "F", command=self.fill_dialog)
+        m.add_cascade(label=tr("パターン"), menu=pm)
         k = tk.Menu(m, tearoff=0)
         k.add_command(label=tr("表示する音色…"), command=self.rows_dialog)
         k.add_command(label=tr("音色の並びを初期状態に戻す"), command=self.reset_rows)
@@ -6810,6 +7158,307 @@ class App:
         s = self.song
         bar = s.bar_at(t)
         return (t - s.bar_start(bar)) in s.beat_ticks(bar)
+
+    # ------------------------------------------------ 変拍子のパターン集とフィル
+    def apply_pattern(self, meter, style, n, mode="insert", fill=True, seed=0, variant=0):
+        """パターン集のグルーヴを入れる。mode="insert" はカーソル位置に n 小節足す、"over" は選んだ小節に上書き"""
+        s = self.song
+        label, num, den, groups = meter
+        if mode == "over" and self.sel:
+            at, n = self.sel[0], self.sel[1] - self.sel[0]
+        else:
+            at = s.bar_at(self.start_tick) if s.measures else 0
+        b = at + n
+
+        def effective(bar):
+            k = s.meter_key(bar)
+            e = s.meters[k]
+            ph = (bar - k) % len(e["seq"])
+            return e["seq"][ph:] + e["seq"][:ph], list(e.get("grouping") or [])
+        self.push_undo()
+        if mode == "insert":
+            orig = effective(at)
+            s.insert_bars(at, n)
+        else:
+            orig = effective(b) if b < s.measures else None
+            if b > s.measures:
+                s.measures = b
+            for k in [k for k in s.meters if at < k < b]:
+                del s.meters[k]
+        s.set_meter_at(at, [(num, den)], groups)
+        if orig is not None and b < s.measures and b not in s.meters:
+            s.set_meter_at(b, orig[0], orig[1])
+        ta, tb = s.bar_start(at), s.bar_start(b)
+        s.clear_range(ta, tb)
+        L = s.bar_len(at)
+        heads = group_heads(L, groups)
+        for i in range(n):
+            t0 = s.bar_start(at + i)
+            ev = make_groove(num, den, groups, style, var=i % 2, seed=seed + i // 2, variant=variant)
+            if fill and n >= 2 and i == n - 1:
+                st = fill_start(L, heads, "group")
+                ev = [e for e in ev if e[0] < st] + make_fill(L, heads, st, "toms", seed)
+            if i == 0:
+                ev.append((0, 49, 112))
+            for t, nn, v in ev:
+                s.put(nn, t0 + t, v)
+                self.ensure_row(nn)
+        if fill and b < s.measures:
+            s.put(49, tb, 116)
+            s.put(36, tb, 116)
+        s.rev += 1
+        self.meas_var.set(str(s.measures))
+        self.sel = (at, b)
+        self.redraw_all()
+        self.focus_changed()
+        self.status(tr("「%s」%s を %d小節目から %d小節 入れました") %
+                    (label, tr(STYLE_LABELS[style]) + " / " + tr(PATTERN_VARIANTS[variant]), at + 1, n))
+
+    def pattern_dialog(self):
+        """パターン集: 拍子・ジャンル・形の表。見出しで並べ替え、上の欄で絞り込み"""
+        top = tk.Toplevel(self.root, bg=C_BAR)
+        top.title(tr("変拍子パターン集"))
+        top.transient(self.root)
+        fr = ttk.Frame(top, padding=14)
+        fr.pack(fill="both", expand=True)
+        cfg = self.cfg.get("pattern", {})
+        ALL = tr("すべて")
+        mlabels = [PATTERN_METERS[i][0] for i in sorted(range(len(PATTERN_METERS)), key=meter_sort_key)]
+        slabels = [tr(STYLE_LABELS[s_]) for s_ in PATTERN_STYLES]
+        flt = ttk.Frame(fr)
+        flt.grid(row=0, column=0, columnspan=2, sticky="w")
+        ttk.Label(flt, text=tr("拍子")).pack(side="left")
+        mf = tk.StringVar(value=cfg.get("f_meter", ALL))
+        ttk.Combobox(flt, textvariable=mf, values=[ALL] + mlabels, width=18, state="readonly").pack(
+            side="left", padx=(6, 16))
+        ttk.Label(flt, text=tr("ジャンル")).pack(side="left")
+        sf = tk.StringVar(value=cfg.get("f_style", ALL))
+        ttk.Combobox(flt, textvariable=sf, values=[ALL] + slabels, width=22, state="readonly").pack(
+            side="left", padx=(6, 16))
+        cnt = ttk.Label(flt, style="Dim.TLabel")
+        cnt.pack(side="left")
+        cols = ("meter", "style", "variant")
+        tv = ttk.Treeview(fr, columns=cols, show="headings", height=14, selectmode="browse")
+        heads_txt = {"meter": tr("拍子"), "style": tr("ジャンル"), "variant": tr("形")}
+        for c, w in zip(cols, (150, 220, 130)):
+            tv.column(c, width=int(w * self.S), anchor="w")
+        sb = ttk.Scrollbar(fr, orient="vertical", command=tv.yview)
+        tv.configure(yscrollcommand=sb.set)
+        tv.grid(row=1, column=0, sticky="nsew", pady=(8, 0))
+        sb.grid(row=1, column=1, sticky="ns", pady=(8, 0))
+        fr.columnconfigure(0, weight=1)
+        fr.rowconfigure(1, weight=1)
+        catalog = pattern_catalog()
+        state = {"sort": cfg.get("sort", "meter"), "rev": bool(cfg.get("rev", False)), "seed": 0}
+        sorders = {s_: i for i, s_ in enumerate(PATTERN_STYLES)}
+
+        def key(e):
+            mi, st, vi = e
+            if state["sort"] == "style":
+                return (sorders[st], meter_sort_key(mi), vi)
+            if state["sort"] == "variant":
+                return (vi, meter_sort_key(mi), sorders[st])
+            return (meter_sort_key(mi), sorders[st], vi)
+
+        def fill_table(*_):
+            for c in cols:
+                arrow = (" ▼" if state["rev"] else " ▲") if c == state["sort"] else ""
+                tv.heading(c, text=heads_txt[c] + arrow, command=lambda c=c: sort_by(c))
+            keep = tv.selection()
+            tv.delete(*tv.get_children())
+            rows = [e for e in catalog
+                    if (mf.get() in ("", ALL) or PATTERN_METERS[e[0]][0] == mf.get())
+                    and (sf.get() in ("", ALL) or tr(STYLE_LABELS[e[1]]) == sf.get())]
+            rows.sort(key=key, reverse=state["rev"])
+            for mi, st, vi in rows:
+                tv.insert("", "end", iid="%d|%s|%d" % (mi, st, vi),
+                          values=(PATTERN_METERS[mi][0], tr(STYLE_LABELS[st]), tr(PATTERN_VARIANTS[vi])))
+            cnt.config(text=tr("%d 個") % len(rows))
+            want = keep[0] if keep else cfg.get("last")
+            ids = tv.get_children()
+            if ids:
+                pick = want if want in ids else ids[0]
+                tv.selection_set(pick)
+                tv.see(pick)
+            redraw()
+
+        def sort_by(c):
+            state["rev"] = (not state["rev"]) if state["sort"] == c else False
+            state["sort"] = c
+            fill_table()
+        for var in (mf, sf):                         # 絞り込みを変えたら表を作り直す
+            if hasattr(var, "trace_add"):
+                var.trace_add("write", fill_table)
+        side = ttk.Frame(fr)
+        side.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Label(side, text=tr("小節数")).pack(side="left")
+        nv = tk.StringVar(value=str(cfg.get("bars", 4)))
+        ttk.Spinbox(side, from_=1, to=16, width=4, textvariable=nv).pack(side="left", padx=(6, 16))
+        fv = tk.BooleanVar(value=cfg.get("fill", True))
+        ttk.Checkbutton(side, text=tr("最後の小節にフィル"), variable=fv, command=lambda: redraw()).pack(side="left")
+        W, H = int(560 * self.S), int(150 * self.S)
+        cv = tk.Canvas(fr, width=W, height=H, bg=C_LANE, highlightthickness=0)
+        cv.grid(row=3, column=0, columnspan=2, sticky="we", pady=(10, 0))
+
+        def cur():
+            sel = tv.selection()
+            if not sel:
+                return None
+            mi, st, vi = sel[0].split("|")
+            return int(mi), st, int(vi)
+
+        def redraw(*_):
+            cv.delete("all")
+            c = cur()
+            if c is None:
+                return
+            mi, st, vi = c
+            _, num, den, groups = PATTERN_METERS[mi]
+            L = PPQ * 4 * num // den
+            bars = 2
+            hd = group_heads(L, groups)
+            ev = []
+            for i in range(bars):
+                e = make_groove(num, den, groups, st, var=i, seed=state["seed"], variant=vi)
+                if fv.get() and i == bars - 1:
+                    s0 = fill_start(L, hd, "group")
+                    e = [x for x in e if x[0] < s0] + make_fill(L, hd, s0, "toms", state["seed"])
+                ev += [(t + i * L, n, v) for t, n, v in e]
+            notes = [n for n in DEFAULT_ROWS if any(x[1] == n for x in ev)]
+            notes += sorted({x[1] for x in ev} - set(notes))
+            if not notes:
+                return
+            lw = int(96 * self.S)
+            rh = (H - 4) / len(notes)
+            cw = (W - lw) / (bars * L)
+            edges = hd + [L]
+            for i in range(bars):
+                for gi in range(len(hd)):
+                    x0, x1 = lw + (i * L + edges[gi]) * cw, lw + (i * L + edges[gi + 1]) * cw
+                    cv.create_rectangle(x0, 0, x1, H, fill=C_BEAT_A if gi % 2 == 0 else C_BEAT_B, width=0)
+                cv.create_line(lw + i * L * cw, 0, lw + i * L * cw, H, fill=C_MEAS, width=2)
+            sm = (FONT[0], max(7, FONT[1] - 2))
+            for r, n in enumerate(notes):
+                y = 2 + r * rh
+                cv.create_text(6, y + rh / 2, text=nname(n), anchor="w", fill=C_TEXT, font=sm)
+                for t, nn, v in ev:
+                    if nn == n:
+                        x = lw + t * cw
+                        cv.create_rectangle(x + 1, y + 1, x + max(3, cw * PPQ / 4 - 1), y + rh - 1,
+                                            fill=blend(C_LANE, ncolor(n), 0.3 + 0.7 * v / 127), width=0)
+        tv.bind("<<TreeviewSelect>>", redraw)
+
+        def save_cfg():
+            try:
+                nb = int(nv.get())
+            except ValueError:
+                nb = 4
+            sel = tv.selection()
+            self.cfg["pattern"] = {"bars": nb, "fill": fv.get(), "f_meter": mf.get(), "f_style": sf.get(),
+                                   "sort": state["sort"], "rev": state["rev"], "last": sel[0] if sel else None}
+            save_config(self.cfg)
+            return max(1, min(64, nb))
+
+        def go(mode):
+            c = cur()
+            if c is None:
+                return
+            nb = save_cfg()
+            mi, st, vi = c
+            self.apply_pattern(PATTERN_METERS[mi], st, nb, mode, fv.get(), state["seed"], vi)
+
+        def other():
+            state["seed"] += 1
+            redraw()
+
+        def close():
+            save_cfg()
+            top.destroy()
+        bt = ttk.Frame(fr)
+        bt.grid(row=4, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(bt, text=tr("別の形にする"), command=other).pack(side="left")
+        ttk.Button(bt, text=tr("カーソルの位置に挿入"), command=lambda: go("insert")).pack(side="left", padx=(8, 0))
+        ttk.Button(bt, text=tr("選んだ小節に上書き"), command=lambda: go("over")).pack(side="left", padx=(8, 0))
+        ttk.Button(bt, text=tr("閉じる"), command=close).pack(side="left", padx=(8, 0))
+        top.protocol("WM_DELETE_WINDOW", close)
+        fill_table()
+        self._pattern_top = top
+        self._pattern_ui = {"tv": tv, "mf": mf, "sf": sf, "fill": fill_table, "sort": sort_by, "go": go}
+        return top
+
+    def make_fill_at(self, bar, kind, length, seed=0):
+        """bar 小節目にフィルを入れ、次の小節の頭にクラッシュとキックを置く"""
+        s = self.song
+        L = s.bar_len(bar)
+        heads = s.beat_ticks(bar)
+        st = fill_start(L, heads, length)
+        t0 = s.bar_start(bar)
+        s.clear_range(t0 + st, t0 + L)
+        for t, n, v in make_fill(L, heads, st, kind, seed):
+            s.put(n, t0 + t, v)
+            self.ensure_row(n)
+        if bar + 1 < s.measures:
+            tb = s.bar_start(bar + 1)
+            s.put(49, tb, 116)
+            s.put(36, tb, 116)
+            self.ensure_row(49)
+        s.rev += 1
+
+    def fill_dialog(self):
+        s = self.song
+        bar = (self.sel[1] - 1) if self.sel else s.bar_at(self.start_tick)
+        self.push_undo()
+        orig = s.snapshot()
+        cfg = self.cfg.get("fill", {})
+        kv = tk.StringVar(value=cfg.get("kind", "toms"))
+        lv = tk.StringVar(value=cfg.get("length", "group"))
+        seed = [random.randrange(1 << 30)]
+        top = tk.Toplevel(self.root, bg=C_BAR)
+        top.title(tr("フィルを作る"))
+        top.transient(self.root)
+        fr = ttk.Frame(top, padding=14)
+        fr.pack(fill="both", expand=True)
+        ttk.Label(fr, text=tr("%d小節目 (%s) にフィルを入れます。次の小節の頭にはクラッシュが入ります") %
+                  (bar + 1, s.meter_label(s.meter_key(bar))), font=FONTB).grid(row=0, column=0, columnspan=2,
+                                                                              sticky="w", pady=(0, 10))
+        ttk.Label(fr, text=tr("長さ"), style="Dim.TLabel").grid(row=1, column=0, sticky="w")
+        ttk.Label(fr, text=tr("種類"), style="Dim.TLabel").grid(row=1, column=1, sticky="w", padx=(20, 0))
+
+        def apply_now(*_):
+            s.restore(orig)
+            self.make_fill_at(bar, kv.get(), lv.get(), seed[0])
+            self.cfg["fill"] = {"kind": kv.get(), "length": lv.get()}
+            self.redraw_all()
+        for i, k in enumerate(FILL_LENGTHS):
+            ttk.Radiobutton(fr, text=tr(FILL_LEN_LABELS[k]), variable=lv, value=k,
+                            command=apply_now).grid(row=2 + i, column=0, sticky="w")
+        for i, k in enumerate(FILL_KINDS):
+            ttk.Radiobutton(fr, text=tr(FILL_LABELS[k]), variable=kv, value=k,
+                            command=apply_now).grid(row=2 + i, column=1, sticky="w", padx=(20, 0))
+
+        def again():
+            seed[0] = random.randrange(1 << 30)
+            apply_now()
+
+        def cancel():
+            s.restore(orig)
+            if self.undo_stack:
+                self.undo_stack.pop()
+            self.redraw_all()
+            top.destroy()
+
+        def done():
+            save_config(self.cfg)
+            top.destroy()
+        bt = ttk.Frame(fr)
+        bt.grid(row=7, column=0, columnspan=2, sticky="e", pady=(14, 0))
+        ttk.Button(bt, text=tr("作り直す"), command=again).pack(side="left")
+        ttk.Button(bt, text=tr("キャンセル"), command=cancel).pack(side="left", padx=(8, 0))
+        ttk.Button(bt, text=tr("OK"), command=done).pack(side="left", padx=(8, 0))
+        top.protocol("WM_DELETE_WINDOW", done)
+        apply_now()
+        self._fill_top = top
+        return top
 
     def humanize(self):
         s = self.song
