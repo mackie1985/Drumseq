@@ -88,6 +88,25 @@ def test_tap_click():
     assert not eng.ui_voices
 
 
+def test_audition_loop():
+    import numpy as np
+    eng = D.AudioEngine.__new__(D.AudioEngine)
+    eng.ui, eng.ui_voices, eng.sr, eng.ui_loop, eng.ui_loop_pos = D.deque(), [], 48000, None, 0
+    lp = np.zeros((1000, 2), np.float32)
+    lp[0] = 0.5
+    eng.play_loop(lp)
+    hits = 0
+    for _ in range(4):
+        out = np.zeros((512, 2), np.float32)
+        eng._mix_ui(out, 512)
+        hits += int((out[:, 0] == 0.5).sum())
+    assert hits == 3 and eng.ui_loop_pos == 2048 % 1000             # 頭に戻ってくり返す
+    eng.stop_loop()
+    out = np.zeros((512, 2), np.float32)
+    eng._mix_ui(out, 512)
+    assert not out.any()
+
+
 def test_choke_after_open_hat_ends():
     sk = D.SynthKit(48000)
     n = len(D.SynthKit.sample(46, 48000))

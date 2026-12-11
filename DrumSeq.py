@@ -361,6 +361,9 @@ EN = {
     'そのデバイスを開けませんでした:\n%s': 'Could not open that device:\n%s',
     'キャンセル': 'Cancel',
     'すべて': 'All',
+    '▶ 試聴': '▶ Listen',
+    '■ 止める': '■ Stop',
+    '音が出せません (オーディオが使えません)': 'Can\'t play sound (audio is not available)',
     'タップ: あと%d回 … (4分音符で叩いてください)': 'Tap: %d more … (tap in quarter notes)',
     'タップ: %g BPM (%d回)%s': 'Tap: %g BPM (%d taps)%s',
     '  (間隔が変わったので数え直しました)': '  (interval changed, counting again)',
@@ -2471,6 +2474,8 @@ class AudioEngine:
         self.error = None
         self.ui = deque()          # 操作の確認音 (MIDI出力中でもここから鳴らす)
         self.ui_voices = []
+        self.ui_loop = None        # 試聴のくり返し (N, 2)
+        self.ui_loop_pos = 0
         self.stream = sd.OutputStream(samplerate=self.sr, channels=2, dtype="float32", blocksize=512,
                                       latency="low", callback=self._cb, device=device)
         self.stream.start()
@@ -2516,12 +2521,29 @@ class AudioEngine:
         keep = []
         for vc in self.ui_voices:
             seg = vc[0][vc[1]:vc[1] + frames]
-            out[:len(seg)] += seg[:, None]
+            out[:len(seg)] += seg if seg.ndim == 2 else seg[:, None]
             vc[1] += frames
             if vc[1] < len(vc[0]):
                 keep.append(vc)
         self.ui_voices = keep
+        lp = getattr(self, "ui_loop", None)
+        if lp is not None and len(lp):              # 試聴: 終わりまで行ったら頭に戻ってくり返す
+            i, done = self.ui_loop_pos % len(lp), 0
+            while done < frames:
+                k = min(frames - done, len(lp) - i)
+                out[done:done + k] += lp[i:i + k]
+                done += k
+                i = (i + k) % len(lp)
+            self.ui_loop_pos = i
         np.clip(out, -1, 1, out=out)
+
+    def play_loop(self, arr):
+        """試聴のくり返しを始める (鳴っていれば頭から差し替え)"""
+        self.ui_loop_pos = 0
+        self.ui_loop = arr
+
+    def stop_loop(self):
+        self.ui_loop = None
 
     def preview(self, n, v):
         self.q.append((n, v))
@@ -7295,7 +7317,8 @@ class App:
         nv = tk.StringVar(value=str(cfg.get("bars", 4)))
         ttk.Spinbox(side, from_=1, to=16, width=4, textvariable=nv).pack(side="left", padx=(6, 16))
         fv = tk.BooleanVar(value=cfg.get("fill", True))
-        ttk.Checkbutton(side, text=tr("最後の小節にフィル"), variable=fv, command=lambda: redraw()).pack(side="left")
+        ttk.Checkbutton(side, text=tr("最後の小節にフィル"), variable=fv,
+                        command=lambda: (redraw(), audition_update())).pack(side="left")
         W, H = int(560 * self.S), int(150 * self.S)
         cv = tk.Canvas(fr, width=W, height=H, bg=C_LANE, highlightthickness=0)
         cv.grid(row=3, column=0, columnspan=2, sticky="we", pady=(10, 0))
@@ -7346,7 +7369,56 @@ class App:
                         x = lw + t * cw
                         cv.create_rectangle(x + 1, y + 1, x + max(3, cw * PPQ / 4 - 1), y + rh - 1,
                                             fill=blend(C_LANE, ncolor(n), 0.3 + 0.7 * v / 127), width=0)
-        tv.bind("<<TreeviewSelect>>", redraw)
+        tv.bind("<<TreeviewSelect>>", lambda e: (redraw(), audition_update()))
+        aud = {"on": False}
+
+        def preview_events():
+            c = cur()
+            if c is None:
+                return None
+            mi, st, vi = c
+            _, num, den, groups = PATTERN_METERS[mi]
+            L = PPQ * 4 * num // den
+            hd = group_heads(L, groups)
+            bpm = self.song.tempo_at_bar(self.song.bar_at(self.start_tick))
+            sec = 60.0 / bpm / PPQ
+            ev = []
+            for i in range(2):
+                e = make_groove(num, den, groups, st, var=i, seed=state["seed"], variant=vi)
+                if fv.get() and i == 1:
+                    s0 = fill_start(L, hd, "group")
+                    e = [x for x in e if x[0] < s0] + make_fill(L, hd, s0, "toms", state["seed"])
+                if i == 0:
+                    e.append((0, 49, 112))
+                ev += [((t + i * L) * sec, n, v) for t, n, v in e]
+            return ev, 2 * L * sec
+
+        def audition_update():
+            if not aud["on"]:
+                return
+            eng = self.ui_engine()
+            pe = preview_events()
+            if eng is None or pe is None:
+                return
+            ev, length = pe
+            eng.play_loop(self.render_events(ev, length, eng.sr))
+
+        def audition():
+            eng = self.ui_engine()
+            if aud["on"]:
+                aud["on"] = False
+                if eng is not None:
+                    eng.stop_loop()
+                abtn.config(text=tr("▶ 試聴"))
+                return
+            if eng is None:
+                self.status(tr("音が出せません (オーディオが使えません)"))
+                return
+            if self.is_playing():
+                self.stop_here()
+            aud["on"] = True
+            abtn.config(text=tr("■ 止める"))
+            audition_update()
 
         def save_cfg():
             try:
@@ -7363,6 +7435,8 @@ class App:
             c = cur()
             if c is None:
                 return
+            if aud["on"]:
+                audition()
             nb = save_cfg()
             mi, st, vi = c
             self.apply_pattern(PATTERN_METERS[mi], st, nb, mode, fv.get(), state["seed"], vi)
@@ -7370,21 +7444,49 @@ class App:
         def other():
             state["seed"] += 1
             redraw()
+            audition_update()
 
         def close():
+            if aud["on"]:
+                audition()
             save_cfg()
             top.destroy()
         bt = ttk.Frame(fr)
         bt.grid(row=4, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        abtn = ttk.Button(bt, text=tr("▶ 試聴"), command=audition)
+        abtn.pack(side="left", padx=(0, 16))
         ttk.Button(bt, text=tr("別の形にする"), command=other).pack(side="left")
         ttk.Button(bt, text=tr("カーソルの位置に挿入"), command=lambda: go("insert")).pack(side="left", padx=(8, 0))
         ttk.Button(bt, text=tr("選んだ小節に上書き"), command=lambda: go("over")).pack(side="left", padx=(8, 0))
         ttk.Button(bt, text=tr("閉じる"), command=close).pack(side="left", padx=(8, 0))
         top.protocol("WM_DELETE_WINDOW", close)
+        top.bind("<space>", lambda e: (audition(), "break")[1])     # スペースで試聴 / 停止 (曲は鳴らさない)
         fill_table()
         self._pattern_top = top
-        self._pattern_ui = {"tv": tv, "mf": mf, "sf": sf, "fill": fill_table, "sort": sort_by, "go": go}
+        self._pattern_ui = {"tv": tv, "mf": mf, "sf": sf, "fill": fill_table, "sort": sort_by, "go": go,
+                            "audition": audition, "events": preview_events, "aud": aud}
         return top
+
+    def render_events(self, events, length_sec, sr):
+        """[(秒, ノート, 強さ)] を、今のキット (内蔵キット + 割り当てた WAV) で音にする。くり返し用に、
+        はみ出した余韻は頭に重ねて返す"""
+        sk = SampleKit(sr, self.kit, model=self.cfg.get("real_drums", True))
+        n = int(length_sec * sr)
+        tail = int(sr * 1.5)
+        out = np.zeros((n + tail, 2), np.float32)
+        ev = sorted((int(t * sr), bytes([0x99, nn, int(clamp(v, 1, 127))])) for t, nn, v in events)
+        j = 0
+        for b0 in range(0, n + tail, 512):
+            fr = min(512, n + tail - b0)
+            blk = []
+            while j < len(ev) and ev[j][0] < b0 + fr:
+                blk.append((max(0, ev[j][0] - b0), ev[j][1]))
+                j += 1
+            out[b0:b0 + fr] = sk.render(blk, fr)
+        loop = out[:n].copy()
+        k = min(tail, n)
+        loop[:k] += out[n:n + k]
+        return loop * 0.9
 
     def make_fill_at(self, bar, kind, length, seed=0):
         """bar 小節目にフィルを入れ、次の小節の頭にクラッシュとキックを置く"""
@@ -8120,19 +8222,27 @@ class App:
         self.cfg["tap_sound"] = bool(self._tapsnd_var.get())
         save_config(self.cfg)
 
-    def tap_sound(self, kind):
-        """タップ拍子の確認音。MIDI出力を選んでいても、パソコンのスピーカーから鳴らす"""
-        if not self.cfg.get("tap_sound", True) or not self.audio_ok():
-            return
+    def ui_engine(self):
+        """確認音・試聴用のオーディオ。MIDI出力を選んでいても、パソコンのスピーカーから鳴らす"""
+        if not self.audio_ok():
+            return None
         if self.engine is None:
             try:
                 self.engine = AudioEngine(self.cfg.get("audio_device"))
             except Exception:
-                return
+                return None
             if self.out[0] != "synth":
                 self.engine.paused = True
+        return self.engine
+
+    def tap_sound(self, kind):
+        """タップ拍子の確認音"""
+        if not self.cfg.get("tap_sound", True):
+            return
+        eng = self.ui_engine()
         try:
-            self.engine.ui_sound(kind)
+            if eng is not None:
+                eng.ui_sound(kind)
         except Exception:
             pass
 

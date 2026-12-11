@@ -128,6 +128,10 @@ assert len(ui["tv"].get_children()) == 11 * 3                     # 8分の拍�
 ui["sf"].set(D.tr(D.STYLE_LABELS["metal"])); ui["fill"]()
 assert len(ui["tv"].get_children()) == 3
 ui["mf"].set(D.tr("すべて")); ui["fill"](); ui["sort"]("style"); ui["sort"]("style")
+ev, length = ui["events"]()
+loop = app.render_events(ev, length, 22050)
+assert loop.shape == (int(length * 22050), 2) and abs(loop).max() > 0.05
+ui["audition"]()                                  # オーディオが無い環境: 止まらずに案内が出る
 PM = {m[0]: m for m in D.PATTERN_METERS}
 app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0)
 assert s.measures == n0 + 4 and s.meter_of(0)[:2] == (7, 8) and s.meter_of(0)[2] == [2, 2, 3]
