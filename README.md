@@ -34,6 +34,10 @@ Watch it on the website: https://mackie1985.github.io/Drumseq/
 - Beat groupings such as 3+3+2 or 3+3+2+2 shade the grid so you can see the beat
 - **Tap Tempo** and **Tap Meter**: tap J for the start of each group and F for the other notes, and the meter is set
 
+**Song builder**
+- Turn bars into named sections (Intro, Verse, Chorus…) and put them in order with repeats
+- Play and export (MIDI, WAV, Drag to DAW) the whole song in that order. Section names become MIDI markers
+
 **MIDI pads**
 - Pads play their sound and light up the row they're mapped to
 - Real-time recording snapped to the grid (layer on each loop) and step recording
