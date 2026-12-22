@@ -124,11 +124,11 @@ top = app.pattern_dialog()
 ui = app._pattern_ui
 assert len(ui["tv"].get_children()) == len(D.pattern_catalog()) > 700
 ui["mf"].set("7/8 (2+2+3)"); ui["fill"]()
-assert len(ui["tv"].get_children()) == 11 * 7                     # 8分の拍子はシャッフルなし (形3つ + パート4つ)
+assert len(ui["tv"].get_children()) == 11 * 15                    # 8分の拍子はシャッフルなし (形3つ + パート4つ×3)
 ui["sf"].set(D.tr(D.STYLE_LABELS["metal"])); ui["fill"]()
-assert len(ui["tv"].get_children()) == 7
-ui["vf"].set("サビ"); ui["fill"](); assert ui["tv"].get_children() == ("8|metal|6",)
-ui["vf"].set("曲のパート (イントロ〜サビ)"); ui["fill"](); assert len(ui["tv"].get_children()) == 4
+assert len(ui["tv"].get_children()) == 15
+ui["vf"].set("サビ"); ui["fill"](); assert ui["tv"].get_children() == ("8|metal|12", "8|metal|13", "8|metal|14")
+ui["vf"].set("曲のパート (イントロ〜サビ)"); ui["fill"](); assert len(ui["tv"].get_children()) == 12
 ui["tv"].selection_set("8|metal|4"); assert ui["events"]()[0]
 ui["vf"].set(D.tr("すべて")); ui["fill"]()
 ui["mf"].set(D.tr("すべて")); ui["fill"](); ui["sort"]("style"); ui["sort"]("style")
@@ -146,8 +146,8 @@ app.apply_pattern(PM["5/4 (3+2)"], "funk", 2, "over", False, 1, 2)
 assert s.meter_of(1)[:2] == (5, 4) and s.meter_of(3)[:2] == (7, 8)
 nsec = len(s.sections)
 app.sel = None; app.start_tick = s.bar_start(4)
-app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0, 6)       # サビ: 入れた小節がパートになる
-assert s.sections[-1]["name"] == "サビ" and (s.sections[-1]["a"], s.sections[-1]["b"]) == (4, 8)
+app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0, 12)      # サビ (ライド)。パートは作らない
+assert len(s.sections) == nsec
 assert any(s.bar_start(4) <= t < s.bar_start(8) for t in s.notes.get(51, {}))
 for _ in range(3):
     app.undo()

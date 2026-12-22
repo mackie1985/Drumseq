@@ -339,12 +339,13 @@ def test_sections_json():
 
 def test_part_patterns():
     cat = D.pattern_catalog()
-    assert len(cat) == 291 * 7 and {vi for _, _, vi in cat} == set(range(7))
-    assert [D.variant_label(v) for v in range(3, 7)] == ["イントロ", "Aメロ", "Bメロ", "サビ"]
+    assert len(cat) == 291 * 15 and {vi for _, _, vi in cat} == set(range(15))
+    assert D.variant_label(3) == "イントロ (ハイハット)" and D.variant_label(14) == "サビ (クラッシュ)"
+    assert [D.variant_part(v) for v in (2, 3, 6, 9, 14)] == [None, "intro", "verse", "pre", "chorus"]
     for mi, (_, num, den, g) in enumerate(D.PATTERN_METERS):
         L = D.PPQ * 4 * num // den
         for style in D.PATTERN_STYLES:
-            for vi in range(7):
+            for vi in range(15):
                 for n in (1, 2, 4):
                     bars = [D.pattern_bar(num, den, g, style, vi, i, n, 3) for i in range(n)]
                     assert all(ev and all(0 <= t < L and 1 <= v <= 127 for t, nn, v in ev) for ev in bars), (mi, style, vi)
@@ -362,6 +363,14 @@ def test_part_patterns():
     assert avg("verse") < avg("chorus")
     pre = [sum(v for t, nn, v in bar("pre", i) if nn == 36) for i in range(3)]
     assert pre[0] < pre[2]                                           # Bメロはだんだん強く
+    form = lambda part, f, i, n=4: D.part_bar(part, num, den, g, "rock", i, n, 1, True, f)
+    assert has(form("intro", "tom", 0), (43,)) and not has(form("intro", "tom", 0), (42,))
+    assert len(has(form("intro", "hits", 1), (49, 57))) == len(D.group_heads(D.PPQ * 7 // 2, g))
+    assert has(form("verse", "xstick", 1), (37,)) and not has(form("verse", "xstick", 1), (38,))
+    assert len([e for e in has(form("pre", "half", 1), (38,)) if e[2] > 60]) == 1    # スネアは真ん中だけ
+    assert has(form("chorus", "open", 1), (46,)) and has(form("chorus", "open", 1), (49, 57))
+    assert len(has(form("chorus", "crash", 1), (49, 57))) == 3
+    assert len({str([form(p_, f, i) for i in range(4)]) for p_, f in D.PART_FORMS}) == 12   # 12個とも違う
     f = D.tom_fill(D.PPQ * 4, [0, 480, 960, 1440], 960, 2)
     drums = [nn for t, nn, v in f if nn != 36]
     assert drums[0] in (38, 50) and drums[-1] == 43 and f == D.tom_fill(D.PPQ * 4, [0, 480, 960, 1440], 960, 2)
