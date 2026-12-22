@@ -37,6 +37,7 @@ Watch it on the website: https://mackie1985.github.io/Drumseq/
 **Song builder**
 - Turn bars into named sections (Intro, Verse, Chorus…) and put them in order with repeats
 - Play and export (MIDI, WAV, Drag to DAW) the whole song in that order. Section names become MIDI markers
+- The pattern library has Intro, Verse, Pre-chorus and Chorus versions of every meter and genre, inserted as ready-made sections
 
 **MIDI pads**
 - Pads play their sound and light up the row they're mapped to

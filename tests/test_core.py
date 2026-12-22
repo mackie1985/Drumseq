@@ -337,6 +337,36 @@ def test_sections_json():
     assert D.build_smf(s3) == D.build_smf(make_song())
 
 
+def test_part_patterns():
+    cat = D.pattern_catalog()
+    assert len(cat) == 291 * 7 and {vi for _, _, vi in cat} == set(range(7))
+    assert [D.variant_label(v) for v in range(3, 7)] == ["イントロ", "Aメロ", "Bメロ", "サビ"]
+    for mi, (_, num, den, g) in enumerate(D.PATTERN_METERS):
+        L = D.PPQ * 4 * num // den
+        for style in D.PATTERN_STYLES:
+            for vi in range(7):
+                for n in (1, 2, 4):
+                    bars = [D.pattern_bar(num, den, g, style, vi, i, n, 3) for i in range(n)]
+                    assert all(ev and all(0 <= t < L and 1 <= v <= 127 for t, nn, v in ev) for ev in bars), (mi, style, vi)
+    _, num, den, g = D.PATTERN_METERS[8]                       # 7/8 (2+2+3)
+    bar = lambda part, i, n=4, fill=True: D.part_bar(part, num, den, g, "rock", i, n, 1, fill)
+    has = lambda ev, ns: [e for e in ev if e[1] in ns]
+    toms = (41, 43, 45, 47, 48, 50)
+    assert all(has(bar(p, 0), (49, 57)) for p in D.PATTERN_PARTS)      # どのパートも頭にクラッシュ
+    assert not has(bar("intro", 0), (38,)) and has(bar("intro", 3), (38,))   # イントロの前半はスネアなし
+    assert has(bar("verse", 1), (42,)) and not has(bar("verse", 1), (49, 57, 51))
+    assert has(bar("chorus", 1), (51,)) and not has(bar("chorus", 1), (42,))
+    assert len({e[1] for e in has(bar("chorus", 3), toms)}) >= 2          # サビの終わりは太鼓を変えるタム回し
+    assert not has(bar("chorus", 3, fill=False), toms)
+    avg = lambda part: sum(v for i in range(4) for _, _, v in bar(part, i)) / sum(len(bar(part, i)) for i in range(4))
+    assert avg("verse") < avg("chorus")
+    pre = [sum(v for t, nn, v in bar("pre", i) if nn == 36) for i in range(3)]
+    assert pre[0] < pre[2]                                           # Bメロはだんだん強く
+    f = D.tom_fill(D.PPQ * 4, [0, 480, 960, 1440], 960, 2)
+    drums = [nn for t, nn, v in f if nn != 36]
+    assert drums[0] in (38, 50) and drums[-1] == 43 and f == D.tom_fill(D.PPQ * 4, [0, 480, 960, 1440], 960, 2)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
