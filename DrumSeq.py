@@ -180,7 +180,7 @@ EN = {
     'クラップ': 'Clap',
     'タンバリン': 'Tambourine',
     'カウベル': 'Cowbell',
-    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ 曲の組み立て (曲メニュー)\n  ルーラーで小節を選んで {m}G (または右クリック) →「パートにする」。イントロ、Aメロ、サビのように名前を付けます。\n  「曲 → 曲の組み立て…」でパートを曲順に並べ、回数を決めると、曲を通して再生できます。\n  「曲順どおりに再生・書き出し」がオンのあいだは、再生・MIDI書き出し・WAV書き出し・DAW へドラッグが曲順になります\n  (パートの名前は MIDI のマーカーになります)。パートの小節を直すと、曲の中の同じパートが全部変わります。\n  「並べ直す…」で、タイムラインを曲順どおりの小節に置き換えられます (元に戻せます)。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます\n  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Song builder (Song menu)\n  Select bars on the ruler and press {m}G (or right-click) → \"Make a section\". Name it Intro, Verse, Chorus and so on.\n  In \"Song → Song builder…\" put sections in order and set how many times each plays to play the whole song.\n  While \"Play and export in song order\" is on, playback, MIDI export, WAV export and Drag to DAW follow the song order\n  (section names become MIDI markers). Editing the bars of a section changes every place it plays in the song.\n  \"Lay out…\" replaces the timeline with the bars in song order (can be undone).\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  right-click the picture → "Add a part here" to add toms, cymbals and more on any note number (drag to move them),\n  and "+ Add articulation" adds sounds to a part. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
+    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ 曲の組み立て (曲メニュー)\n  ルーラーで小節を選んで {m}G (または右クリック) →「パートにする」。イントロ、Aメロ、サビのように名前を付けます。\n  種類 (イントロ・Aメロ・Bメロ・サビ・間奏・アウトロ) とジャンルを選ぶと、その小節の拍子でそれらしいパターンが入ります\n  (Aメロはハイハットで控えめ、サビはライドとクラッシュで強く、最後の小節に次へのフィル)。「別のパターン」で作り直せます。\n  「曲 → 曲の組み立て…」でパートを曲順に並べ、回数を決めると、曲を通して再生できます。\n  「曲順どおりに再生・書き出し」がオンのあいだは、再生・MIDI書き出し・WAV書き出し・DAW へドラッグが曲順になります\n  (パートの名前は MIDI のマーカーになります)。パートの小節を直すと、曲の中の同じパートが全部変わります。\n  「並べ直す…」で、タイムラインを曲順どおりの小節に置き換えられます (元に戻せます)。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます\n  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Song builder (Song menu)\n  Select bars on the ruler and press {m}G (or right-click) → \"Make a section\". Name it Intro, Verse, Chorus and so on.\n  Pick a type (Intro, Verse, Pre-chorus, Chorus, Bridge, Outro) and a genre to fill the bars with a fitting groove in their meter\n  (a quieter hi-hat verse, a ride-and-crash chorus, a fill into the next section). \"Another pattern\" makes a new one.\n  In \"Song → Song builder…\" put sections in order and set how many times each plays to play the whole song.\n  While \"Play and export in song order\" is on, playback, MIDI export, WAV export and Drag to DAW follow the song order\n  (section names become MIDI markers). Editing the bars of a section changes every place it plays in the song.\n  \"Lay out…\" replaces the timeline with the bars in song order (can be undone).\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  right-click the picture → "Add a part here" to add toms, cymbals and more on any note number (drag to move them),\n  and "+ Add articulation" adds sounds to a part. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
     '内蔵音源には numpy と sounddevice が必要です。\n\npip install numpy sounddevice': 'The built-in synth needs numpy and sounddevice.\n\npip install numpy sounddevice',
     '内蔵ドラム音源 (numpy, sounddevice): %s\nMIDI出力: %s\n\n入れ方:  pip install numpy sounddevice python-rtmidi\n(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)': 'Built-in drum synth (numpy, sounddevice): %s\nMIDI output: %s\n\nInstall:  pip install numpy sounddevice python-rtmidi\n(If sounddevice fails on Linux:  sudo apt install libportaudio2)',
     '1/8 3連': '1/8 triplet',
@@ -564,6 +564,18 @@ EN = {
     'サビ': 'Chorus',
     '間奏': 'Bridge',
     'アウトロ': 'Outro',
+    '%d〜%d小節をパート「%s」にして、%sらしいパターンを入れました': 'Bars %d–%d are now the section "%s" with a groove that fits a %s',
+    '「%s」に別のパターンを入れました (%sZ で元に戻せます)': 'Put another pattern in "%s" (%sZ undoes it)',
+    'パートの設定': 'Section settings',
+    'パートにする': 'Make a section',
+    '%d〜%d小節': 'Bars %d–%d',
+    '種類に合ったパターンを入れる (この小節のノートは置き換え)': 'Fill with a groove for this type (replaces notes in these bars)',
+    '「%s」の設定 (名前・種類)…': 'Settings for "%s" (name, type)…',
+    '「%s」に別のパターンを入れる': 'Put another pattern in "%s"',
+    '設定…': 'Settings…',
+    '別のパターン': 'Another pattern',
+    'そのほか (パターンを入れない)': 'Other (no pattern)',
+    'ルーラーで小節を選んで「新しいパート…」。種類を選ぶとそれらしいパターンが入ります。パートを曲順に並べると、曲を通して再生・書き出しできます': 'Select bars on the ruler and press New section…. Pick a type to fill it with a fitting groove. Put sections in order to play and export the whole song',
 }
 
 
@@ -1121,7 +1133,8 @@ class Song:
              "notes": {str(n): sorted([t, v] for t, v in d.items()) for n, d in self.notes.items() if d}}
         j["drummap"] = self.map_json()
         if self.sections:                         # 曲の組み立て (古い版は読み飛ばすだけ)
-            j["sections"] = [[x["id"], x["name"], x["a"], x["b"]] for x in self.sections]
+            j["sections"] = [[x["id"], x["name"], x["a"], x["b"], x.get("kind") or "", x.get("style") or "",
+                              int(x.get("seed") or 0)] for x in self.sections]
             j["order"] = [[o["id"], o.get("rep", 1)] for o in self.order]
             j["song_mode"] = bool(self.song_mode)
         return j
@@ -1153,8 +1166,16 @@ class Song:
         for n, lst in j.get("notes", {}).items():
             for t, v in lst:
                 s.put(int(n), int(t), int(v))
-        s.sections = sorted(({"id": int(i), "name": str(nm), "a": int(a), "b": int(b)}
-                             for i, nm, a, b in j.get("sections", []) if int(b) > int(a)), key=lambda x: x["a"])
+        secs = []
+        for x in j.get("sections", []):
+            sec = {"id": int(x[0]), "name": str(x[1]), "a": int(x[2]), "b": int(x[3])}
+            if len(x) > 4 and x[4] in SECTION_KINDS:        # パートの種類 (パターンを入れ直すときに使う)
+                sec["kind"] = x[4]
+                sec["style"] = x[5] if len(x) > 5 and x[5] in PATTERN_STYLES else "rock"
+                sec["seed"] = int(x[6]) if len(x) > 6 else 0
+            if sec["b"] > sec["a"]:
+                secs.append(sec)
+        s.sections = sorted(secs, key=lambda x: x["a"])
         s.order = [{"id": int(i), "rep": max(1, int(r))} for i, r in j.get("order", [])]
         s.drop_missing_order()
         s.song_mode = bool(j.get("song_mode", False))
@@ -2630,6 +2651,88 @@ def fill_start(L, heads, length):
     return heads[-1] if heads else L - PPQ
 
 
+# ---------------------------------------------------------------- パートの種類に合ったグルーヴ
+SECTION_KINDS = ("intro", "verse", "pre", "chorus", "bridge", "outro")
+KIND_LABELS = {"intro": "イントロ", "verse": "Aメロ", "pre": "Bメロ", "chorus": "サビ", "bridge": "間奏",
+               "outro": "アウトロ", "other": "そのほか (パターンを入れない)"}
+CYMBALS = (49, 57, 55, 52)
+
+
+def default_groups(num, den):
+    """まとまりが決まっていない拍子の、ふつうの数え方 (7/8 → 2+2+3、9/8 → 3+3+3、4/4 → 1+1+1+1)"""
+    for _, n_, d_, g in PATTERN_METERS:
+        if (n_, d_) == (num, den) and den >= 8:
+            return list(g)
+    if den <= 4 and num <= 4:
+        return [1] * num
+    if num % 3 == 0 and den >= 8:
+        return [3] * (num // 3)
+    if num <= 3:
+        return [num]
+    out = [2] * (num // 2)
+    if num % 2:
+        out[-1] = 3
+    return out
+
+
+def section_bar(kind, num, den, groups, style, i, n, seed=0):
+    """パートの種類 kind の i 小節目 (全部で n 小節) のグルーヴ [(tick, ノート, 強さ)]。
+    パターン集のグルーヴをもとに、種類ごとに刻み・強さ・シンバル・フィルを変える
+      イントロ … まとまりの頭だけの控えめな形。頭にクラッシュ、最後は後半をスネアで盛り上げる
+      Aメロ   … クローズのハイハットで控えめ (シンバルなし)。最後のまとまりに短いフィル
+      Bメロ   … キック多めでライドに移り、だんだん強く。最後は後半をスネアで盛り上げる
+      サビ     … ライドとクラッシュで強く、キック多め。最後のまとまりにタム回し
+      間奏     … ハーフタイムでライド。最後は後半をまとまり強調のフィル
+      アウトロ … サビより少し抑えた形。最後の小節は頭の一発で終わる"""
+    L = PPQ * 4 * num // den
+    groups = groups if groups and L % sum(groups) == 0 else default_groups(num, den)
+    heads = group_heads(L, groups)
+    last = i == n - 1
+    v2 = dict(var=i % 2, seed=seed + i // 2)
+    fill = None
+    if kind == "intro":
+        ev = [(t, 42 if nn in (46, 51) else nn, v - 8) for t, nn, v in make_groove(num, den, groups, style, **v2)
+              if t in heads and v >= 45 and nn not in CYMBALS]
+        if i == 0:
+            ev.append((0, 49, 106))
+        fill = ("snare", "half") if last else None
+    elif kind == "verse":
+        ev = [(t, 42 if nn in (46, 51, 53) else nn, v - 10) for t, nn, v in
+              make_groove(num, den, groups, style, variant=0, **v2) if nn not in CYMBALS]
+        fill = ("snare", "group") if last and n > 1 else None
+    elif kind == "pre":
+        ramp = 0.82 + 0.25 * (i / max(1, n - 1))
+        ev = [(t, 51 if nn in (42, 46) else nn, v * ramp) for t, nn, v in
+              make_groove(num, den, groups, style, variant=1, **v2) if nn not in CYMBALS]
+        fill = ("snare", "half") if last else None
+    elif kind == "chorus" or (kind == "outro" and not last):
+        ev = [(t, 51 if nn in (42, 44) else nn, v + (8 if kind == "chorus" else 0)) for t, nn, v in
+              make_groove(num, den, groups, style, variant=1 if kind == "chorus" else 0, **v2)]
+        if i % 2 == 0 or kind == "chorus":
+            ev.append((0, 49 if i % 2 == 0 else 57, 116))
+        if kind == "chorus":
+            fill = ("toms", "group") if last else None
+    elif kind == "bridge":
+        half = "half" if style not in ("blast", "metal") else style
+        ev = [(t, 51 if nn in (42, 46) else nn, v - 4) for t, nn, v in
+              make_groove(num, den, groups, half, **v2) if nn not in CYMBALS]
+        if i == 0:
+            ev.append((0, 57, 108))
+        fill = ("accent", "half") if last else None
+    elif kind == "outro":                     # 最後の小節: 頭の一発で終わる
+        ev = [(0, 49, 118), (0, 57, 112), (0, 36, 120)]
+    else:
+        return []
+    if fill:
+        st = fill_start(L, heads, fill[1])
+        ev = [e for e in ev if e[0] < st] + make_fill(L, heads, st, fill[0], seed * 13 + i)
+    out = {}
+    for t, nn, v in ev:
+        if 0 <= t < L:
+            out[(int(t), nn)] = int(clamp(round(v), 1, 127))
+    return sorted((t, nn, v) for (t, nn), v in out.items())
+
+
 # ================================================================ 内蔵ドラム (録音された音: MuseScore General の Standard キット)
 def builtin_kit_dir():
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -3944,6 +4047,8 @@ HELP = tr("""■ 打ち込み (グリッド)
 
 ■ 曲の組み立て (曲メニュー)
   ルーラーで小節を選んで {m}G (または右クリック) →「パートにする」。イントロ、Aメロ、サビのように名前を付けます。
+  種類 (イントロ・Aメロ・Bメロ・サビ・間奏・アウトロ) とジャンルを選ぶと、その小節の拍子でそれらしいパターンが入ります
+  (Aメロはハイハットで控えめ、サビはライドとクラッシュで強く、最後の小節に次へのフィル)。「別のパターン」で作り直せます。
   「曲 → 曲の組み立て…」でパートを曲順に並べ、回数を決めると、曲を通して再生できます。
   「曲順どおりに再生・書き出し」がオンのあいだは、再生・MIDI書き出し・WAV書き出し・DAW へドラッグが曲順になります
   (パートの名前は MIDI のマーカーになります)。パートの小節を直すと、曲の中の同じパートが全部変わります。
@@ -7184,7 +7289,11 @@ class App:
         if sec:
             m.add_command(label=tr("「%s」を曲順の最後に足す") % sec["name"],
                           command=lambda: self.order_add(sec["id"]))
-            m.add_command(label=tr("「%s」の名前を変える…") % sec["name"], command=lambda: self.rename_section(sec["id"]))
+            m.add_command(label=tr("「%s」の設定 (名前・種類)…") % sec["name"],
+                          command=lambda: self.section_dialog(sid=sec["id"]))
+            if sec.get("kind") in SECTION_KINDS:
+                m.add_command(label=tr("「%s」に別のパターンを入れる") % sec["name"],
+                              command=lambda: self.refill_section(sec["id"]))
             m.add_command(label=tr("「%s」の小節を選ぶ") % sec["name"], command=lambda: self.select_section(sec["id"]))
             m.add_command(label=tr("パート「%s」を外す") % sec["name"], command=lambda: self.remove_section(sec["id"]))
         m.add_command(label=tr("曲の組み立て…"), command=self.arrange_window)
@@ -8282,23 +8391,150 @@ class App:
             i += 1
         return tr("パート %d") % i
 
-    def make_section(self, a=None, b=None, name=None):
-        """選んだ小節 (選んでいなければカーソルの小節) をパートにする"""
+    def make_section(self, a=None, b=None, name=None, kind=None, style=None, fill=False):
+        """選んだ小節 (選んでいなければカーソルの小節) をパートにする。
+        name を渡さなければ、名前・種類・ジャンルを選ぶ画面を出す。fill=True なら種類に合ったパターンを入れる"""
         s = self.song
         if a is None:
             a, b = self.sel if self.sel else (s.bar_at(self.start_tick), s.bar_at(self.start_tick) + 1)
         if name is None:
-            name = simpledialog.askstring(APP, tr("%d〜%d小節をパートにします。パートの名前") % (a + 1, b),
-                                          initialvalue=self.next_section_name(), parent=self.root)
-            if name is None:
-                return None
+            return self.section_dialog(a, b)
         name = name.strip() or self.next_section_name()
         self.push_undo()
         sec = s.add_section(a, b, name)
-        self.draw_ruler()
+        if kind in SECTION_KINDS:
+            sec["kind"], sec["style"] = kind, style if style in PATTERN_STYLES else "rock"
+            if fill:
+                self.fill_section(sec)
+        self.redraw_all()
         self.arr_refresh()
-        self.status(tr("%d〜%d小節をパート「%s」にしました。「曲 → 曲の組み立て」で曲順に並べられます") % (a + 1, b, name))
+        if sec.get("kind") and fill:
+            self.status(tr("%d〜%d小節をパート「%s」にして、%sらしいパターンを入れました") %
+                        (a + 1, b, name, tr(KIND_LABELS[kind])))
+        else:
+            self.status(tr("%d〜%d小節をパート「%s」にしました。「曲 → 曲の組み立て」で曲順に並べられます") % (a + 1, b, name))
         return sec
+
+    def next_section_kind(self, name):
+        for k in SECTION_KINDS:
+            if tr(KIND_LABELS[k]) == name:
+                return k
+        return "other"
+
+    def fill_section(self, sec, seed=None):
+        """パートの小節を、パートの種類とジャンルに合ったグルーヴで埋める (今あるノートは置き換え)"""
+        s = self.song
+        kind = sec.get("kind")
+        if kind not in SECTION_KINDS:
+            return False
+        style = sec.get("style") if sec.get("style") in PATTERN_STYLES else "rock"
+        sec["seed"] = random.randrange(1 << 20) if seed is None else int(seed)
+        a, b = sec["a"], min(sec["b"], s.measures)
+        s.clear_range(s.bar_start(a), s.bar_start(b))
+        for i, bar in enumerate(range(a, b)):
+            num, den, g = s.meter_of(bar)
+            t0 = s.bar_start(bar)
+            for t, nn, v in section_bar(kind, num, den, g, style, i, b - a, sec["seed"]):
+                s.put(nn, t0 + t, v)
+                self.ensure_row(nn)
+        s.rev += 1
+        return True
+
+    def refill_section(self, sid):
+        """パートに別のパターンを入れる (同じ種類・ジャンルで作り直す)"""
+        sec = self.song.section(sid)
+        if not sec or sec.get("kind") not in SECTION_KINDS:
+            return
+        self.push_undo()
+        self.fill_section(sec)
+        self.redraw_all()
+        self.status(tr("「%s」に別のパターンを入れました (%sZ で元に戻せます)") % (sec["name"], MODL))
+
+    def edit_section(self, sid, name, kind, style, fill):
+        sec = self.song.section(sid)
+        if not sec:
+            return
+        self.push_undo()
+        sec["name"] = name.strip() or sec["name"]
+        if kind in SECTION_KINDS:
+            sec["kind"], sec["style"] = kind, style if style in PATTERN_STYLES else "rock"
+            if fill:
+                self.fill_section(sec)
+        else:
+            sec.pop("kind", None)
+            sec.pop("style", None)
+        self.song.rev += 1
+        self.redraw_all()
+        self.arr_refresh()
+
+    def section_dialog(self, a=None, b=None, sid=None):
+        """パートを作る / 設定を変える画面: 名前・種類・ジャンル・パターンを入れるか"""
+        s = self.song
+        sec = s.section(sid) if sid is not None else None
+        if sec:
+            a, b = sec["a"], min(sec["b"], s.measures)
+        styles = list(PATTERN_STYLES)
+        slabel = {k: tr(STYLE_LABELS[k]) for k in styles}
+        name0 = sec["name"] if sec else self.next_section_name()
+        kind0 = (sec.get("kind") or "other") if sec else self.next_section_kind(name0)
+        style0 = (sec or {}).get("style") or self.cfg.get("section_style", "rock")
+        style0 = style0 if style0 in styles else "rock"
+        empty = not any(s.in_range(n, s.bar_start(a), s.bar_start(b)) for n in s.notes)
+        nv, kv = tk.StringVar(value=name0), tk.StringVar(value=kind0)
+        sv, fv = tk.StringVar(value=slabel[style0]), tk.BooleanVar(value=empty and not sec)
+        top = tk.Toplevel(self.root, bg=C_BAR)
+        top.title(tr("パートの設定") if sec else tr("パートにする"))
+        top.transient(self.root)
+        fr = ttk.Frame(top, padding=14)
+        fr.pack(fill="both", expand=True)
+        ttk.Label(fr, text=tr("%d〜%d小節") % (a + 1, b), font=FONTB).grid(row=0, column=0, columnspan=2, sticky="w",
+                                                                         pady=(0, 10))
+        ttk.Label(fr, text=tr("名前")).grid(row=1, column=0, sticky="w")
+        ent = ttk.Entry(fr, textvariable=nv, width=24)
+        ent.grid(row=1, column=1, sticky="w", padx=(8, 0))
+        ttk.Label(fr, text=tr("種類")).grid(row=2, column=0, sticky="nw", pady=(8, 0))
+        kf = ttk.Frame(fr)
+        kf.grid(row=2, column=1, sticky="w", padx=(8, 0), pady=(8, 0))
+        auto = {tr(KIND_LABELS[k]) for k in SECTION_KINDS}
+
+        def on_kind():
+            k = kv.get()
+            if k in SECTION_KINDS and nv.get().strip() in auto | {""}:
+                nv.set(tr(KIND_LABELS[k]))        # 名前が種類の名前のままなら一緒に変える
+        for i, k in enumerate(SECTION_KINDS + ("other",)):
+            ttk.Radiobutton(kf, text=tr(KIND_LABELS[k]), variable=kv, value=k, command=on_kind).grid(
+                row=i // 3 if k != "other" else 2, column=i % 3 if k != "other" else 0,
+                columnspan=1 if k != "other" else 3, sticky="w", padx=(0, 12))
+        ttk.Label(fr, text=tr("ジャンル")).grid(row=3, column=0, sticky="w", pady=(8, 0))
+        ttk.Combobox(fr, textvariable=sv, values=[slabel[k] for k in styles], width=24, state="readonly").grid(
+            row=3, column=1, sticky="w", padx=(8, 0), pady=(8, 0))
+        ttk.Checkbutton(fr, text=tr("種類に合ったパターンを入れる (この小節のノートは置き換え)"), variable=fv).grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(10, 0))
+
+        def ok(*_):
+            st = next((k for k in styles if slabel[k] == sv.get()), "rock")
+            self.cfg["section_style"] = st
+            close()
+            if sec:
+                self.edit_section(sec["id"], nv.get(), kv.get(), st, fv.get())
+            else:
+                self.make_section(a, b, nv.get(), kv.get(), st, fv.get())
+
+        def close(*_):
+            self._sec_ui = None
+            top.destroy()
+        bt = ttk.Frame(fr)
+        bt.grid(row=5, column=0, columnspan=2, sticky="e", pady=(14, 0))
+        ttk.Button(bt, text=tr("キャンセル"), command=close).pack(side="left")
+        ttk.Button(bt, text=tr("OK"), style="Accent.TButton", command=ok).pack(side="left", padx=(8, 0))
+        top.bind("<Return>", ok)
+        top.bind("<Escape>", close)
+        top.protocol("WM_DELETE_WINDOW", close)
+        ent.focus_set()
+        ent.select_range(0, "end")
+        self._sec_ui = {"name": nv, "kind": kv, "style": sv, "fill": fv, "ok": ok, "cancel": close,
+                        "on_kind": on_kind}
+        return top
 
     def rename_section(self, sid, name=None):
         sec = self.song.section(sid)
@@ -8471,12 +8707,13 @@ class App:
         self.arr_win = top
         fr = ttk.Frame(top, padding=14)
         fr.pack(fill="both", expand=True)
-        ttk.Label(fr, text=tr("ルーラーで小節を選んで「パートにする」。パートを曲順に並べると、曲を通して再生・書き出しできます"),
+        ttk.Label(fr, text=tr("ルーラーで小節を選んで「新しいパート…」。種類を選ぶとそれらしいパターンが入ります。パートを曲順に並べると、曲を通して再生・書き出しできます"),
                   style="Dim.TLabel").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
         ttk.Label(fr, text=tr("パート"), font=FONTB).grid(row=1, column=0, sticky="w")
         ttk.Label(fr, text=tr("曲順"), font=FONTB).grid(row=1, column=2, sticky="w")
-        pt = ttk.Treeview(fr, columns=("name", "bars", "meter"), show="headings", height=12, selectmode="browse")
-        for c, w, t in (("name", 130, tr("名前")), ("bars", 90, tr("小節")), ("meter", 110, tr("拍子"))):
+        pt = ttk.Treeview(fr, columns=("name", "bars", "meter", "kind"), show="headings", height=12, selectmode="browse")
+        for c, w, t in (("name", 120, tr("名前")), ("bars", 70, tr("小節")), ("meter", 100, tr("拍子")),
+                        ("kind", 80, tr("種類"))):
             pt.heading(c, text=t)
             pt.column(c, width=int(w * self.S), anchor="w")
         pt.grid(row=2, column=0, sticky="nsew")
@@ -8508,7 +8745,8 @@ class App:
                 b = min(sec["b"], s.measures)
                 ms = sorted({s.meter_label(s.meter_key(x)) for x in range(sec["a"], b)})
                 pt.insert("", "end", iid="s%d" % sec["id"],
-                          values=(sec["name"], "%d–%d" % (sec["a"] + 1, b), ", ".join(ms[:2]) + (" …" if len(ms) > 2 else "")))
+                          values=(sec["name"], "%d–%d" % (sec["a"] + 1, b), ", ".join(ms[:2]) + (" …" if len(ms) > 2 else ""),
+                                  tr(KIND_LABELS[sec["kind"]]) if sec.get("kind") in SECTION_KINDS else ""))
             if keep_p is not None and s.section(keep_p):
                 pt.selection_set("s%d" % keep_p)
             elif s.sections:
@@ -8552,7 +8790,11 @@ class App:
 
         def rename():
             if cur_part() is not None:
-                self.rename_section(cur_part())
+                self.section_dialog(sid=cur_part())
+
+        def refill():
+            if cur_part() is not None:
+                self.refill_section(cur_part())
 
         def remove():
             if cur_part() is not None:
@@ -8572,7 +8814,8 @@ class App:
             self.play_order_row(r if r is not None else 0)
 
         for i, (t, fn) in enumerate(((tr("曲順に足す →"), add), (tr("新しいパート…"), new_part),
-                                     (tr("名前を変える…"), rename), (tr("小節を選ぶ"), show), (tr("パートを外す"), remove))):
+                                     (tr("設定…"), rename), (tr("別のパターン"), refill), (tr("小節を選ぶ"), show),
+                                     (tr("パートを外す"), remove))):
             ttk.Button(mid, text=t, command=fn).grid(row=i, column=0, sticky="ew", pady=2)
         rb = ttk.Frame(fr)
         rb.grid(row=3, column=2, sticky="w", pady=(6, 0))

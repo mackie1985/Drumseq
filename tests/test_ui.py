@@ -164,10 +164,26 @@ for b in range(6):
     s.put(36, s.bar_start(b), 100)
 app.sel = (0, 2)
 _D.simpledialog.askstring = lambda *a, **k: k.get("initialvalue")
-pa = app.make_section()
-assert pa["name"] == "イントロ" and (pa["a"], pa["b"]) == (0, 2)
-app.sel = (2, 4); pb = app.make_section()
-assert pb["name"] == "Aメロ"
+app.make_section(); su = app._sec_ui
+assert su["name"].get() == "イントロ" and su["kind"].get() == "intro" and not su["fill"].get()   # ノートがあるので既定はオフ
+su["ok"](); pa = s.sections[-1]
+assert pa["name"] == "イントロ" and (pa["a"], pa["b"]) == (0, 2) and pa["kind"] == "intro"
+assert len(s.notes[36]) == 6                                  # パターンは入れていない
+app.sel = (2, 4); app.make_section(); su = app._sec_ui
+su["kind"].set("chorus"); su["on_kind"](); assert su["name"].get() == "サビ"
+su["kind"].set("verse"); su["on_kind"](); su["fill"].set(True); su["style"].set(D.tr(D.STYLE_LABELS["funk"])); su["ok"]()
+pb = s.sections[-1]
+assert pb["name"] == "Aメロ" and pb["kind"] == "verse" and pb["style"] == "funk"
+assert any(s.bar_start(2) <= t < s.bar_start(4) for t in s.notes.get(42, {}))       # Aメロらしいハイハット
+assert not any(s.bar_start(2) <= t < s.bar_start(4) for n in (49, 57) for t in s.notes.get(n, {}))
+before = {n: dict(d) for n, d in s.notes.items()}
+app.refill_section(pb["id"]); app.undo(); assert {n: d for n, d in s.notes.items() if d} == {n: d for n, d in before.items() if d}
+pb = s.section(pb["id"]); pa = s.section(pa["id"])
+app.section_dialog(sid=pa["id"]); su = app._sec_ui
+assert su["name"].get() == "イントロ" and not su["fill"].get()
+su["kind"].set("other"); su["ok"](); assert "kind" not in s.section(pa["id"])
+app.undo(); pa = s.section(pa["id"]); assert pa["kind"] == "intro"
+app.make_section(4, 5); app._sec_ui["cancel"](); assert len(s.sections) == 2
 app.draw_ruler()
 top = app.arrange_window(); ui = app._arr_ui
 assert len(ui["parts"].get_children()) == 2
@@ -188,10 +204,10 @@ app.stop_here(); assert app.song_pos > 0
 ui["order"].selection_set("1"); ui["play_row"](); assert app.is_playing(); app.stop(); app.poll()
 filedialog.NEXT[:] = [td + '/song.mid']; app.export_mid()
 _ppq, _tempo, _ts, _notes = D.parse_smf(open(td + '/song.mid', 'rb').read())
-assert len(_notes) == 6
+assert len(_notes) == sum(len(d) for d in app.export_song().notes.values()) > 6
 ui["mode"].set(False); ui["on_mode"](); assert not s.uses_order()
 filedialog.NEXT[:] = [td + '/tl.mid']; app.export_mid()
-assert len(D.parse_smf(open(td + '/tl.mid', 'rb').read())[3]) == 6
+assert len(D.parse_smf(open(td + '/tl.mid', 'rb').read())[3]) == sum(len(d) for d in s.notes.values())
 ui["mode"].set(True); ui["on_mode"]()
 app.rename_section(pb["id"], "サビ"); assert s.section(pb["id"])["name"] == "サビ"
 app.select_section(pa["id"]); assert app.sel == (0, 2)

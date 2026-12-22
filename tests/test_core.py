@@ -337,6 +337,40 @@ def test_sections_json():
     assert D.build_smf(s3) == D.build_smf(make_song())
 
 
+def test_section_grooves():
+    assert D.default_groups(7, 8) == [2, 2, 3] and D.default_groups(4, 4) == [1, 1, 1, 1]
+    assert D.default_groups(9, 8) == [2, 2, 2, 3] and D.default_groups(5, 4) == [2, 3]
+    for num, den, g in ((4, 4, []), (7, 8, [2, 2, 3]), (5, 4, []), (11, 8, []), (13, 16, []), (3, 16, [])):
+        L = D.PPQ * 4 * num // den
+        for style in D.PATTERN_STYLES:
+            for kind in D.SECTION_KINDS:
+                bars = [D.section_bar(kind, num, den, g, style, i, 4, 5) for i in range(4)]
+                for ev in bars:
+                    assert all(0 <= t < L and 1 <= v <= 127 for t, n, v in ev), (kind, num, den, style)
+                assert bars == [D.section_bar(kind, num, den, g, style, i, 4, 5) for i in range(4)]   # 同じ種なら同じ
+    notes = lambda ev, ns: [e for e in ev if e[1] in ns]
+    verse = [D.section_bar("verse", 4, 4, [], "rock", i, 4) for i in range(4)]
+    chorus = [D.section_bar("chorus", 4, 4, [], "rock", i, 4) for i in range(4)]
+    assert all(notes(b, (42,)) and not notes(b, (49, 57)) for b in verse[:3])      # Aメロ: ハイハット、シンバルなし
+    assert all(notes(b, (51,)) for b in chorus) and notes(chorus[0], (49,))         # サビ: ライドとクラッシュ
+    vv = sum(v for b in verse for _, _, v in b) / sum(len(b) for b in verse)
+    cv = sum(v for b in chorus for _, _, v in b) / sum(len(b) for b in chorus)
+    assert vv < cv                                                                 # サビのほうが強い
+    assert notes(chorus[3], (41, 43, 45, 47, 48, 50))                              # 最後はタム回し
+    assert D.section_bar("outro", 7, 8, [2, 2, 3], "rock", 3, 4) == [(0, 36, 120), (0, 49, 118), (0, 57, 112)]
+    assert D.section_bar("other", 4, 4, [], "rock", 0, 1) == []
+
+
+def test_section_kind_json():
+    s, a, b = make_parts()
+    a["kind"], a["style"], a["seed"] = "chorus", "metal", 7
+    s2 = D.Song.from_json(s.to_json())
+    assert s2.section(a["id"]) == a and "kind" not in s2.section(b["id"])
+    j = s.to_json()
+    j["sections"] = [x[:4] for x in j["sections"]]          # 種類のない形 (一つ前の版) も読める
+    assert "kind" not in D.Song.from_json(j).section(a["id"])
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
