@@ -71,6 +71,11 @@ app.poll(); print('tick', round(app.current_tick() or 0), 'err', app.engine.erro
 app.h_press(E(10, row(ki)))
 app.r_press(E(tpm_px*2+3, 5)); app.r_release(E())  # restart from measure 3 while playing
 app.toggle_play(); print('stopped', not app.is_playing()); app.poll()
+app.vol_var.set(50); app.on_volume(); assert app.vol_lbl.opts["text"] == "50%" and abs(D.AudioEngine.volume - 0.25) < 1e-9
+assert app.cfg["volume"] == 50
+app.play()
+for _ in range(40): app.engine.stream.cb(out, 512, None, None)
+app.stop(); app.vol_var.set(100); app.on_volume(); assert D.AudioEngine.volume == 1.0
 app.set_audio_device(0); print('dev switch out', app.out)
 # files
 import tempfile; td = tempfile.mkdtemp()

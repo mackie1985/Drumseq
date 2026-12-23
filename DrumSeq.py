@@ -572,6 +572,7 @@ EN = {
     'フットハイハット': 'foot hi-hat',
     'スネア刻み': 'snare 8ths',
     '2ビート': 'two-beat',
+    '再生と試聴の音量 (内蔵ドラム音源)。ダブルクリックで100%に戻す。WAV 書き出しには影響しません': 'Playback and preview volume (built-in drums). Double-click to reset to 100%. Does not change WAV export',
 }
 
 
@@ -2957,6 +2958,7 @@ def ui_click(sr, kind):
 
 class AudioEngine:
     """sounddevice の出力ストリームを常時開き、試聴と再生を合成する"""
+    volume = 1.0               # 再生・試聴の音量 (倍率)。ツールバーの「音量」で変える (WAV 書き出しには効かない)
 
     def __init__(self, device=None):
         self.device = device
@@ -3007,7 +3009,7 @@ class AudioEngine:
                     self.seq = None
             ev.sort(key=lambda e: e[0])
             a = self.instr.render(ev, frames)
-            np.clip(a * self.gain, -1, 1, out=outdata)
+            np.clip(a * (self.gain * self.volume), -1, 1, out=outdata)
             self._mix_ui(outdata, frames)
         except Exception as ex:
             self.error = ex
@@ -3017,8 +3019,9 @@ class AudioEngine:
         while self.ui:
             self.ui_voices.append([self.ui.popleft(), 0])
         keep = []
+        vol = self.volume
         for vc in self.ui_voices:
-            seg = vc[0][vc[1]:vc[1] + frames]
+            seg = vc[0][vc[1]:vc[1] + frames] * vol
             out[:len(seg)] += seg if seg.ndim == 2 else seg[:, None]
             vc[1] += frames
             if vc[1] < len(vc[0]):
@@ -3029,7 +3032,7 @@ class AudioEngine:
             i, done = self.ui_loop_pos % len(lp), 0
             while done < frames:
                 k = min(frames - done, len(lp) - i)
-                out[done:done + k] += lp[i:i + k]
+                out[done:done + k] += lp[i:i + k] * vol
                 done += k
                 i = (i + k) % len(lp)
             self.ui_loop_pos = i
@@ -5104,6 +5107,7 @@ class App:
         self._flat_tick = 0.0       # 曲順で再生中の、並べた後の再生位置
         self.play_view = None       # 曲順で再生中の ArrangedSong
         self.arr_win = None         # 曲の組み立てウィンドウ
+        self._vol_save = None
 
         self.midi = MidiOut()
         self.midi_in = MidiIn(self.midi.cm)
@@ -5228,6 +5232,19 @@ class App:
         self.srec_btn.pack(side="left", padx=(3, 0))
         Tooltip(self.srec_btn, tr("MIDI パッドでステップ録音。叩くたびにカーソル位置に置いてグリッド1つ分進む "
                                "(→ で休符、← で戻る、同時に叩くと和音)"))
+        g_vol = G()
+        vl = ttk.Label(g_vol, text=tr("音量"), style="Dim.TLabel")
+        vl.pack(side="left", padx=(0, 6))
+        self.vol_var = tk.DoubleVar(value=self.cfg.get("volume", 100))
+        sc = ttk.Scale(g_vol, from_=0, to=120, length=int(90 * self.S), variable=self.vol_var,
+                       command=lambda v: self.on_volume(), takefocus=0)
+        sc.pack(side="left")
+        self.vol_lbl = ttk.Label(g_vol, width=5)
+        self.vol_lbl.pack(side="left", padx=(6, 0))
+        for w in (vl, sc, self.vol_lbl):
+            Tooltip(w, tr("再生と試聴の音量 (内蔵ドラム音源)。ダブルクリックで100%に戻す。WAV 書き出しには影響しません"))
+            w.bind("<Double-Button-1>", lambda e: (self.vol_var.set(100), self.on_volume()))
+        self.on_volume(save=False)
 
         g_tempo = G(newline=True)
         lbl(g_tempo, tr("テンポ"), 0)
@@ -8365,6 +8382,17 @@ class App:
     def on_grid(self):
         self.res = dict(GRIDS)[self.grid_var.get()]
         self.redraw_all()
+
+    def on_volume(self, save=True):
+        """再生・試聴の音量。聞こえ方に合わせて2乗のカーブ (50% ≒ -12dB)"""
+        v = int(round(clamp(self.vol_var.get(), 0, 120)))
+        self.vol_lbl.config(text="%d%%" % v)
+        AudioEngine.volume = (v / 100.0) ** 2
+        if save and self.cfg.get("volume") != v:
+            self.cfg["volume"] = v
+            if self._vol_save:
+                self.root.after_cancel(self._vol_save)
+            self._vol_save = self.root.after(600, lambda: save_config(self.cfg))
 
     def on_swing(self):
         v = int(round(self.swing_var.get()))

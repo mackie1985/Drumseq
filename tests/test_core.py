@@ -382,6 +382,21 @@ def test_part_patterns():
     assert drums[0] in (38, 50) and drums[-1] == 43 and f == D.tom_fill(D.PPQ * 4, [0, 480, 960, 1440], 960, 2)
 
 
+def test_volume():
+    import numpy as np
+    eng = D.AudioEngine.__new__(D.AudioEngine)
+    eng.ui, eng.ui_voices, eng.sr, eng.ui_loop_pos = D.deque(), [], 48000, 0
+    eng.ui_loop = np.full((512, 2), 0.4, np.float32)
+    peaks = []
+    for vol in (1.0, 0.25, 0.0):
+        D.AudioEngine.volume = vol
+        out = np.zeros((512, 2), np.float32)
+        eng._mix_ui(out, 512)
+        peaks.append(float(abs(out).max()))
+    D.AudioEngine.volume = 1.0
+    assert abs(peaks[0] - 0.4) < 1e-6 and abs(peaks[1] - 0.1) < 1e-6 and peaks[2] == 0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
