@@ -180,7 +180,7 @@ EN = {
     'クラップ': 'Clap',
     'タンバリン': 'Tambourine',
     'カウベル': 'Cowbell',
-    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ 曲の組み立て (曲メニュー)\n  ルーラーで小節を選んで {m}G (または右クリック) →「パートにする」。イントロ、Aメロ、サビのように名前を付けます。\n  「パターン → 変拍子パターン集」の形には、イントロ・Aメロ・Bメロ・サビ用がそれぞれ6つずつあります。\n  「曲 → 曲の組み立て…」でパートを曲順に並べ、回数を決めると、曲を通して再生できます。\n  「曲順どおりに再生・書き出し」がオンのあいだは、再生・MIDI書き出し・WAV書き出し・DAW へドラッグが曲順になります\n  (パートの名前は MIDI のマーカーになります)。パートの小節を直すと、曲の中の同じパートが全部変わります。\n  「並べ直す…」で、タイムラインを曲順どおりの小節に置き換えられます (元に戻せます)。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます\n  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Song builder (Song menu)\n  Select bars on the ruler and press {m}G (or right-click) → \"Make a section\". Name it Intro, Verse, Chorus and so on.\n  Patterns → Odd-meter pattern library has six Intro, Verse, Pre-chorus and Chorus variations for every meter and genre.\n  In \"Song → Song builder…\" put sections in order and set how many times each plays to play the whole song.\n  While \"Play and export in song order\" is on, playback, MIDI export, WAV export and Drag to DAW follow the song order\n  (section names become MIDI markers). Editing the bars of a section changes every place it plays in the song.\n  \"Lay out…\" replaces the timeline with the bars in song order (can be undone).\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  right-click the picture → "Add a part here" to add toms, cymbals and more on any note number (drag to move them),\n  and "+ Add articulation" adds sounds to a part. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
+    '■ 打ち込み (グリッド)\n  クリック / ドラッグ … ノートを置く (置いてある所から始めると消すモード)\n  Shift + クリック … アクセント (ツールバーの「Shift」の値)\n  {g} + クリック … ゴースト (ツールバーの「{g}」の値)\n  右クリック / ドラッグ … 消す\n  ホイール … 上下 / Shift+ホイール … 左右 / {m}ホイール … ズーム (設定メニューで上下と左右を入れ替え可)\n\n■ 編集モード (ツールバー2段目の左のアイコン / P・S キー)\n  鉛筆 (P) … 上の通り打ち込み\n  選択 (S) … 空いた所からドラッグで四角く囲んで選ぶ / Shift+クリックで追加・解除\n             選んだノートをドラッグで移動 (グリッド単位、上下で別の音色へ) / ←→ で1マス移動 / ↑↓ で強弱\n             {m}C コピー → 空いた所をクリック (オレンジの点線が貼り付け位置) → {m}V 貼り付け\n             {m}D で直後に複製 / Delete で削除 / 右クリックでメニュー / {m}A で全ノート\n  消すとき … どちらのモードでも右クリック (ドラッグでまとめて消す)。選択モードでは Delete でも消せます\n\n■ 曲の途中で拍子・テンポを変える (ルーラーを右クリック)\n  「N小節目から拍子を変える…」: 7/8、4/4 (3+3+2)、3/16 3/16 2/16 (並びを小節ごとにくり返す) など\n  「N小節目からテンポを変える…」/「変更を消す」。ルーラーにオレンジで表示されます。\n  ツールバーのテンポ・拍子・まとまり・タップは、黄色いカーソル (再生開始位置) のある区間を変更します。\n\n■ 拍のまとまり (ツールバーの「まとまり」)\n  3+3+2 のように入れると、グリッドとルーラーの拍の線がその区切りになります (空欄で普通の拍)。\n  単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。\n  タップで「まとまり」を判定したときは自動で設定されます。\n\n■ ベロシティ (下のレーン)\n  左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。\n\n■ 小節範囲 (上のルーラー)\n  クリック … 再生開始位置   ドラッグ / Shift+クリック … 範囲選択 (ループ範囲)\n  {m}C / {m}X / {m}V … コピー / 切り取り / 貼り付け(上書き)\n  {m}D … 直後に複製   Delete … 消去\n\n■ 音色の行 (左)\n  クリック … 試聴して選択   「M」… ミュート (再生のみ)   右クリック … 移動・非表示・クリア\n  音色名を上下にドラッグで並べ替え。  キット → 表示する音色… で行の追加/削除\n\n■ 音源 (ツールバー右の「音源」)\n  内蔵ドラム音源 / MIDI出力 を切り替え。\n  「キット…」(再生 → ドラムキット) で、キットの絵の部位ごとに自分の WAV を割り当てられます。\n  叩き方ごと (スネアのヘッド・リム、ハイハットのクローズ・オープンなど) に音量・パン・音程も調整でき、\n  絵を右クリック →「ここに部位を追加」で、タムやシンバルなどを絵に足して好きなノート番号で鳴らせます\n  (足した部位はドラッグで動かせます)。「＋ 叩き方を追加」でその部位の音を増やせます。割り当てのない音は内蔵音源。\n  macOS/Linux の MIDI出力は「仮想ポート Tsucchi」を選ぶと GarageBand や DAW から受け取れます。\n  (GarageBand は特別な設定なしで、選んでいるソフトウェア音源トラックが鳴ります)\n\n■ タップテンポ\n  「タップテンポ」ボタン (T キー) を4分音符で叩くとテンポが決まります。\n  MIDI パッドは、タップテンポを1回押して「タップ中」になってから叩いたときだけテンポに使います\n  (2秒あくとタップ終了。ふだんパッドを叩いてもテンポは変わりません)。\n  間隔が急に変わると数え直すので、途中でずれてもすぐ戻ります。2秒あくとやり直し。\n\n■ MIDI パッドで打ち込む (再生 → MIDI入力 でパッドを選ぶ)\n  叩くとその音が鳴ります (「叩いたパッドの音を鳴らす」でオフにできます)。\n  ● 録音 (R キー): 再生しながら叩いた音を記録します。グリッドに合わせて置きます (メニューでオフにもできます)。\n    ループ再生中は重ねて録音できます。もう一度押すか Space で止めます。\n  ステップ録音: 叩くたびにカーソル位置に置いて、グリッド1つ分進みます。同時に叩くと同じ位置 (和音)。\n    → で休符 (1つ進む)、← で戻る、Esc で終了。グリッドの細かさで音符の長さが変わります。\n  ドラムマップで送り先を変えている行は、その番号で入ってきたパッドの行に入ります。\n\n■ 拍子とまとまりの入力\n  「タップ拍子」を押して (または J / F キーをいきなり押しても) 入力を始め、1小節分を\n  J (まとまりの頭) と F (それ以外) で入れます。リズムは関係ありません。\n  手を止めると決定します (タップ拍子 か Enter ですぐ決定、BackSpace で1つ戻す、Esc でやめる)。\n  例: ●・・●・・●・ → 4/4 (3+3+2)、●・・●・・●・・●・ → 3+3+3+2/8、●・●・●・・ → 2+2+3/8\n  1打 = 8分音符 (入力中に Tab で 16分に切替)。2小節以上続けて叩いても、くり返しの1回分になります。\n  MIDI パッドは、タップ拍子を押して入力を始めてから叩いたときだけ使います。\n  登録しなければ、入力中に最初に叩いたパッドが「頭」、ほかのパッドが「・」です。\n  決まったパッドにしたいときは「再生 → MIDI入力」で「頭 ●」「刻み ・」のパッドを登録します。\n\n■ その他\n  Space … 再生 / 停止   Home / Enter … 先頭へ   {m}Z / {m}Y … 元に戻す / やり直し\n  {m}S … 保存   {m}E … MIDI書き出し (ch10 / SMF1)\n  スウィング 50% = ストレート、66% ≒ 3連のハネ\n': '■ Entering notes (grid)\n  Click / drag … place notes (starting on an existing note erases instead)\n  Shift + click … accent (the "Shift" value in the toolbar)\n  {g} + click … ghost note (the "{g}" value in the toolbar)\n  Right-click / drag … erase\n  Wheel … scroll up/down / Shift+wheel … left/right / {m}wheel … zoom (swap directions in Settings)\n\n■ Edit modes (icons at the left of the 2nd toolbar row / P・S keys)\n  Pencil (P) … enter notes as above\n  Select (S) … drag a box from an empty spot to select / Shift+click to add or remove\n             Drag selected notes to move them (by grid, up/down to another sound) / ←→ move 1 step / ↑↓ velocity\n             {m}C copy → click an empty spot (orange dotted line = paste position) → {m}V paste\n             {m}D duplicate right after / Delete to delete / right-click for menu / {m}A all notes\n  Erasing … right-click in either mode (drag to erase many). In Select mode, Delete also works\n\n■ Changing meter / tempo mid-song (right-click the ruler)\n  "Change meter from bar N…": 7/8, 4/4 (3+3+2), 3/16 3/16 2/16 (sequence repeated per bar), etc.\n  "Change tempo from bar N…" / "Remove change". Shown in orange on the ruler.\n  The toolbar tempo, meter, grouping and tap change the section where the yellow cursor (play start) is.\n\n■ Beat grouping (the "Grouping" field)\n  Enter something like 3+3+2 and the beat lines in the grid and ruler follow it (empty = normal beats).\n  The unit follows from the bar length: 3+3+2 in 2/4 → 16ths, 3+3+2 in 4/4 → 8ths, 2+2+3 in 7/8 → 8ths.\n  It is set automatically when you use Tap Meter.\n\n■ Velocity (bottom lane)\n  Shows the velocity of the row whose name you clicked on the left. Draw a line to set them.\n\n■ Bar range (ruler at the top)\n  Click … play start position   Drag / Shift+click … select a range (loop range)\n  {m}C / {m}X / {m}V … copy / cut / paste (overwrite)\n  {m}D … duplicate right after   Delete … clear\n\n■ Sound rows (left)\n  Click … audition and select   "M" … mute (playback only)   Right-click … move / hide / clear\n  Drag a row name up or down to reorder.  Kit → Shown sounds… to add/remove rows\n\n■ Sound source (the "Source" box in the toolbar)\n  Switch between the built-in drum synth / MIDI output.\n  "Kit…" (Play → Drum kit) lets you assign your own WAV files to each part of the kit picture.\n  Each articulation (snare head/rim, hi-hat closed/open, ...) has volume, pan and pitch,\n  right-click the picture → "Add a part here" to add toms, cymbals and more on any note number (drag to move them),\n  and "+ Add articulation" adds sounds to a part. Unassigned sounds use the built-in synth.\n  On macOS/Linux, choose MIDI output "Virtual port Tsucchi" to receive it in GarageBand or a DAW.\n  (GarageBand plays the selected software instrument track without any setup)\n\n■ Tap Tempo\n  Tap the "Tap Tempo" button (T key) in quarter notes to set the tempo.\n  MIDI pads only count after you press Tap Tempo once and it shows as active\n  (it ends after 2 seconds without taps; normally hitting pads never changes the tempo).\n  If the interval suddenly changes it starts counting again, so it recovers quickly.\n\n■ Playing with MIDI pads (choose the pad device in Play → MIDI input)\n  Hitting a pad plays its sound (turn off with "Play the pads I hit").\n  ● Rec (R key): records what you play while the song plays, snapped to the grid (can be turned off in the menu).\n    While looping you can keep layering. Press again or Space to stop.\n  Step rec: each hit is placed at the cursor and the cursor moves one grid step. Hits together = same position.\n    → rest (move 1 step), ← back, Esc to finish. The grid size sets the step length.\n  Rows whose output note was changed in the drum map receive pads that send that note number.\n\n■ Entering meter and grouping\n  Press "Tap Meter" (or just press J / F) and enter one bar with\n  J (start of a group) and F (other steps). The rhythm does not matter.\n  Stop to confirm (Tap Meter or Enter confirms at once, BackSpace undoes one, Esc cancels).\n  e.g. ●・・●・・●・ → 4/4 (3+3+2), ●・・●・・●・・●・ → 3+3+3+2/8, ●・●・●・・ → 2+2+3/8\n  1 hit = an 8th note (Tab switches to 16ths). Entering two or more bars counts as one repetition.\n  MIDI pads are only used after you press Tap Meter.\n  Without registered pads, the first pad you hit is the group start "●" and other pads are "・".\n  To fix the pads, register "Group start ●" and "Step ・" pads in Play → MIDI input.\n\n■ Other\n  Space … play / stop   Home / Enter … to start   {m}Z / {m}Y … undo / redo\n  {m}S … save   {m}E … export MIDI (ch10 / SMF1)\n  Swing 50% = straight, 66% ≈ triplet shuffle\n',
     '内蔵音源には numpy と sounddevice が必要です。\n\npip install numpy sounddevice': 'The built-in synth needs numpy and sounddevice.\n\npip install numpy sounddevice',
     '内蔵ドラム音源 (numpy, sounddevice): %s\nMIDI出力: %s\n\n入れ方:  pip install numpy sounddevice python-rtmidi\n(Linux で sounddevice が動かないときは  sudo apt install libportaudio2)': 'Built-in drum synth (numpy, sounddevice): %s\nMIDI output: %s\n\nInstall:  pip install numpy sounddevice python-rtmidi\n(If sounddevice fails on Linux:  sudo apt install libportaudio2)',
     '1/8 3連': '1/8 triplet',
@@ -516,54 +516,10 @@ EN = {
     'チャンネル10にノートがありません。\n全チャンネルのノートをドラムとして読み込みますか?': 'There are no notes on channel 10.\nImport notes from all channels as drums?',
     '読み込みました: %s (%d音)': 'Imported: %s (%d notes)',
     '切り替えるには Tsucchi を再起動します。今すぐ再起動しますか?\n(あとで起動し直しても切り替わります)\n\nRestart Tsucchi now to apply?': 'Tsucchi needs to restart to apply this. Restart now?\n(It will also apply the next time you start it)\n\n今すぐ再起動しますか?',
-    '%d〜%d小節をパート「%s」にしました。「曲 → 曲の組み立て」で曲順に並べられます': 'Bars %d–%d are now the section "%s". Put sections in order with Song → Song builder',
-    '%d〜%d小節をパートにします。パートの名前': 'Make bars %d–%d a section. Section name',
-    '%d〜%d小節をパートにする…': 'Make bars %d–%d a section…',
-    '▶ ここから再生': '▶ Play from here',
-    '「%s」の名前を変える…': 'Rename "%s"…',
-    '「%s」の小節を選ぶ': 'Select the bars of "%s"',
-    '「%s」を曲順の最後に足す': 'Add "%s" to the end of the song order',
-    'パート %d': 'Section %d',
-    'パート': 'Sections',
-    'パート「%s」を外しました (小節とノートはそのまま残ります)': 'Removed the section "%s" (its bars and notes stay)',
-    'パート「%s」を外す': 'Remove the section "%s"',
-    'パートの名前': 'Section name',
-    'パートを外す': 'Remove section',
-    'ルーラーで小節を選んで「パートにする」。パートを曲順に並べると、曲を通して再生・書き出しできます': 'Select bars on the ruler and make them a section. Put sections in order to play and export the whole song',
-    '並べ直す…': 'Lay out…',
-    '再生中: %d. %s': 'Playing: %d. %s',
-    '名前を変える…': 'Rename…',
-    '回数 −': 'Times −',
-    '回数 ＋': 'Times +',
-    '回数': 'Times',
-    '小節': 'Bars',
-    '小節を選ぶ': 'Select bars',
-    '新しいパート…': 'New section…',
-    '曲': 'Song',
-    '曲の組み立て': 'Song builder',
-    '曲の組み立て…': 'Song builder…',
-    '曲の長さ: %d 小節 (%d:%02d)': 'Song length: %d bars (%d:%02d)',
-    '曲順': 'Song order',
-    '曲順が空です。「曲 → 曲の組み立て」でパートを並べてください': 'The song order is empty. Put sections in order with Song → Song builder',
-    '曲順が空です。先に「曲 → 曲の組み立て」でパートを並べてください': 'The song order is empty. First put sections in order with Song → Song builder',
-    '曲順どおりに %d 小節を並べました': 'Laid out %d bars in song order',
-    '曲順どおりに': '(Song order) ',
-    '曲順どおりに再生・書き出し': 'Play and export in song order',
-    '曲順どおりに小節を並べ直す…': 'Lay out the timeline in song order…',
-    '曲順どおりの再生をオンにしました (「曲」メニューでオフにできます)': 'Playing in song order is now on (turn it off in the Song menu)',
-    '曲順に足す →': 'Add to order →',
-    '曲順はまだ空です。左のパートを選んで「曲順に足す →」': 'The song order is empty. Pick a section on the left and press Add to order →',
-    '複製': 'Duplicate',
-    '曲順から外す': 'Remove',
-    'パート名': 'Section',
-    '選択した小節をパートにする…': 'Make selected bars a section…',
-    'タイムラインを、曲順どおりに並べた小節で置き換えます。\n(パートは並べたとおりに付け直します。%sZ で元に戻せます)': 'This replaces the timeline with the bars laid out in song order.\n(Sections are added again in that order. %sZ undoes it)',
     'イントロ': 'Intro',
     'Aメロ': 'Verse',
     'Bメロ': 'Pre-chorus',
     'サビ': 'Chorus',
-    '間奏': 'Bridge',
-    'アウトロ': 'Outro',
     '曲のパート (イントロ〜サビ)': 'Song sections (Intro to Chorus)',
     'キメ': 'hits',
     'クロススティック': 'cross-stick',
@@ -608,12 +564,6 @@ KITS = [("Standard", 0), ("Room", 8), ("Power", 16), ("Electronic", 24), ("TR-80
         ("Jazz", 32), ("Brush", 40), ("Orchestra", 48)]
 GRIDS = [("1/4", 4), ("1/8", 8), (tr("1/8 3連"), 12), ("1/16", 16), (tr("1/16 3連"), 24), ("1/32", 32)]
 DENS = [2, 4, 8, 16]
-SECTION_NAMES = ["イントロ", "Aメロ", "Bメロ", "サビ", "間奏", "アウトロ"]     # パートの名前の候補 (順に使う)
-SECTION_COLORS = ["#4fa3e0", "#e0a14f", "#5cc28a", "#d9667a", "#a97fe0", "#3fc1c0", "#d4c24a", "#e07f4f"]
-
-
-def section_color(sid):
-    return SECTION_COLORS[(int(sid) - 1) % len(SECTION_COLORS)]
 
 # ツールバーのアイコン (36px の PNG。通常の画面では半分の大きさにして使う)
 ICONS = {
@@ -702,10 +652,6 @@ class Song:
         self.outmap = {}         # 行 -> 実際に送るノート番号 (ドラムマップ)。無ければ行の番号そのまま
         self.names = {}          # 行 -> 表示名 (自分で付けた名前)
         self.map_name = tr("GM (標準)")
-        # 曲の組み立て: パート (名前の付いた小節の範囲) と、それを並べた曲順
-        self.sections = []       # [{"id": int, "name": str, "a": 始めの小節, "b": 終わりの小節 (含まない)}]
-        self.order = []          # [{"id": パートの id, "rep": くり返し回数}]
-        self.song_mode = False   # True … 再生と書き出しを曲順どおりにする
 
     # ---- 小節・拍子・テンポ
     @property
@@ -837,11 +783,6 @@ class Song:
             d = getattr(self, name)
             setattr(self, name, {(k + n if (k >= at and k > 0) else k): v for k, v in d.items()})
         self.measures = self._measures + n
-        for sec in self.sections:                # パートの範囲もずらす (途中に入れたらそのパートが伸びる)
-            if sec["a"] >= at:
-                sec["a"] += n
-            if sec["b"] > at:
-                sec["b"] += n
         self.touch_meter()
         self.shift(t0, self.bar_start(at + n) - t0)
 
@@ -862,11 +803,6 @@ class Song:
         self.tempos.setdefault(0, keep_t)
         self.measures = self._measures - k
         self._bars = None
-        f = lambda x: x if x <= a else a if x <= b else x - k
-        for sec in self.sections:                # 消した小節の分だけパートを縮める (全部消えたパートは外す)
-            sec["a"], sec["b"] = f(sec["a"]), f(sec["b"])
-        self.sections = [x for x in self.sections if x["b"] > x["a"]]
-        self.drop_missing_order()
         ka = self.meter_key(a)
         cur = self.meters[ka]
         ph = (a - ka) % len(cur["seq"])
@@ -905,8 +841,7 @@ class Song:
 
     def snapshot(self):
         return (copy.deepcopy(self.notes), self._measures, list(self.rows), dict(self.outmap), dict(self.names),
-                self.map_name, copy.deepcopy(self.meters), dict(self.tempos),
-                copy.deepcopy(self.sections), copy.deepcopy(self.order), self.song_mode)
+                self.map_name, copy.deepcopy(self.meters), dict(self.tempos))
 
     def restore(self, s):
         self.notes = copy.deepcopy(s[0])
@@ -914,125 +849,7 @@ class Song:
         self.rows = list(s[2])
         self.outmap, self.names, self.map_name = dict(s[3]), dict(s[4]), s[5]
         self.meters, self.tempos = copy.deepcopy(s[6]), dict(s[7])
-        if len(s) > 8:
-            self.sections, self.order, self.song_mode = copy.deepcopy(s[8]), copy.deepcopy(s[9]), s[10]
         self.touch_meter()
-
-    # ---- 曲の組み立て (パートと曲順)
-    def section(self, sid):
-        for sec in self.sections:
-            if sec["id"] == sid:
-                return sec
-        return None
-
-    def section_at(self, bar):
-        for sec in self.sections:
-            if sec["a"] <= bar < min(sec["b"], self._measures):
-                return sec
-        return None
-
-    def add_section(self, a, b, name):
-        """a〜b-1 小節をパートにする。重なる所にあったパートはその分だけ縮める (中に収まるものは外す)"""
-        a, b = int(clamp(a, 0, self._measures)), int(clamp(b, 0, self._measures))
-        if b <= a:
-            return None
-        keep = []
-        for sec in self.sections:
-            if sec["b"] <= a or sec["a"] >= b:
-                keep.append(sec)
-            elif sec["a"] < a:
-                sec["b"] = a                      # 前にはみ出た分を残す
-                keep.append(sec)
-            elif sec["b"] > b:
-                sec["a"] = b                      # 後ろにはみ出た分を残す
-                keep.append(sec)
-        sid = max([0] + [x["id"] for x in self.sections]) + 1
-        sec = {"id": sid, "name": str(name), "a": a, "b": b}
-        self.sections = sorted(keep + [sec], key=lambda x: x["a"])
-        self.drop_missing_order()
-        self.rev += 1
-        return sec
-
-    def remove_section(self, sid):
-        self.sections = [x for x in self.sections if x["id"] != sid]
-        self.drop_missing_order()
-        self.rev += 1
-
-    def drop_missing_order(self):
-        ids = {x["id"] for x in self.sections}
-        self.order = [o for o in self.order if o["id"] in ids]
-
-    def order_bars(self):
-        """曲順どおりに並べた元の小節番号のリストと、各小節が曲順のどの行から来たか"""
-        bars, rows = [], []
-        for i, o in enumerate(self.order):
-            sec = self.section(o["id"])
-            if not sec:
-                continue
-            a, b = sec["a"], min(sec["b"], self._measures)
-            for _ in range(max(1, int(o.get("rep", 1)))):
-                bars.extend(range(a, b))
-                rows.extend([i] * max(0, b - a))
-        return bars, rows
-
-    def uses_order(self):
-        return bool(self.song_mode and self.order_bars()[0])
-
-    def arranged(self):
-        """曲順どおりに小節を並べた新しい Song (再生・書き出し用) を作る。
-        小節ごとの拍子・まとまり・テンポも持っていく。パートの名前は SMF のマーカーになる"""
-        src_bars, rows = self.order_bars()
-        s = Song()
-        s.rows, s.kit, s.swing, s.swing_unit = list(self.rows), self.kit, self.swing, self.swing_unit
-        s.mute, s.outmap, s.names, s.map_name = set(self.mute), dict(self.outmap), dict(self.names), self.map_name
-        if not src_bars:
-            s.measures = 1
-            return s, []
-        s.meters, s.tempos = {}, {}
-        s.measures = len(src_bars)
-        prev_m = prev_t = None
-        for i, sb in enumerate(src_bars):
-            num, den, g = self.meter_of(sb)
-            if (num, den, g) != prev_m:
-                s.meters[i] = {"seq": [(num, den)], "grouping": list(g)}
-                prev_m = (num, den, g)
-            bpm = self.tempo_at_bar(sb)
-            if bpm != prev_t:
-                s.tempos[i] = bpm
-                prev_t = bpm
-        s.touch_meter()
-        src_starts, dst = self.bars(), s.bars()
-        segs = []                                 # (並べた後の頭, 終わり, 元の頭) … 連続した小節はまとめる
-        for i, sb in enumerate(src_bars):
-            t0, d0 = src_starts[sb], dst[i]
-            if segs and segs[-1][1] == d0 and segs[-1][2] + (segs[-1][1] - segs[-1][0]) == t0:
-                segs[-1] = (segs[-1][0], dst[i + 1], segs[-1][2])
-            else:
-                segs.append((d0, dst[i + 1], t0))
-        for _ in range(5):
-            try:
-                notes = {n: dict(d) for n, d in list(self.notes.items())}
-                break
-            except RuntimeError:                  # 編集中に辞書が変わった
-                continue
-        else:
-            notes = {}
-        for n, d in notes.items():
-            ts = sorted(d)
-            for d0, d1, t0 in segs:
-                lo = bisect.bisect_left(ts, t0)
-                hi = bisect.bisect_left(ts, t0 + (d1 - d0))
-                for t in ts[lo:hi]:
-                    s.notes.setdefault(n, {})[d0 + t - t0] = d[t]
-        sid = 0
-        for i, r in enumerate(rows):              # 曲順の行が変わるところにマーカー用のパートを置く
-            if i == 0 or r != rows[i - 1] or src_bars[i] <= src_bars[i - 1]:
-                sec = self.section(self.order[r]["id"])
-                sid += 1
-                s.sections.append({"id": sid, "name": sec["name"], "a": i, "b": i + 1})
-            else:
-                s.sections[-1]["b"] = i + 1
-        return s, segs
 
     # ---- ドラムマップ
     def out_note(self, n):
@@ -1129,10 +946,6 @@ class Song:
              "swing": self.swing, "swing_unit": self.swing_unit, "mute": sorted(self.mute),
              "notes": {str(n): sorted([t, v] for t, v in d.items()) for n, d in self.notes.items() if d}}
         j["drummap"] = self.map_json()
-        if self.sections:                         # 曲の組み立て (古い版は読み飛ばすだけ)
-            j["sections"] = [[x["id"], x["name"], x["a"], x["b"]] for x in self.sections]
-            j["order"] = [[o["id"], o.get("rep", 1)] for o in self.order]
-            j["song_mode"] = bool(self.song_mode)
         return j
 
     @classmethod
@@ -1162,11 +975,6 @@ class Song:
         for n, lst in j.get("notes", {}).items():
             for t, v in lst:
                 s.put(int(n), int(t), int(v))
-        s.sections = sorted(({"id": int(i), "name": str(nm), "a": int(a), "b": int(b)}
-                             for i, nm, a, b in j.get("sections", []) if int(b) > int(a)), key=lambda x: x["a"])
-        s.order = [{"id": int(i), "rep": max(1, int(r))} for i, r in j.get("order", [])]
-        s.drop_missing_order()
-        s.song_mode = bool(j.get("song_mode", False))
         return s
 
 
@@ -1207,9 +1015,6 @@ def build_smf(song, apply_swing=True, title="Tsucchi", mapped=True):
             dd = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4, 32: 5}.get(den, 2)
             t0.append((bars[b], _meta(0x58, bytes([num, dd, 24, 8]))))
             prev = (num, den)
-    for sec in song.sections:                                   # パートの名前をマーカーに
-        if sec["a"] < song.measures:
-            t0.append((bars[sec["a"]], _meta(0x06, sec["name"].encode("utf-8"))))
     t0.sort(key=lambda e: e[0])
     t0.append((tot, _meta(0x2F, b"")))
     ev = [(0, 0, _meta(0x03, b"Drums")), (0, 1, bytes([0xC0 | CH, song.kit & 0x7F]))]
@@ -2082,52 +1887,6 @@ class MidiPlayer(threading.Thread):
         for _, n in offs:
             m.send(0x80 | CH, n, 0)
         m.send(0xB0 | CH, 123, 0)
-
-
-class ArrangedSong:
-    """曲順どおりに並べた曲 (再生用)。元の曲が変わったら並べ直すので、再生中の編集も反映される。
-    Sequencer / MidiPlayer からはふつうの Song と同じように見える"""
-
-    _OWN = ("src", "flat", "segs", "_key", "_rev")
-
-    def __init__(self, src):
-        self.src, self._key, self._rev = src, None, 0
-        self.flat, self.segs = src.arranged()
-        self._key = src.rev
-
-    def _fresh(self):
-        if self.src.rev != self._key:
-            try:
-                self.flat, self.segs = self.src.arranged()
-            except Exception:              # 編集の途中で読めなかったら前のまま
-                return self.flat
-            self._key = self.src.rev
-            self._rev += 1
-        return self.flat
-
-    @property
-    def rev(self):
-        self._fresh()
-        return self._rev
-
-    def __getattr__(self, name):
-        if name in ArrangedSong._OWN:
-            raise AttributeError(name)
-        return getattr(self._fresh(), name)
-
-    def to_src(self, t):
-        """並べた後の tick → タイムライン (元の曲) の tick"""
-        for d0, d1, t0 in self.segs:
-            if d0 <= t < d1:
-                return t0 + (t - d0)
-        return self.segs[-1][2] + (self.segs[-1][1] - self.segs[-1][0]) if self.segs else 0
-
-    def from_src(self, t):
-        """タイムラインの tick が曲順で最初に出てくる位置 (出てこなければ None)"""
-        for d0, d1, t0 in self.segs:
-            if t0 <= t < t0 + (d1 - d0):
-                return d0 + (t - t0)
-        return None
 
 
 # ================================================================ オーディオ (内蔵音源)
@@ -4198,14 +3957,6 @@ HELP = tr("""■ 打ち込み (グリッド)
   単位は1小節の長さから自動で決まります: 2/4 に 3+3+2 → 16分音符、4/4 に 3+3+2 → 8分音符、7/8 に 2+2+3 → 8分音符。
   タップで「まとまり」を判定したときは自動で設定されます。
 
-■ 曲の組み立て (曲メニュー)
-  ルーラーで小節を選んで {m}G (または右クリック) →「パートにする」。イントロ、Aメロ、サビのように名前を付けます。
-  「パターン → 変拍子パターン集」の形には、イントロ・Aメロ・Bメロ・サビ用がそれぞれ6つずつあります。
-  「曲 → 曲の組み立て…」でパートを曲順に並べ、回数を決めると、曲を通して再生できます。
-  「曲順どおりに再生・書き出し」がオンのあいだは、再生・MIDI書き出し・WAV書き出し・DAW へドラッグが曲順になります
-  (パートの名前は MIDI のマーカーになります)。パートの小節を直すと、曲の中の同じパートが全部変わります。
-  「並べ直す…」で、タイムラインを曲順どおりの小節に置き換えられます (元に戻せます)。
-
 ■ ベロシティ (下のレーン)
   左の音色名をクリックした行のベロシティを表示。なぞった線の高さに揃う。
 
@@ -4427,7 +4178,7 @@ def setup_style(root):
                  arrowcolor=C_TEXT, font=FONT)
     st.configure("TFrame", background=C_BAR)
     st.configure("Menu.TFrame", background=C_PANEL)
-    # 表 (パターン集・曲の組み立て): clam は行の地が白なので、テーマの色にそろえる
+    # 表 (パターン集): clam は行の地が白なので、テーマの色にそろえる
     st.configure("Treeview", background=C_FIELD, fieldbackground=C_FIELD, foreground=C_TEXT)
     st.map("Treeview", background=[("selected", C_SELBG)], foreground=[("selected", C_TEXT)])
     st.configure("TLabel", background=C_BAR, foreground=C_TEXT)
@@ -5103,10 +4854,6 @@ class App:
         self.playing_audio = False
         self.play_start = 0
         self.exporting = False
-        self.song_pos = 0           # 曲順で再生するときの開始位置 (曲順に並べた後の tick)
-        self._flat_tick = 0.0       # 曲順で再生中の、並べた後の再生位置
-        self.play_view = None       # 曲順で再生中の ArrangedSong
-        self.arr_win = None         # 曲の組み立てウィンドウ
         self._vol_save = None
 
         self.midi = MidiOut()
@@ -5421,8 +5168,7 @@ class App:
                 "<KeyPress-f>": lambda: self.step_add(False)}
         mods = {"z": self.undo, "y": self.redo, "Z": self.redo, "c": self.copy_any, "x": self.cut_any,
                 "v": self.paste_any, "d": self.dup_any, "a": self.select_all_any, "s": self.save,
-                "o": self.open_file, "n": self.new, "e": self.export_mid, "f": self.fill_dialog,
-                "g": self.make_section}
+                "o": self.open_file, "n": self.new, "e": self.export_mid, "f": self.fill_dialog}
         for k, fn in keys.items():
             r.bind_all(k, self._key(fn))
         # 数字の欄に入力中でも、タップ・再生・モード切替のキーはグリッドに戻して実行する
@@ -5549,15 +5295,6 @@ class App:
         pm.add_command(label=tr("変拍子パターン集…"), command=self.pattern_dialog)
         pm.add_command(label=tr("フィルを作る…"), accelerator=MODL + "F", command=self.fill_dialog)
         m.add_cascade(label=tr("パターン"), menu=pm)
-        sm = tk.Menu(m, tearoff=0)
-        self.song_mode_var = tk.BooleanVar(value=False)
-        sm.add_command(label=tr("曲の組み立て…"), command=self.arrange_window)
-        sm.add_command(label=tr("選択した小節をパートにする…"), accelerator=MODL + "G", command=self.make_section)
-        sm.add_checkbutton(label=tr("曲順どおりに再生・書き出し"), variable=self.song_mode_var,
-                           command=self.on_song_mode)
-        sm.add_separator()
-        sm.add_command(label=tr("曲順どおりに小節を並べ直す…"), command=self.bake_order)
-        m.add_cascade(label=tr("曲"), menu=sm)
         k = tk.Menu(m, tearoff=0)
         k.add_command(label=tr("表示する音色…"), command=self.rows_dialog)
         k.add_command(label=tr("音色の並びを初期状態に戻す"), command=self.reset_rows)
@@ -5636,8 +5373,6 @@ class App:
         self.sync_vars()
 
     def sync_vars(self):
-        if hasattr(self, "song_mode_var"):
-            self.song_mode_var.set(bool(self.song.song_mode))
         s = self.song
         multi = len(s.meters) > 1 or len(s.tempos) > 1 or s.is_cycle(0)
         if multi:
@@ -6250,7 +5985,7 @@ class App:
                 bs = s.bar_start(s.bar_at(int(max(0, tick))))
                 tick = bs + round((tick - bs) / st) * st
             tick = int(max(0, tick))
-            if self.loop.get() and self.sel and self.play_view is None:
+            if self.loop.get() and self.sel:
                 a, b = self.sel_ticks()
                 if tick >= b:
                     tick = a + (tick - b)
@@ -6481,9 +6216,7 @@ class App:
     def after_restore(self):
         self.meas_var.set(str(self.song.measures))
         self.set_dirty()
-        self.sync_vars()
         self.redraw_all()
-        self.arr_refresh()
 
     # ------------------------------------------------ 描画
     def step(self):
@@ -6533,7 +6266,6 @@ class App:
         self.draw_ruler()
         self.draw_lane()
         self.draw_lanelbl()
-        self.arr_refresh()
 
     def note_box(self, n, t):
         i = self.row_index[n]
@@ -6615,19 +6347,10 @@ class App:
         r.delete("all")
         r.config(scrollregion=(0, 0, W, self.RUL))
         r.create_rectangle(0, 0, W, self.RUL, fill=C_PANEL, width=0)
-        for sec in s.sections:                   # パート: 色の帯と名前
-            a, b = sec["a"], min(sec["b"], s.measures)
-            if b <= a:
-                continue
-            col = section_color(sec["id"])
-            x0, x1 = bars[a] * ppx, bars[b] * ppx
-            r.create_rectangle(x0, 0, x1, self.RUL, fill=blend(C_PANEL, col, 0.22), width=0)
-            r.create_rectangle(x0, 0, x1, max(3, int(3 * self.S)), fill=col, width=0)
         if self.sel:
             a, b = self.sel_ticks()
             r.create_rectangle(a * ppx, 0, b * ppx, self.RUL, fill=C_SELRUL, width=0)
         last_x = -1e9
-        head_boxes = {}                          # 小節の頭に書いた文字の範囲 (パートの名前を重ねないため)
         for mi in range(s.measures + 1):
             x = bars[mi] * ppx
             r.create_line(x, 0, x, self.RUL, fill=C_MEAS)
@@ -6640,28 +6363,15 @@ class App:
                 marks.append("♩%g" % s.tempos[mi])
             if marks or x - last_x > 26 * self.S:      # 狭い小節は番号を間引く (変化のある小節は必ず表示)
                 insel = self.sel and self.sel[0] <= mi < self.sel[1]
-                it = r.create_text(x + 5, self.RUL / 2, anchor="w", text=str(mi + 1),
-                                   fill=C_RULSEL_TEXT if insel else C_TEXT, font=FONTB)
-                head_boxes.setdefault(mi, []).append(r.bbox(it))
+                r.create_text(x + 5, self.RUL / 2, anchor="w", text=str(mi + 1),
+                              fill=C_RULSEL_TEXT if insel else C_TEXT, font=FONTB)
                 last_x = x
             if marks:
-                it = r.create_text(x + 5 + (len(str(mi + 1)) * 8 + 6) * self.S, self.RUL / 2, anchor="w",
-                                   text="  ".join(marks), fill=C_ACC, font=FONT)
-                head_boxes.setdefault(mi, []).append(r.bbox(it))
+                r.create_text(x + 5 + (len(str(mi + 1)) * 8 + 6) * self.S, self.RUL / 2, anchor="w",
+                              text="  ".join(marks), fill=C_ACC, font=FONT)
             for bt in s.beat_ticks(mi)[1:]:
                 bx = x + bt * ppx
                 r.create_line(bx, self.RUL * 0.6, bx, self.RUL, fill=C_BEAT)
-        for sec in s.sections:                   # パートの名前: 頭の小節の番号・拍子の右に (帯に入りきるときだけ)
-            a, b = sec["a"], min(sec["b"], s.measures)
-            if b <= a:
-                continue
-            x0, x1 = bars[a] * ppx, bars[b] * ppx
-            left = max([x0 + 6 * self.S] + [bb[2] + 12 * self.S for bb in head_boxes.get(a, []) if bb])
-            it = r.create_text(left, self.RUL / 2, anchor="w", text=sec["name"],
-                               fill=section_color(sec["id"]), font=FONTB)
-            bb = r.bbox(it)
-            if bb and bb[2] > x1 - 4 * self.S:
-                r.delete(it)
         x = self.start_tick * ppx
         k = 6 * self.S
         r.create_polygon(x - k, 0, x + k, 0, x, k * 1.4, fill=C_CURSOR, outline="")
@@ -7448,24 +7158,11 @@ class App:
         m.add_command(label=tr("%d小節目の拍子・テンポの変更を消す") % (bar + 1), command=lambda: self.remove_change(bar),
                       state="normal" if has else "disabled")
         m.add_separator()
-        sec = s.section_at(bar)
-        if self.sel:
-            m.add_command(label=tr("%d〜%d小節をパートにする…") % (self.sel[0] + 1, self.sel[1]),
-                          command=self.make_section)
-        if sec:
-            m.add_command(label=tr("「%s」を曲順の最後に足す") % sec["name"],
-                          command=lambda: self.order_add(sec["id"]))
-            m.add_command(label=tr("「%s」の名前を変える…") % sec["name"], command=lambda: self.rename_section(sec["id"]))
-            m.add_command(label=tr("「%s」の小節を選ぶ") % sec["name"], command=lambda: self.select_section(sec["id"]))
-            m.add_command(label=tr("パート「%s」を外す") % sec["name"], command=lambda: self.remove_section(sec["id"]))
-        m.add_command(label=tr("曲の組み立て…"), command=self.arrange_window)
-        m.add_separator()
         m.add_command(label=tr("ここから再生"), command=lambda: self.start_at_bar(bar))
         m.tk_popup(e.x_root, e.y_root)
 
     def start_at_bar(self, bar):
         self.start_tick = self.song.bar_start(bar)
-        self.song_pos_from_cursor()
         self.focus_changed()
         self.draw_ruler()
         self.draw_overlays()
@@ -7565,7 +7262,6 @@ class App:
     def r_release(self, e):
         if self.r_anchor is not None and not self.r_moved:
             self.start_tick = self.song.bar_start(self.r_anchor)
-            self.song_pos_from_cursor()
             self.focus_changed()
             self.sel = None
             self.draw_ruler()
@@ -8433,11 +8129,6 @@ class App:
             return
         s = self.song
         st = self.step()
-        if self.play_view is not None:           # 曲順で再生していたら、曲順の中の止めた位置を覚える
-            v, ft = self.play_view, self._flat_tick
-            fs = v.bar_start(v.bar_at(int(ft)))
-            self.song_pos = int(clamp(fs + int((ft - fs) // st) * st, 0, max(0, v.total() - 1)))
-            t = v.to_src(self.song_pos)
         bs = s.bar_start(s.bar_at(int(t)))
         self.start_tick = int(clamp(bs + int((t - bs) // st) * st, 0, max(0, s.total() - 1)))
         self.focus_changed()
@@ -8451,17 +8142,11 @@ class App:
         if self.exporting:
             return
         s = self.song
-        self.play_view = None
-        if s.uses_order():                       # 曲順どおりに再生 (ループは曲全体)
-            s = self.play_view = ArrangedSong(s)
-            a, b = 0, s.total()
-            start = self.song_pos if 0 <= self.song_pos < b else 0
+        if self.loop.get() and self.sel:
+            a, b = self.sel_ticks()
         else:
-            if self.loop.get() and self.sel:
-                a, b = self.sel_ticks()
-            else:
-                a, b = 0, s.total()
-            start = self.start_tick if a <= self.start_tick < b else a
+            a, b = 0, s.total()
+        start = self.start_tick if a <= self.start_tick < b else a
         if self.out[0] == "synth":
             self.engine.seq = Sequencer(s, self.engine.sr, start, a, b, self.loop.get())
             self.playing_audio = True
@@ -8469,7 +8154,6 @@ class App:
             self.player = MidiPlayer(s, self.midi, start, a, b, self.loop.get())
             self.player.start()
         self.play_start = start
-        self._flat_tick = float(start)
         self.set_play_icon(True)
         if self._poll_id:
             self.root.after_cancel(self._poll_id)
@@ -8487,26 +8171,17 @@ class App:
         self.playing_audio = False
 
     def current_tick(self):
-        """再生位置 (タイムラインの tick)。曲順で再生中は、いま鳴っている小節の元の位置"""
-        t = self._play_tick()
-        if t is None or self.play_view is None:
-            return t
-        self._flat_tick = t
-        return float(self.play_view.to_src(t))
-
-    def _play_tick(self):
         if self.player:
             return self.player.current_tick()
         seq = self.engine.seq if self.engine else None
         if seq is None:
             return None
-        s = seq.song
         lat = self.engine.latency()
-        t = seq.cur - lat * s.tempo_at(int(seq.cur)) * PPQ / 60.0
+        t = seq.cur - lat * self.song.tempo_at(int(seq.cur)) * PPQ / 60.0
         if seq.abs / float(self.engine.sr) <= lat * 2 + 0.05:
             return max(t, float(self.play_start))
         if t < seq.a and seq.loop:
-            t += min(seq.b, s.total()) - seq.a
+            t += min(seq.b, self.song.total()) - seq.a
         return max(0.0, t)
 
     def poll(self):
@@ -8517,8 +8192,6 @@ class App:
             t = self.current_tick()
             if t is not None:
                 self.draw_playhead(t)
-                if self.play_view is not None:
-                    self.arr_show_playing()
             self._poll_id = self.root.after(25, self.poll)
         else:
             self._poll_id = None
@@ -8528,14 +8201,10 @@ class App:
             self.set_play_icon(False)
             for c in (self.grid, self.ruler, self.lane):
                 c.delete("ph")
-            if self.play_view is not None:
-                self.play_view = None
-                self.arr_show_playing()
 
     def to_start(self):
         was = self.is_playing()
         self.stop()
-        self.song_pos = 0
         self.start_tick = self.song.bar_start(self.sel[0]) if self.sel else 0
         self.focus_changed()
         self.draw_overlays()
@@ -8543,353 +8212,6 @@ class App:
         self.xview("moveto", self.start_tick * self.ppx / self.dims()[0])
         if was:
             self.play()
-
-    # ------------------------------------------------ 曲の組み立て (パートと曲順)
-    def export_song(self):
-        """書き出す曲。曲順どおりにする設定なら並べ直した曲"""
-        return self.song.arranged()[0] if self.song.uses_order() else self.song
-
-    def song_pos_from_cursor(self):
-        """タイムラインのカーソルを、曲順の中で最初に出てくる位置に合わせる (なければ曲の頭)"""
-        if self.song.uses_order():
-            v = ArrangedSong(self.song)
-            f = v.from_src(self.start_tick)
-            self.song_pos = 0 if f is None else int(f)
-
-    def next_section_name(self):
-        used = {x["name"] for x in self.song.sections}
-        for nm in SECTION_NAMES:
-            if tr(nm) not in used:
-                return tr(nm)
-        i = len(self.song.sections) + 1
-        while tr("パート %d") % i in used:
-            i += 1
-        return tr("パート %d") % i
-
-    def make_section(self, a=None, b=None, name=None):
-        """選んだ小節 (選んでいなければカーソルの小節) をパートにする"""
-        s = self.song
-        if a is None:
-            a, b = self.sel if self.sel else (s.bar_at(self.start_tick), s.bar_at(self.start_tick) + 1)
-        if name is None:
-            name = simpledialog.askstring(APP, tr("%d〜%d小節をパートにします。パートの名前") % (a + 1, b),
-                                          initialvalue=self.next_section_name(), parent=self.root)
-            if name is None:
-                return None
-        name = name.strip() or self.next_section_name()
-        self.push_undo()
-        sec = s.add_section(a, b, name)
-        self.draw_ruler()
-        self.arr_refresh()
-        self.status(tr("%d〜%d小節をパート「%s」にしました。「曲 → 曲の組み立て」で曲順に並べられます") % (a + 1, b, name))
-        return sec
-
-    def rename_section(self, sid, name=None):
-        sec = self.song.section(sid)
-        if not sec:
-            return
-        if name is None:
-            name = simpledialog.askstring(APP, tr("パートの名前"), initialvalue=sec["name"], parent=self.root)
-        if not name or not name.strip():
-            return
-        self.push_undo()
-        sec["name"] = name.strip()
-        self.song.rev += 1
-        self.draw_ruler()
-        self.arr_refresh()
-
-    def remove_section(self, sid):
-        sec = self.song.section(sid)
-        if not sec:
-            return
-        self.push_undo()
-        self.song.remove_section(sid)
-        self.draw_ruler()
-        self.arr_refresh()
-        self.status(tr("パート「%s」を外しました (小節とノートはそのまま残ります)") % sec["name"])
-
-    def select_section(self, sid):
-        sec = self.song.section(sid)
-        if sec:
-            self.sel = (sec["a"], min(sec["b"], self.song.measures))
-            self.start_tick = self.song.bar_start(sec["a"])
-            self.focus_changed()
-            self.draw_ruler()
-            self.draw_overlays()
-            self.xview("moveto", self.start_tick * self.ppx / self.dims()[0])
-
-    def order_add(self, sid, at=None):
-        s = self.song
-        if not s.section(sid):
-            return
-        self.push_undo()
-        first = not s.order
-        o = {"id": sid, "rep": 1}
-        if at is None:
-            s.order.append(o)
-        else:
-            s.order.insert(at, o)
-        if first:                               # 最初に並べたら、曲順どおりの再生を自動でオンにする
-            s.song_mode = True
-            self.sync_vars()
-            self.status(tr("曲順どおりの再生をオンにしました (「曲」メニューでオフにできます)"))
-        s.rev += 1
-        self.song_pos = 0
-        self.arr_refresh()
-
-    def order_edit(self, i, op):
-        """曲順の i 行目: "up" / "down" / "del" / "dup" / "more" / "less"""
-        s = self.song
-        if not 0 <= i < len(s.order):
-            return i
-        self.push_undo()
-        o = s.order
-        if op == "up" and i > 0:
-            o[i - 1], o[i] = o[i], o[i - 1]
-            i -= 1
-        elif op == "down" and i < len(o) - 1:
-            o[i + 1], o[i] = o[i], o[i + 1]
-            i += 1
-        elif op == "del":
-            del o[i]
-            i = min(i, len(o) - 1)
-        elif op == "dup":
-            o.insert(i + 1, dict(o[i]))
-            i += 1
-        elif op == "more":
-            o[i]["rep"] = min(99, o[i].get("rep", 1) + 1)
-        elif op == "less":
-            o[i]["rep"] = max(1, o[i].get("rep", 1) - 1)
-        s.rev += 1
-        self.song_pos = 0
-        self.arr_refresh(sel=i)
-        return i
-
-    def on_song_mode(self):
-        s = self.song
-        was = self.is_playing()
-        self.stop()
-        s.song_mode = bool(self.song_mode_var.get())
-        self.set_dirty()
-        if s.song_mode and not s.order_bars()[0]:
-            self.status(tr("曲順が空です。「曲 → 曲の組み立て」でパートを並べてください"))
-        self.song_pos = 0
-        self.arr_refresh()
-        if was:
-            self.play()
-
-    def play_order_row(self, i):
-        """曲順の i 行目から再生"""
-        s = self.song
-        if not s.order_bars()[0]:
-            return
-        if not s.song_mode:
-            s.song_mode = True
-            self.sync_vars()
-        bars, rows = s.order_bars()
-        v = ArrangedSong(s)
-        k = rows.index(i) if i in rows else 0
-        self.stop()
-        self.song_pos = v.bar_start(k)
-        self.play()
-
-    def order_summary(self):
-        """(小節数, 秒数)"""
-        v, _ = self.song.arranged()
-        if not self.song.order_bars()[0]:
-            return 0, 0.0
-        sec = 0.0
-        for b in range(v.measures):
-            sec += v.bar_len(b) / PPQ * 60.0 / v.tempo_at_bar(b)
-        return v.measures, sec
-
-    def bake_order(self):
-        """曲順どおりに並べた小節で、タイムラインを置き換える (元に戻せる)"""
-        s = self.song
-        if not s.order_bars()[0]:
-            messagebox.showinfo(APP, tr("曲順が空です。先に「曲 → 曲の組み立て」でパートを並べてください"))
-            return
-        if not messagebox.askokcancel(APP, tr("タイムラインを、曲順どおりに並べた小節で置き換えます。\n"
-                                              "(パートは並べたとおりに付け直します。%sZ で元に戻せます)") % MODL):
-            return
-        self.stop()
-        self.push_undo()
-        flat, _ = s.arranged()
-        secs = [dict(x) for x in flat.sections]   # 並べたとおりに、出てきた順にパートを付け直す
-        s.notes = flat.notes
-        s.meters, s.tempos = flat.meters, flat.tempos
-        s.measures = flat.measures
-        s.sections = secs
-        s.order = [{"id": x["id"], "rep": 1} for x in secs]
-        s.song_mode = False
-        s.touch_meter()
-        self.sel, self.start_tick, self.song_pos = None, 0, 0
-        self.meas_var.set(str(s.measures))
-        self.focus_changed()
-        self.redraw_all()
-        self.arr_refresh()
-        self.status(tr("曲順どおりに %d 小節を並べました") % s.measures)
-
-    def arr_refresh(self, sel=None):
-        ui = getattr(self, "_arr_ui", None)
-        if ui and self.arr_win is not None:
-            ui["fill"](sel)
-
-    def arr_show_playing(self):
-        ui = getattr(self, "_arr_ui", None)
-        if ui and self.arr_win is not None:
-            ui["playing"]()
-
-    def arrange_window(self):
-        if self.arr_win is not None:
-            try:
-                self.arr_win.deiconify()
-                self.arr_win.lift()
-                return self.arr_win
-            except tk.TclError:
-                self.arr_win = None
-        s_ = lambda: self.song
-        top = tk.Toplevel(self.root, bg=C_BAR)
-        top.title(tr("曲の組み立て"))
-        top.transient(self.root)
-        self.arr_win = top
-        fr = ttk.Frame(top, padding=14)
-        fr.pack(fill="both", expand=True)
-        ttk.Label(fr, text=tr("ルーラーで小節を選んで「パートにする」。パートを曲順に並べると、曲を通して再生・書き出しできます"),
-                  style="Dim.TLabel").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
-        ttk.Label(fr, text=tr("パート"), font=FONTB).grid(row=1, column=0, sticky="w")
-        ttk.Label(fr, text=tr("曲順"), font=FONTB).grid(row=1, column=2, sticky="w")
-        pt = ttk.Treeview(fr, columns=("name", "bars", "meter"), show="headings", height=12, selectmode="browse")
-        for c, w, t in (("name", 130, tr("名前")), ("bars", 90, tr("小節")), ("meter", 110, tr("拍子"))):
-            pt.heading(c, text=t)
-            pt.column(c, width=int(w * self.S), anchor="w")
-        pt.grid(row=2, column=0, sticky="nsew")
-        mid = ttk.Frame(fr)
-        mid.grid(row=2, column=1, padx=10)
-        ot = ttk.Treeview(fr, columns=("no", "name", "rep", "len"), show="headings", height=12, selectmode="browse")
-        for c, w, t in (("no", 34, "#"), ("name", 150, tr("パート名")), ("rep", 60, tr("回数")), ("len", 80, tr("小節数"))):
-            ot.heading(c, text=t)
-            ot.column(c, width=int(w * self.S), anchor="w", stretch=c == "name")
-        ot.grid(row=2, column=2, sticky="nsew")
-        fr.columnconfigure(0, weight=1)
-        fr.columnconfigure(2, weight=1)
-        fr.rowconfigure(2, weight=1)
-
-        def cur_part():
-            sl = pt.selection()
-            return int(sl[0][1:]) if sl else None
-
-        def cur_row():
-            sl = ot.selection()
-            return int(sl[0]) if sl else None
-
-        def fill(sel=None):
-            s = s_()
-            keep_p = cur_part()
-            r0 = cur_row() if sel is None else sel
-            pt.delete(*pt.get_children())
-            for sec in s.sections:
-                b = min(sec["b"], s.measures)
-                ms = sorted({s.meter_label(s.meter_key(x)) for x in range(sec["a"], b)})
-                pt.insert("", "end", iid="s%d" % sec["id"],
-                          values=(sec["name"], "%d–%d" % (sec["a"] + 1, b), ", ".join(ms[:2]) + (" …" if len(ms) > 2 else "")))
-            if keep_p is not None and s.section(keep_p):
-                pt.selection_set("s%d" % keep_p)
-            elif s.sections:
-                pt.selection_set("s%d" % s.sections[0]["id"])
-            ot.delete(*ot.get_children())
-            for i, o in enumerate(s.order):
-                sec = s.section(o["id"])
-                n = max(0, min(sec["b"], s.measures) - sec["a"])
-                ot.insert("", "end", iid=str(i), values=(i + 1, sec["name"], "×%d" % o.get("rep", 1), n * o.get("rep", 1)))
-            if s.order:
-                ot.selection_set(str(int(clamp(r0 if r0 is not None else 0, 0, len(s.order) - 1))))
-            nb, secs = self.order_summary()
-            if nb:
-                summ.set(tr("曲の長さ: %d 小節 (%d:%02d)") % (nb, int(secs) // 60, int(secs) % 60))
-            else:
-                summ.set(tr("曲順はまだ空です。左のパートを選んで「曲順に足す →」"))
-            mode.set(bool(s.song_mode))
-            playing()
-
-        def playing():
-            v = self.play_view
-            if v is None or not self.is_playing():
-                now.set("")
-                return
-            bars, rows = s_().order_bars()
-            k = v.bar_at(int(self._flat_tick))
-            if 0 <= k < len(rows):
-                o = s_().order[rows[k]]
-                sec = s_().section(o["id"])
-                now.set(tr("再生中: %d. %s") % (rows[k] + 1, sec["name"] if sec else ""))
-
-        def add():
-            sid = cur_part()
-            if sid is not None:
-                r = cur_row()
-                self.order_add(sid, None if r is None else r + 1)
-                fill(len(s_().order) - 1 if r is None else r + 1)
-
-        def new_part():
-            self.make_section()
-
-        def rename():
-            if cur_part() is not None:
-                self.rename_section(cur_part())
-
-        def remove():
-            if cur_part() is not None:
-                self.remove_section(cur_part())
-
-        def show():
-            if cur_part() is not None:
-                self.select_section(cur_part())
-
-        def edit(op):
-            r = cur_row()
-            if r is not None:
-                self.order_edit(r, op)
-
-        def play_row():
-            r = cur_row()
-            self.play_order_row(r if r is not None else 0)
-
-        for i, (t, fn) in enumerate(((tr("曲順に足す →"), add), (tr("新しいパート…"), new_part),
-                                     (tr("名前を変える…"), rename), (tr("小節を選ぶ"), show), (tr("パートを外す"), remove))):
-            ttk.Button(mid, text=t, command=fn).grid(row=i, column=0, sticky="ew", pady=2)
-        rb = ttk.Frame(fr)
-        rb.grid(row=3, column=2, sticky="w", pady=(6, 0))
-        for t, op in (("↑", "up"), ("↓", "down"), (tr("回数 −"), "less"), (tr("回数 ＋"), "more"),
-                      (tr("複製"), "dup"), (tr("曲順から外す"), "del")):
-            ttk.Button(rb, text=t, command=lambda op=op: edit(op)).pack(side="left", padx=(0, 4))
-        ttk.Button(rb, text=tr("▶ ここから再生"), command=play_row).pack(side="left", padx=(8, 0))
-        summ, now = tk.StringVar(), tk.StringVar()
-        mode = tk.BooleanVar(value=bool(s_().song_mode))
-        bot = ttk.Frame(fr)
-        bot.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(12, 0))
-
-        def on_mode():
-            self.song_mode_var.set(mode.get())
-            self.on_song_mode()
-        ttk.Checkbutton(bot, text=tr("曲順どおりに再生・書き出し"), variable=mode, command=on_mode).pack(side="left")
-        ttk.Label(bot, textvariable=summ, style="Dim.TLabel").pack(side="left", padx=(14, 0))
-        ttk.Label(bot, textvariable=now).pack(side="left", padx=(14, 0))
-
-        def close():
-            self.arr_win = None
-            self._arr_ui = None
-            top.destroy()
-        ttk.Button(bot, text=tr("閉じる"), command=close).pack(side="right")
-        ttk.Button(bot, text=tr("並べ直す…"), command=self.bake_order).pack(side="right", padx=(0, 8))
-        top.protocol("WM_DELETE_WINDOW", close)
-        pt.bind("<Double-1>", lambda e: add())
-        ot.bind("<Double-1>", lambda e: play_row())
-        self._arr_ui = {"fill": fill, "playing": playing, "parts": pt, "order": ot, "add": add, "edit": edit,
-                        "play_row": play_row, "mode": mode, "on_mode": on_mode, "summary": summ, "now": now,
-                        "close": close}
-        fill()
-        return top
 
     # ------------------------------------------------ ファイル
     def confirm_discard(self):
@@ -8906,7 +8228,6 @@ class App:
         self.undo_stack.clear()
         self.redo_stack.clear()
         self.sel, self.start_tick, self.dirty = None, 0, False
-        self.song_pos = 0
         song.focus_bar = 0
         self.sel_row = 38 if 38 in song.rows else song.rows[0]
         self.sync_vars()
@@ -8917,7 +8238,6 @@ class App:
         self.yview("moveto", 0)
         self.update_title()
         self.update_out_label()
-        self.arr_refresh()
 
     def new(self):
         if self.confirm_discard():
@@ -8977,8 +8297,8 @@ class App:
             return
         try:
             with open(p, "wb") as f:
-                f.write(build_smf(self.export_song(), self.swing_export.get(), base, self.map_export.get()))
-            self.status((tr("曲順どおりに") if self.song.uses_order() else "") + tr("MIDIファイルを書き出しました: ") + p)
+                f.write(build_smf(self.song, self.swing_export.get(), base, self.map_export.get()))
+            self.status(tr("MIDIファイルを書き出しました: ") + p)
         except Exception as ex:
             messagebox.showerror(APP, tr("書き出せませんでした:\n%s") % ex)
 
@@ -8992,7 +8312,7 @@ class App:
         safe = "".join(c for c in base if c not in '\\/:*?"<>|').strip() or "drums"
         p = os.path.join(d, safe + ".mid")
         with open(p, "wb") as f:
-            f.write(build_smf(self.export_song(), self.swing_export.get(), base, self.map_export.get()))
+            f.write(build_smf(self.song, self.swing_export.get(), base, self.map_export.get()))
         return p
 
     def setup_dnd(self, w):
@@ -9051,8 +8371,7 @@ class App:
         self.exporting = True
         self.export_prog = 0.0
         self.export_err = None
-        song = self.export_song()
-        in_order = self.song.uses_order()
+        song = self.song
 
         def work():
             try:
@@ -9088,7 +8407,7 @@ class App:
                 if self.export_err:
                     messagebox.showerror(APP, tr("書き出せませんでした:\n%s") % self.export_err)
                 else:
-                    self.status((tr("曲順どおりに") if in_order else "") + tr("WAVを書き出しました: ") + p)
+                    self.status(tr("WAVを書き出しました: ") + p)
         watch()
 
     def import_mid(self, p=None, ask=True):

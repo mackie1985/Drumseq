@@ -149,14 +149,12 @@ assert any(0 <= t < s.bar_start(4) for t in s.notes.get(38, {}))
 app.sel = (1, 3)
 app.apply_pattern(PM["5/4 (3+2)"], "funk", 2, "over", False, 1, 2)
 assert s.meter_of(1)[:2] == (5, 4) and s.meter_of(3)[:2] == (7, 8)
-nsec = len(s.sections)
 app.sel = None; app.start_tick = s.bar_start(4)
-app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0, 21)      # サビ (ライド)。パートは作らない
-assert len(s.sections) == nsec
+app.apply_pattern(PM["7/8 (2+2+3)"], "rock", 4, "insert", True, 0, 21)      # サビ (ライド)
 assert any(s.bar_start(4) <= t < s.bar_start(8) for t in s.notes.get(51, {}))
 for _ in range(3):
     app.undo()
-assert s.measures == n0 and len(s.sections) == nsec
+assert s.measures == n0
 app.sel = None; app.start_tick = 0
 before = sum(len(d) for d in s.notes.values())
 ft = app.fill_dialog()
@@ -169,56 +167,5 @@ _mid = app.drag_mid_file()
 assert open(_mid, "rb").read(4) == b"MThd"
 app.dnd_ok = True; app.dnd_click()
 print('drag file', os.path.basename(_mid))
-
-# 曲の組み立て
-app.new()
-s = app.song
-app.meas_var.set('6'); app.on_measures()
-for b in range(6):
-    s.put(36, s.bar_start(b), 100)
-app.sel = (0, 2)
-_D.simpledialog.askstring = lambda *a, **k: k.get("initialvalue")
-pa = app.make_section()
-assert pa["name"] == "イントロ" and (pa["a"], pa["b"]) == (0, 2)
-app.sel = (2, 4); pb = app.make_section()
-assert pb["name"] == "Aメロ"
-app.draw_ruler()
-top = app.arrange_window(); ui = app._arr_ui
-assert len(ui["parts"].get_children()) == 2
-ui["parts"].selection_set("s%d" % pa["id"]); ui["add"]()
-ui["parts"].selection_set("s%d" % pb["id"]); ui["add"]()
-assert [o["id"] for o in s.order] == [pa["id"], pb["id"]] and s.song_mode and app.song_mode_var.get()
-ui["order"].selection_set("1"); ui["edit"]("more")
-assert s.order[1]["rep"] == 2
-ui["edit"]("up"); assert [o["id"] for o in s.order] == [pb["id"], pa["id"]]
-ui["edit"]("dup"); ui["edit"]("del"); assert len(s.order) == 2
-assert app.export_song().measures == 2 * 2 + 2 and "6 小節" in ui["summary"].get()
-app.undo(); app.redo()
-app.play(); assert app.play_view is not None
-for _ in range(400): app.engine.stream.cb(out, 512, None, None)
-app.poll(); t = app.current_tick()
-assert t is not None and 0 <= t < s.total() and ui["now"].get().startswith("再生中")
-app.stop_here(); assert app.song_pos > 0
-ui["order"].selection_set("1"); ui["play_row"](); assert app.is_playing(); app.stop(); app.poll()
-filedialog.NEXT[:] = [td + '/song.mid']; app.export_mid()
-_ppq, _tempo, _ts, _notes = D.parse_smf(open(td + '/song.mid', 'rb').read())
-assert len(_notes) == 6
-ui["mode"].set(False); ui["on_mode"](); assert not s.uses_order()
-filedialog.NEXT[:] = [td + '/tl.mid']; app.export_mid()
-assert len(D.parse_smf(open(td + '/tl.mid', 'rb').read())[3]) == 6
-ui["mode"].set(True); ui["on_mode"]()
-app.rename_section(pb["id"], "サビ"); assert s.section(pb["id"])["name"] == "サビ"
-app.select_section(pa["id"]); assert app.sel == (0, 2)
-filedialog.NEXT[:] = [td + '/song.dseq']; app.save_as(); app.dirty = False
-filedialog.NEXT[:] = [td + '/song.dseq']; app.open_file()
-assert [x["name"] for x in app.song.sections] == ["イントロ", "サビ"] and app.song.uses_order()
-s = app.song
-_D.messagebox.askokcancel = lambda *a, **k: True
-app.bake_order()
-assert s.measures == 6 and not s.song_mode and [x["name"] for x in s.sections] == ["サビ", "サビ", "イントロ"]
-app.undo(); assert s.measures == 6 and s.song_mode and len(s.sections) == 2
-app.remove_section(pa["id"]); assert [o["id"] for o in s.order] == [pb["id"]]
-ui["close"](); assert app.arr_win is None
-print("song builder ui ok")
 print('messageboxes', messagebox.LOG)
 app.quit(); print('ALL UI PATHS OK')

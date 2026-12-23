@@ -32,12 +32,8 @@ Watch it on the website: https://mackie1985.github.io/Drumseq/
 **Meter and tempo**
 - Change meter and tempo anywhere in the song (7/8, or a repeating 3/16 3/16 2/16)
 - Beat groupings such as 3+3+2 or 3+3+2+2 shade the grid so you can see the beat
+- **Odd-meter pattern library**: grooves for 26 meters and 12 genres, including six Intro, Verse, Pre-chorus and Chorus variations each
 - **Tap Tempo** and **Tap Meter**: tap J for the start of each group and F for the other notes, and the meter is set
-
-**Song builder**
-- Turn bars into named sections (Intro, Verse, Chorus…) and put them in order with repeats
-- Play and export (MIDI, WAV, Drag to DAW) the whole song in that order. Section names become MIDI markers
-- The pattern library has six Intro, Verse, Pre-chorus and Chorus variations for every meter and genre
 
 **MIDI pads**
 - Pads play their sound and light up the row they're mapped to

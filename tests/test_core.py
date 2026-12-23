@@ -237,106 +237,6 @@ def test_sampler():
     assert D.kit_hit(D.render_kit(300, "#202020")[1], 300, 292) == "kick"
 
 
-# ---------------------------------------------------------------- 曲の組み立て
-def make_parts():
-    """A: 1〜2小節 (7/8, 140)、B: 3小節 (4/4, 100)。キックは各小節の頭に、スネアは A の2小節目だけ"""
-    s = D.Song()
-    s.measures = 4
-    s.set_meter_at(0, [(7, 8)], [2, 2, 3])
-    s.set_tempo_at(0, 140)
-    s.set_meter_at(2, [(4, 4)])
-    s.set_tempo_at(2, 100)
-    for b in range(3):
-        s.put(36, s.bar_start(b), 100 + b)
-    s.put(38, s.bar_start(1) + 240, 90)
-    a = s.add_section(0, 2, "A")
-    b = s.add_section(2, 3, "B")
-    return s, a, b
-
-
-def test_arranged_song():
-    s, a, b = make_parts()
-    s.order = [{"id": a["id"], "rep": 2}, {"id": b["id"], "rep": 1}, {"id": a["id"], "rep": 1}]
-    s.song_mode = True
-    assert s.uses_order()
-    f, segs = s.arranged()
-    assert f.measures == 2 * 2 + 1 + 2
-    assert [f.meter_of(i)[:2] for i in range(f.measures)] == [(7, 8)] * 4 + [(4, 4)] + [(7, 8)] * 2
-    assert f.meter_of(0)[2] == [2, 2, 3] and f.meter_of(5)[2] == [2, 2, 3]
-    assert [f.tempo_at_bar(i) for i in range(f.measures)] == [140] * 4 + [100] + [140] * 2
-    assert sorted(f.notes[36].values()) == [100, 100, 100, 101, 101, 101, 102]
-    assert sorted(f.notes[38]) == [f.bar_start(1) + 240, f.bar_start(3) + 240, f.bar_start(6) + 240]
-    assert [(x["name"], x["a"], x["b"]) for x in f.sections] == [("A", 0, 2), ("A", 2, 4), ("B", 4, 5), ("A", 5, 7)]
-    v = D.ArrangedSong(s)
-    assert v.total() == f.total()
-    assert v.to_src(f.bar_start(4) + 10) == s.bar_start(2) + 10          # B の中 → 元の3小節目
-    assert v.to_src(f.bar_start(3) + 5) == s.bar_start(1) + 5           # 2回目の A
-    assert v.from_src(s.bar_start(2)) == f.bar_start(4)
-    assert v.from_src(s.bar_start(3)) is None                            # 曲順に入っていない小節
-    r0 = v.rev
-    s.put(42, 0, 80)
-    s.rev += 1                                                           # 元の曲を直すと並べ直す
-    assert v.rev != r0 and len(v.notes[42]) == 3
-    s.song_mode = False
-    assert not s.uses_order()
-
-
-def test_arranged_sequencer_and_smf():
-    s, a, b = make_parts()
-    s.order = [{"id": b["id"], "rep": 1}, {"id": a["id"], "rep": 1}]
-    s.song_mode = True
-    v = D.ArrangedSong(s)
-    sr = 48000
-    seq = D.Sequencer(v, sr, 0, 0, v.total(), False)
-    pos, kicks = 0, []
-    while not seq.finished():
-        for off, m in seq.advance(512):
-            if m[0] == 0x99 and m[1] == 36:
-                kicks.append(pos + off)
-        pos += 512
-    b_sec = 4 * 60.0 / 100                                               # 4/4 を 100 BPM で1小節
-    assert kicks[0] == 0 and abs(kicks[1] - b_sec * sr) <= 1, kicks
-    f, _ = s.arranged()
-    data = D.build_smf(f)
-    assert b"\xff\x06\x01B" in data and b"\xff\x06\x01A" in data         # パートの名前がマーカーに
-    ppq, tempo, ts, notes = D.parse_smf(data)
-    assert round(tempo) == 100 and ts == (4, 4) and len(notes) == 4
-
-
-def test_sections_follow_bar_edits():
-    s, a, b = make_parts()
-    s.order = [{"id": a["id"], "rep": 1}, {"id": b["id"], "rep": 1}]
-    s.insert_bars(1, 2)                         # A の途中に入れると A が伸びる
-    assert (a["a"], a["b"], b["a"], b["b"]) == (0, 4, 4, 5)
-    s.insert_bars(4, 1)                         # B の前に入れると B がずれる
-    assert (b["a"], b["b"]) == (5, 6)
-    s.delete_bars(5, 6)                         # B を全部消すと、曲順からも消える
-    assert s.section(b["id"]) is None and [o["id"] for o in s.order] == [a["id"]]
-    s.delete_bars(0, 1)
-    assert (a["a"], a["b"]) == (0, 3)
-    c = s.add_section(2, 4, "C")                # 重なった所は前のパートを縮める
-    assert (a["a"], a["b"]) == (0, 2) and (c["a"], c["b"]) == (2, 4)
-    s.add_section(0, 2, "D")                    # すっぽり重なったパートは外す
-    assert s.section(a["id"]) is None and s.order == []
-    snap = s.snapshot()
-    s.remove_section(c["id"])
-    s.restore(snap)
-    assert s.section(c["id"]) is not None
-
-
-def test_sections_json():
-    s, a, b = make_parts()
-    s.order = [{"id": b["id"], "rep": 3}]
-    s.song_mode = True
-    s2 = D.Song.from_json(s.to_json())
-    assert s2.sections == s.sections and s2.order == s.order and s2.song_mode
-    j = make_song().to_json()                   # パートのない曲 (前の版のファイル) はそのまま
-    assert "sections" not in j
-    s3 = D.Song.from_json(j)
-    assert s3.sections == [] and s3.order == [] and not s3.song_mode and not s3.uses_order()
-    assert D.build_smf(s3) == D.build_smf(make_song())
-
-
 def test_part_patterns():
     cat = D.pattern_catalog()
     assert len(cat) == 291 * 27 and {vi for _, _, vi in cat} == set(range(27))
@@ -395,6 +295,17 @@ def test_volume():
         peaks.append(float(abs(out).max()))
     D.AudioEngine.volume = 1.0
     assert abs(peaks[0] - 0.4) < 1e-6 and abs(peaks[1] - 0.1) < 1e-6 and peaks[2] == 0
+
+
+def test_open_140_song_builder_file():
+    """1.4.0 で曲の組み立てを使って保存したファイルも開ける (パートと曲順は読み飛ばす)"""
+    j = make_song().to_json()
+    j["sections"] = [[1, "サビ", 0, 2, "", "", 0]]
+    j["order"] = [[1, 2]]
+    j["song_mode"] = True
+    s = D.Song.from_json(j)
+    assert s.notes == make_song().notes and s.measures == 2
+    assert "sections" not in s.to_json()
 
 
 if __name__ == "__main__":
