@@ -53,7 +53,7 @@ except Exception:
 
 APP = "Tsucchi"
 APP_SUB = "Simple Drum Seq"
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 PPQ = 480
 CH = 9
 GATE = PPQ // 8
