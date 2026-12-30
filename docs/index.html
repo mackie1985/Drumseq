@@ -46,7 +46,7 @@ header.top nav a:hover{color:var(--ink)}
 
 .lib{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:24px}
 .lib .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
-.lib h2{font-size:1.05rem;margin:0;font-weight:700}
+.lib h2{font-size:1.05rem;margin:0;font-weight:700;white-space:nowrap}
 .lib .no{color:var(--dim);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lib .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .lib label{display:block;color:var(--dim);font-size:.82rem}
@@ -141,8 +141,15 @@ footer p{max-width:46em;margin:0 0 8px}
   .wrap{padding:0 20px}
   .hero h1{margin-bottom:16px}
   .hero p.lead{font-size:1.05rem;margin-bottom:22px}
-  .lib{padding:18px 16px}
-  .lib .pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  header.top{gap:10px;padding:16px 0}
+  header.top img{width:32px;height:32px}
+  header.top nav{gap:12px;font-size:.82rem}
+  .lib{padding:18px 16px;display:flex;flex-direction:column}      /* スマホは絵と再生ボタンを先に */
+  .lib .top{margin-bottom:10px}
+  .lib .grid{height:206px;order:1}
+  .lib .btns{order:2;margin-top:12px}
+  .lib .pick{order:3;margin:14px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lib .err{order:4}
   .lib .pick label:last-child{grid-column:1/-1}
   .lib .btns button{flex:1;padding:12px 10px}
   .lib .btns .play{min-width:0}
@@ -165,7 +172,7 @@ footer p{max-width:46em;margin:0 0 8px}
     <a class="cta" href="https://github.com/mackie1985/Drumseq/releases/latest">Download for free<small>Windows, macOS and Linux</small></a>
   </div>
   <div class="lib">
-    <div class="top"><h2>Listen to any of them here</h2><span class="no" id="gno"></span></div>
+    <div class="top"><h2>Hear any of them</h2><span class="no" id="gno"></span></div>
     <div class="pick">
       <label>Meter<select id="gm"></select></label>
       <label>Style<select id="gs"></select></label>

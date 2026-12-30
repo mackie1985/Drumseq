@@ -26,7 +26,7 @@ TEXT = {
         h1="%s drum grooves built for odd meters." % COUNT,
         lead="Tsucchi is a free drum sequencer that comes with the grooves. Pick a meter and a style, "
              "add a verse or a chorus version, and drag it into your DAW as MIDI.",
-        lib_title="Listen to any of them here",
+        lib_title="Hear any of them",
         lib_meter="Meter", lib_style="Style", lib_variant="Variation",
         lib_play="Play", lib_stop="Stop", lib_random="Play a random one",
         lib_no="No. %s of %s", lib_err="The groove didn't load. Check your connection and try again.",
@@ -91,10 +91,10 @@ TEXT = {
         h1="変拍子に強い<br>ドラムパターン<br>%s個。" % COUNT,
         lead="Tsucchi は、パターン集が入った無料のドラムシーケンサーです。"
              "拍子とジャンルを選び、Aメロやサビの形を足して、MIDI のまま DAW へドラッグできます。",
-        lib_title="全部ここで試聴できます",
+        lib_title="ここで試聴できます",
         lib_meter="拍子", lib_style="ジャンル", lib_variant="形",
         lib_play="再生", lib_stop="止める", lib_random="おまかせで鳴らす",
-        lib_no="%s / %s 個目", lib_err="パターンを読み込めませんでした。通信を確かめて、もう一度押してください。",
+        lib_no="%s / %s", lib_err="パターンを読み込めませんでした。通信を確かめて、もう一度押してください。",
         tap_h="自分の拍子は、叩いて決める。",
         tap_p="3+3+2 も、計算しないで叩くだけで設定できます。",
         cta="無料でダウンロード", cta_sub="Windows / macOS / Linux",
@@ -180,7 +180,7 @@ header.top nav a:hover{color:var(--ink)}
 
 .lib{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:24px}
 .lib .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
-.lib h2{font-size:1.05rem;margin:0;font-weight:700}
+.lib h2{font-size:1.05rem;margin:0;font-weight:700;white-space:nowrap}
 .lib .no{color:var(--dim);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lib .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .lib label{display:block;color:var(--dim);font-size:.82rem}
@@ -275,8 +275,15 @@ footer p{max-width:46em;margin:0 0 8px}
   .wrap{padding:0 20px}
   .hero h1{margin-bottom:16px}
   .hero p.lead{font-size:1.05rem;margin-bottom:22px}
-  .lib{padding:18px 16px}
-  .lib .pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  header.top{gap:10px;padding:16px 0}
+  header.top img{width:32px;height:32px}
+  header.top nav{gap:12px;font-size:.82rem}
+  .lib{padding:18px 16px;display:flex;flex-direction:column}      /* スマホは絵と再生ボタンを先に */
+  .lib .top{margin-bottom:10px}
+  .lib .grid{height:206px;order:1}
+  .lib .btns{order:2;margin-top:12px}
+  .lib .pick{order:3;margin:14px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lib .err{order:4}
   .lib .pick label:last-child{grid-column:1/-1}
   .lib .btns button{flex:1;padding:12px 10px}
   .lib .btns .play{min-width:0}
