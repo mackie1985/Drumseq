@@ -436,7 +436,7 @@ LIB_JS = r"""
   }
   function draw(){
     if(!cur) return;
-    const W = box.clientWidth, H = box.clientHeight, L = cur.m.len, lw = W < 420 ? 92 : 112;
+    const W = box.clientWidth, H = box.clientHeight, L = cur.m.len, small = W < 420, lw = small ? 98 : 112;
     const notes = G.rows.filter(n => cur.rows[n]), rh = Math.min(46, H/notes.length), cw = (W-lw)/(BARS*L), top = (H-rh*notes.length)/2;
     box.innerHTML = '';
     const g = el(box, 'svg', {width: W, height: H, role: 'img', 'aria-label': sm.selectedOptions[0].text + ' ' + ss.selectedOptions[0].text + ' ' + sv.selectedOptions[0].text});
@@ -449,7 +449,7 @@ LIB_JS = r"""
     const nw = Math.max(3, cw*BEATS/4-1);
     notes.forEach((n, r) => {
       const y = top+r*rh, e = cur.rows[n];
-      el(g, 'text', {x: 10, y: y+rh/2+4}, G.names[n]);
+      el(g, 'text', {x: small ? 8 : 10, y: y+rh/2+4, style: small ? 'font-size:11.5px' : ''}, G.names[n]);
       for(let k=0; k<e.length; k+=2)
         el(g, 'rect', {x: lw+e[k]*cw+1, y: y+2, width: Math.min(nw, 14), height: rh-4, rx: 2, fill: blend(G.colors[n], .3+.7*e[k+1]/127)});
     });
