@@ -36,7 +36,7 @@ header.top nav a:hover{color:var(--ink)}
 
 /* ヒーロー: 見出しと、その場で試聴できるパターン集 */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding:48px 0 72px}
-.hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+.hero h1{font-size:clamp(2.5rem,4.9vw,3.9rem);line-height:1.04;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
 :lang(ja) .hero h1{letter-spacing:-.02em;line-height:1.18;font-size:clamp(2.1rem,4.4vw,3.5rem);word-break:keep-all;overflow-wrap:anywhere}
 .hero p.lead{font-size:1.15rem;color:#c9cdd5;max-width:30em;margin:0 0 30px}
 .cta{display:inline-flex;flex-direction:column;background:var(--acc);color:#1a1208;text-decoration:none;
@@ -393,7 +393,7 @@ footer p{max-width:46em;margin:0 0 8px}
   function draw(){
     if(!cur) return;
     const W = box.clientWidth, H = box.clientHeight, L = cur.m.len, lw = W < 420 ? 92 : 112;
-    const notes = G.rows.filter(n => cur.rows[n]), rh = Math.min(32, H/notes.length), cw = (W-lw)/(BARS*L), top = (H-rh*notes.length)/2;
+    const notes = G.rows.filter(n => cur.rows[n]), rh = Math.min(46, H/notes.length), cw = (W-lw)/(BARS*L), top = (H-rh*notes.length)/2;
     box.innerHTML = '';
     const g = el(box, 'svg', {width: W, height: H, role: 'img', 'aria-label': sm.selectedOptions[0].text + ' ' + ss.selectedOptions[0].text + ' ' + sv.selectedOptions[0].text});
     const edge = cur.m.heads.concat(L);
