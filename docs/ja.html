@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tsucchi — タップ拍子つきの無料ドラムシーケンサー</title>
-<meta name="description" content="ドラムの打ち込みだけに絞った無料の MIDI シーケンサー。変拍子は叩いて決める。MIDI パッド録音、ドラムサンプラー内蔵。">
-<meta property="og:title" content="Tsucchi — タップ拍子つきの無料ドラムシーケンサー">
-<meta property="og:description" content="ドラムの打ち込みだけに絞った無料の MIDI シーケンサー。変拍子は叩いて決める。MIDI パッド録音、ドラムサンプラー内蔵。">
+<title>Tsucchi — 変拍子に強い 7,857 パターン入りの無料ドラムシーケンサー</title>
+<meta name="description" content="変拍子に強いドラムパターンが 7,857 個入った、無料の MIDI シーケンサー。このページで試聴して、アプリから DAW へドラッグで持っていけます。">
+<meta property="og:title" content="Tsucchi — 変拍子に強い 7,857 パターン入りの無料ドラムシーケンサー">
+<meta property="og:description" content="変拍子に強いドラムパターンが 7,857 個入った、無料の MIDI シーケンサー。このページで試聴して、アプリから DAW へドラッグで持っていけます。">
 <meta property="og:image" content="screenshot-main-ja.png">
 <link rel="icon" href="icon.png">
 <link rel="alternate" hreflang="en" href="index.html">
@@ -34,7 +34,7 @@ header.top nav{margin-left:auto;display:flex;gap:22px;font-size:.95rem;white-spa
 header.top nav a{color:var(--dim);text-decoration:none}
 header.top nav a:hover{color:var(--ink)}
 
-/* ヒーロー: 見出しと、その場で試せるタップ拍子 */
+/* ヒーロー: 見出しと、その場で試聴できるパターン集 */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding:48px 0 72px}
 .hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
 :lang(ja) .hero h1{letter-spacing:-.02em;line-height:1.18;font-size:clamp(2.1rem,4.4vw,3.5rem);word-break:keep-all;overflow-wrap:anywhere}
@@ -44,6 +44,28 @@ header.top nav a:hover{color:var(--ink)}
 .cta small{font-weight:500;font-size:.8rem;opacity:.75}
 .cta:hover{background:#ff9d5c}
 
+.lib{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:24px}
+.lib .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.lib h2{font-size:1.05rem;margin:0;font-weight:700}
+.lib .no{color:var(--dim);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lib .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lib label{display:block;color:var(--dim);font-size:.82rem}
+.lib select{display:block;width:100%;margin-top:3px;font:inherit;font-size:.95rem;color:var(--ink);background:#2b303a;
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-overflow:ellipsis}
+.lib .grid{background:#181a20;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:252px}
+.lib .grid svg{display:block}
+.lib .grid text{font-family:var(--font);font-size:12px;fill:var(--ink)}
+.lib .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.lib .btns button{font:inherit;font-weight:700;border-radius:12px;padding:10px 20px;cursor:pointer;color:var(--ink);
+  background:none;border:1px solid var(--line)}
+.lib .btns button:hover{border-color:var(--acc)}
+.lib .btns .play{min-width:7.2em;border-color:var(--acc);color:var(--acc)}
+.lib .btns .play.on{background:var(--acc);color:#1a1208}
+.lib .err{color:var(--acc);font-size:.9rem;margin:12px 0 0}
+
+.tap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center}
+.tap h2.big{margin-bottom:14px}
+.tap p.sub{color:#c3c8d1;font-size:1.1rem;margin:0;max-width:26em}
 .demo{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:26px}
 .demo h2{font-size:1.05rem;margin:0 0 6px;font-weight:700}
 .demo .help{color:var(--dim);font-size:.92rem;margin:0 0 20px}
@@ -109,10 +131,21 @@ dl.first dd{margin:2px 0 0;color:#c3c8d1}
 footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--dim);font-size:.9rem}
 footer p{max-width:46em;margin:0 0 8px}
 @media (max-width:860px){
-  .hero,.kit,.dl{grid-template-columns:minmax(0,1fr)}
-  .hero{padding-top:16px;gap:36px}
+  .hero,.tap,.kit,.dl{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:16px;gap:32px}
+  .tap{gap:28px}
   header.top nav{gap:14px;font-size:.88rem}
   header.top .name{font-size:1.1rem}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .hero h1{margin-bottom:16px}
+  .hero p.lead{font-size:1.05rem;margin-bottom:22px}
+  .lib{padding:18px 16px}
+  .lib .pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lib .pick label:last-child{grid-column:1/-1}
+  .lib .btns button{flex:1;padding:12px 10px}
+  .lib .btns .play{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.cell.new i{animation:none}}
 </style>
@@ -127,9 +160,30 @@ footer p{max-width:46em;margin:0 0 8px}
 <main>
 <div class="hero">
   <div>
-    <h1>変拍子は、<br>叩いて決める。</h1>
-    <p class="lead">Tsucchi は、ドラムの打ち込みだけに絞った無料の MIDI シーケンサーです。3+3+2 も、計算しないで叩くだけで設定できます。</p>
+    <h1>変拍子に強い<br>ドラムパターン<br>7,857個。</h1>
+    <p class="lead">Tsucchi は、パターン集が入った無料のドラムシーケンサーです。拍子とジャンルを選び、Aメロやサビの形を足して、MIDI のまま DAW へドラッグできます。</p>
     <a class="cta" href="https://github.com/mackie1985/Drumseq/releases/latest">無料でダウンロード<small>Windows / macOS / Linux</small></a>
+  </div>
+  <div class="lib">
+    <div class="top"><h2>全部ここで試聴できます</h2><span class="no" id="gno"></span></div>
+    <div class="pick">
+      <label>拍子<select id="gm"></select></label>
+      <label>ジャンル<select id="gs"></select></label>
+      <label>形<select id="gv"></select></label>
+    </div>
+    <div class="grid" id="ggrid"></div>
+    <div class="btns">
+      <button type="button" class="play" id="gplay">▶ 再生</button>
+      <button type="button" id="grand">おまかせで鳴らす</button>
+    </div>
+    <p class="err" id="gerr" role="alert" hidden>パターンを読み込めませんでした。通信を確かめて、もう一度押してください。</p>
+  </div>
+</div>
+
+<section class="tap">
+  <div>
+    <h2 class="big">自分の拍子は、叩いて決める。</h2>
+    <p class="sub">3+3+2 も、計算しないで叩くだけで設定できます。</p>
   </div>
   <div class="demo" aria-live="polite">
     <h2>ここでタップ拍子を試せます</h2>
@@ -144,13 +198,13 @@ footer p{max-width:46em;margin:0 0 8px}
     </div>
     <div class="presets">例: <button type="button" data-seq="J F F J F F J F">4/4 (3+3+2)</button><button type="button" data-seq="J F J F J F F">2+2+3/8</button><button type="button" data-seq="J F F J F F J F F J F">3+3+3+2/8</button></div>
   </div>
-</div>
+</section>
 
 <img class="shot" src="screenshot-main-ja.png" onerror="this.onerror=null;this.src='screenshot-main-en.png'" alt="Tsucchi のメイン画面" loading="lazy">
 
 <section>
   <h2>ドラムに要るものだけ</h2>
-  <div class="feats"><div><h3>グリッドに打ち込む</h3><p>クリックとドラッグでノートを置き、Shift でアクセント、Option / Ctrl でゴースト。選択・コピー・移動、下のレーンをなぞってベロシティも。</p></div><div><h3>どこでも拍子とテンポを変える</h3><p>9小節目から 7/8、17小節目から 120 BPM、3/16 3/16 2/16 のくり返しも。3+3+2 などのまとまりはグリッドの色分けで見えます。</p></div><div><h3>MIDI パッドで録音</h3><p>叩いたパッドの行が光るので割り当ても一目で分かります。グリッドに合わせたリアルタイム録音と、1打ずつのステップ録音。</p></div><div><h3>音色ごとのヒューマナイズ</h3><p>強さのばらつきと、まとまりの頭の強調を、ハイハット・スネア・キックで別々に。</p></div><div><h3>どこへでも持っていく</h3><p>仮想 MIDI ポートで BFD や DAW の音源を鳴らし、拍子・テンポ変更ごと MIDI に書き出し、WAV にも。</p></div></div>
+  <div class="feats"><div><h3>グリッドに打ち込む</h3><p>クリックとドラッグでノートを置き、Shift でアクセント、Option / Ctrl でゴースト。選択・コピー・移動、下のレーンをなぞってベロシティも。</p></div><div><h3>どこでも拍子とテンポを変える</h3><p>9小節目から 7/8、17小節目から 120 BPM、3/16 3/16 2/16 のくり返しも。3+3+2 などのまとまりはグリッドの色分けで見えます。</p></div><div><h3>MIDI パッドで録音</h3><p>叩いたパッドの行が光るので割り当ても一目で分かります。グリッドに合わせたリアルタイム録音と、1打ずつのステップ録音。</p></div><div><h3>音色ごとのヒューマナイズ</h3><p>強さのばらつきと、まとまりの頭の強調を、ハイハット・スネア・キックで別々に。</p></div><div><h3>どこへでも持っていく</h3><p>MIDI で BFD や DAW の音源を鳴らし、拍子・テンポ変更ごと MIDI に書き出し、WAV にも。</p></div></div>
 </section>
 
 <section class="kit">
@@ -169,8 +223,8 @@ footer p{max-width:46em;margin:0 0 8px}
 <section id="download" class="dl">
   <div>
     <h2>ダウンロード</h2>
-    <p>個人でも商用の音楽制作でも無料で使えます。Releases ページから、お使いのパソコンのファイルを選んでください。</p>
-    <div class="files"><div><span>Windows</span><code>Tsucchi-Windows.zip</code></div><div><span>Mac (Apple シリコン)</span><code>Tsucchi-macOS-AppleSilicon.zip</code></div><div><span>Mac (Intel)</span><code>Tsucchi-macOS-Intel.zip</code></div><div><span>Linux</span><code>Tsucchi-Linux.tar.gz</code></div></div>
+    <p>個人でも商用の音楽制作でも無料で使えます。Releases ページから、お使いのパソコンのファイルを選んでください。Apple シリコン (M1 以降) の Mac では、Intel 版が Rosetta で動きます。</p>
+    <div class="files"><div><span>Windows</span><code>Tsucchi-Windows.zip</code></div><div><span>Mac (Intel / Apple シリコン)</span><code>Tsucchi-macOS-Intel.zip</code></div><div><span>Linux</span><code>Tsucchi-Linux.tar.gz</code></div></div>
     <a class="btn2" href="https://github.com/mackie1985/Drumseq/releases/latest">Releases ページを開く</a>
   </div>
   <div>
@@ -182,6 +236,7 @@ footer p{max-width:46em;margin:0 0 8px}
 
 <footer>
   <p>Tsucchi は無料で使えます。ソースコードは閲覧用の公開で、改変・再配布・販売はできません。作った曲やファイルはあなたのものです。<a href="https://github.com/mackie1985/Drumseq/blob/main/LICENSE.txt">利用規約</a></p>
+  <p>このページのドラムの音は、Tsucchi の内蔵キットと同じ MuseScore General (<a href="grooves/kit/LICENSE.txt">MIT ライセンス</a>) です。</p>
   <p>© 2026 Studio Doreddo</p>
 </footer>
 </div>
@@ -275,7 +330,7 @@ footer p{max-width:46em;margin:0 0 8px}
   document.getElementById('reset').addEventListener('click',reset);
   document.addEventListener('keydown',e=>{
     if(e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return;
+    const t = e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')) return;
     const k = e.key.toLowerCase();
     if(k==='j'){ flash(keyJ); tap(true); }
     else if(k==='f'){ flash(keyF); tap(false); }
@@ -288,6 +343,159 @@ footer p{max-width:46em;margin:0 0 8px}
     seq.forEach((s,i)=>setTimeout(()=>{ const k = s==='J'?keyJ:keyF; flash(k); tap(s==='J'); }, 180*i));
   }));
   reset();
+})();
+</script>
+<script>window.TS_GROOVES={"count":7857,"meters":[{"label":"7/16 (2+2+3)","len":42,"heads":[0,12,24],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":0},{"label":"9/16 (2+2+2+3)","len":54,"heads":[0,12,24,36],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":297},{"label":"5/8 (2+3)","len":60,"heads":[0,24],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":594},{"label":"5/8 (3+2)","len":60,"heads":[0,36],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":891},{"label":"11/16 (3+3+3+2)","len":66,"heads":[0,18,36,54],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":1188},{"label":"6/8 (3+3)","len":72,"heads":[0,36],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":1485},{"label":"7/8 (2+2+3)","len":84,"heads":[0,24,48],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":1782},{"label":"7/8 (2+3+2)","len":84,"heads":[0,24,60],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":2079},{"label":"7/8 (3+2+2)","len":84,"heads":[0,36,60],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":2376},{"label":"4/4 (3+3+2)","len":96,"heads":[0,36,72],"styles":["rock","half","funk","ride","metal","blast","djent","shuffle","latin","dance","reggae","tom"],"first":2673},{"label":"9/8 (2+2+2+3)","len":108,"heads":[0,24,48,72],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":2997},{"label":"9/8 (3+3+3)","len":108,"heads":[0,36,72],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":3294},{"label":"5/4 (2+3)","len":120,"heads":[0,48],"styles":["rock","half","funk","ride","metal","blast","djent","shuffle","latin","dance","reggae","tom"],"first":3591},{"label":"5/4 (3+2)","len":120,"heads":[0,72],"styles":["rock","half","funk","ride","metal","blast","djent","shuffle","latin","dance","reggae","tom"],"first":3915},{"label":"10/8 (3+2+3+2)","len":120,"heads":[0,36,60,96],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":4239},{"label":"10/8 (3+3+2+2)","len":120,"heads":[0,36,72,96],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":4536},{"label":"11/8 (2+2+3+2+2)","len":132,"heads":[0,24,48,84,108],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":4833},{"label":"11/8 (3+3+3+2)","len":132,"heads":[0,36,72,108],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":5130},{"label":"12/8 (3+3+3+3)","len":144,"heads":[0,36,72,108],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":5427},{"label":"13/8 (3+2+3+2+3)","len":156,"heads":[0,36,60,96,120],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":5724},{"label":"13/8 (3+3+3+2+2)","len":156,"heads":[0,36,72,108,132],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":6021},{"label":"7/4 (2+2+3)","len":168,"heads":[0,48,96],"styles":["rock","half","funk","ride","metal","blast","djent","shuffle","latin","dance","reggae","tom"],"first":6318},{"label":"7/4 (4+3)","len":168,"heads":[0,96],"styles":["rock","half","funk","ride","metal","blast","djent","shuffle","latin","dance","reggae","tom"],"first":6642},{"label":"15/8 (2+2+2+3+3+3)","len":180,"heads":[0,24,48,72,108,144],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":6966},{"label":"15/8 (3+3+3+3+3)","len":180,"heads":[0,36,72,108,144],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":7263},{"label":"17/8 (3+3+3+3+3+2)","len":204,"heads":[0,36,72,108,144,180],"styles":["rock","half","funk","ride","metal","blast","djent","latin","dance","reggae","tom"],"first":7560}],"rows":[49,57,51,53,46,44,42,50,48,47,45,43,39,37,38,36,52],"kit":{"36":[["36_001-080.mp3",1,80,60,4.0,0.0],["36_081-088.mp3",81,88,60,4.0,0.0],["36_089-096.mp3",89,96,60,4.0,0.0],["36_097-104.mp3",97,104,60,4.0,0.0],["36_105-112.mp3",105,112,60,4.0,0.0],["36_113-120.mp3",113,120,60,4.0,0.0],["36_121-127.mp3",121,127,60,4.0,0.0]],"37":[["37_001-127.mp3",1,127,60,-4.0,0.0]],"38":[["38_001-080.mp3",1,80,60,0.0,0.0],["38_081-088.mp3",81,88,60,0.0,0.0],["38_089-096.mp3",89,96,60,0.0,0.0],["38_097-104.mp3",97,104,60,0.0,0.0],["38_105-112.mp3",105,112,60,0.0,0.0],["38_113-120.mp3",113,120,60,0.0,0.0],["38_121-127.mp3",121,127,60,0.0,0.0]],"39":[["39_001-127.mp3",1,127,60,0.0,0.0]],"42":[["42_001-127.mp3",1,127,60,-2.8,0.0]],"43":[["43_001-127.mp3",1,127,60,-2.8,0.0]],"44":[["44_001-127.mp3",1,127,60,-2.8,0.0]],"45":[["45_001-127.mp3",1,127,60,0.0,0.0]],"46":[["46_001-127.mp3",1,127,60,1.2,0.0]],"47":[["47_001-127.mp3",1,127,60,0.0,0.0]],"48":[["48_001-127.mp3",1,127,60,0.0,0.0]],"49":[["49_001-127.mp3",1,127,60,-7.2,0.0]],"50":[["50_001-127.mp3",1,127,60,0.0,0.0]],"51":[["51_001-127.mp3",1,127,60,-8.0,0.0]],"52":[["52_001-127.mp3",1,127,60,-7.2,0.0]],"53":[["53_001-127.mp3",1,127,60,-8.0,0.0]],"57":[["57_001-127.mp3",1,127,60,-8.8,0.0]]},"colors":{"49":"#55c4f5","57":"#55c4f5","51":"#55c4f5","53":"#55c4f5","46":"#f2d648","44":"#f2d648","42":"#f2d648","50":"#5cd68f","48":"#5cd68f","47":"#5cd68f","45":"#5cd68f","43":"#5cd68f","39":"#ffa53d","37":"#ffa53d","38":"#ffa53d","36":"#ff5c5c","52":"#55c4f5"},"names":{"49":"クラッシュ1","57":"クラッシュ2","51":"ライド","53":"ライドベル","46":"オープンHH","44":"ペダルHH","42":"クローズHH","50":"ハイタム","48":"ミッドタム高","47":"ミッドタム低","45":"ロータム","43":"フロアタム高","39":"クラップ","37":"サイドスティック","38":"スネア","36":"バスドラム","52":"チャイナ"},"styles":{"rock":"ロック","half":"ハーフタイム","funk":"ファンク (16分・ゴースト)","ride":"ライド","metal":"メタル (ツーバス)","blast":"ブラスト","djent":"ジェント (シンコペーション)","shuffle":"シャッフル","latin":"ラテン (ボサノバ風)","dance":"ダンス (4つ打ち風)","reggae":"レゲエ (ワンドロップ)","tom":"タム (トライバル)"},"variants":["基本","キック多め","シンコペーション","イントロ (ハイハット)","イントロ (タム)","イントロ (キメ)","イントロ (ライド)","イントロ (スネアロール)","イントロ (ハーフタイム)","Aメロ (ハイハット)","Aメロ (クロススティック)","Aメロ (シンコペーション)","Aメロ (ライド)","Aメロ (ハーフタイム)","Aメロ (フットハイハット)","Bメロ (ライド)","Bメロ (ハーフタイム)","Bメロ (タム)","Bメロ (スネア刻み)","Bメロ (オープンハイハット)","Bメロ (キメ)","サビ (ライド)","サビ (オープンハイハット)","サビ (クラッシュ)","サビ (チャイナ)","サビ (2ビート)","サビ (ハーフタイム)"],"msgs":{"play":"再生","stop":"止める","no":"%s / %s 個目"}};</script>
+<script>
+(function(){
+  const G = window.TS_GROOVES, M = G.msgs, NS = 'http://www.w3.org/2000/svg', BARS = 2, BPM = 120;
+  const $ = id => document.getElementById(id);
+  const sm = $('gm'), ss = $('gs'), sv = $('gv'), box = $('ggrid'), no = $('gno'), play = $('gplay'), err = $('gerr');
+  const files = {}, bufs = {}, NV = G.variants.length, BEATS = 24;
+  let cur = null, ask = 0, line = null, geo = null;
+  let actx = null, out = null, on = false, t0 = 0, evs = [], next = 0, timer = 0, live = [];
+
+  const opt = (sel, items) => { sel.innerHTML = ''; items.forEach(([v, t]) => sel.add(new Option(t, v))); };
+  opt(sm, G.meters.map((m, i) => [i, m.label]));
+  opt(sv, G.variants.map((v, i) => [i, v]));
+  function styles(keep){
+    const m = G.meters[+sm.value];
+    opt(ss, m.styles.map(s => [s, G.styles[s]]));
+    ss.value = m.styles.includes(keep) ? keep : m.styles[0];
+  }
+  function load(i){
+    files[i] = files[i] || fetch('grooves/' + i + '.json').then(r => { if(!r.ok) throw 0; return r.json(); })
+      .catch(e => { delete files[i]; throw e; });
+    return files[i];
+  }
+  async function show(){
+    const id = ++ask, i = +sm.value, m = G.meters[i], s = ss.value, v = +sv.value;
+    let d;
+    try{ d = await load(i); }catch(e){ if(id === ask) err.hidden = false; return false; }
+    if(id !== ask) return false;
+    err.hidden = true;
+    cur = {m, rows: d[s][v]};
+    no.textContent = M.no.replace('%s', (m.first + m.styles.indexOf(s)*NV + v + 1).toLocaleString('en-US'))
+                         .replace('%s', G.count.toLocaleString('en-US'));
+    draw();
+    return true;
+  }
+  function el(p, tag, at, txt){
+    const e = document.createElementNS(NS, tag);
+    for(const k in at) e.setAttribute(k, at[k]);
+    if(txt) e.textContent = txt;
+    p.appendChild(e); return e;
+  }
+  function blend(c, a){            // アプリと同じ: 強いほど明るい
+    const p = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16)), x = p('#181a20'), y = p(c);
+    return 'rgb(' + x.map((q, i) => Math.round(q + (y[i]-q)*a)).join(',') + ')';
+  }
+  function draw(){
+    if(!cur) return;
+    const W = box.clientWidth, H = box.clientHeight, L = cur.m.len, lw = W < 420 ? 92 : 112;
+    const notes = G.rows.filter(n => cur.rows[n]), rh = Math.min(32, H/notes.length), cw = (W-lw)/(BARS*L), top = (H-rh*notes.length)/2;
+    box.innerHTML = '';
+    const g = el(box, 'svg', {width: W, height: H, role: 'img', 'aria-label': sm.selectedOptions[0].text + ' ' + ss.selectedOptions[0].text + ' ' + sv.selectedOptions[0].text});
+    const edge = cur.m.heads.concat(L);
+    for(let b=0; b<BARS; b++){
+      for(let i=0; i<edge.length-1; i++)
+        el(g, 'rect', {x: lw+(b*L+edge[i])*cw, y: 0, width: (edge[i+1]-edge[i])*cw, height: H, fill: i%2 ? '#353b48' : '#232730'});
+      el(g, 'rect', {x: lw+b*L*cw-1, y: 0, width: 2, height: H, fill: '#b4bccc'});
+    }
+    const nw = Math.max(3, cw*BEATS/4-1);
+    notes.forEach((n, r) => {
+      const y = top+r*rh, e = cur.rows[n];
+      el(g, 'text', {x: 10, y: y+rh/2+4}, G.names[n]);
+      for(let k=0; k<e.length; k+=2)
+        el(g, 'rect', {x: lw+e[k]*cw+1, y: y+2, width: Math.min(nw, 14), height: rh-4, rx: 2, fill: blend(G.colors[n], .3+.7*e[k+1]/127)});
+    });
+    line = el(g, 'rect', {x: -9, y: 0, width: 2, height: H, fill: '#fff'});
+    geo = {lw, cw};
+  }
+
+  function unlock(){               // スマホでは、押した瞬間に音を使えるようにしておかないと鳴らない
+    if(!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = actx.createDynamicsCompressor(); out = actx.createGain(); out.gain.value = .55;
+      out.connect(c).connect(actx.destination);
+    }
+    actx.resume();
+  }
+  async function sounds(){
+    const want = [];
+    for(const n in G.kit) for(const z of G.kit[n]) if(!bufs[z[0]]) want.push(z[0]);
+    await Promise.all(want.map(async f => {
+      const r = await fetch('grooves/kit/' + f); if(!r.ok) throw 0;
+      const a = await r.arrayBuffer();
+      bufs[f] = await new Promise((ok, ng) => actx.decodeAudioData(a, ok, ng));
+    }));
+  }
+  function fade(v, t){
+    v.g.gain.setTargetAtTime(0, t, .012); try{ v.s.stop(t+.12); }catch(e){}
+  }
+  function hit(n, v, t){
+    if(n === 42 || n === 44) live.filter(x => x.n === 46 && x.t < t).forEach(x => fade(x, t));   // 閉じたらオープンを止める
+    G.kit[n].forEach(z => {
+      if(v < z[1] || v > z[2]) return;
+      const s = actx.createBufferSource(), g = actx.createGain(), vt = z[3]/100;
+      s.buffer = bufs[z[0]];
+      g.gain.value = (1 - vt*(1-(v/127)**2)) * 10**(z[4]/20);
+      s.connect(g).connect(out); s.start(t);
+      const o = {s, g, n, t}; live.push(o); s.onended = () => { live = live.filter(x => x !== o); };
+    });
+  }
+  const sec = () => 60/BPM/BEATS;
+  function restart(){
+    const now = actx.currentTime + .06;
+    live.forEach(x => fade(x, now));
+    evs = [];
+    for(const n in cur.rows){ const e = cur.rows[n]; for(let k=0; k<e.length; k+=2) evs.push([e[k], +n, e[k+1]]); }
+    evs.sort((a, b) => a[0]-b[0]); next = 0; t0 = now;
+  }
+  function pump(){
+    const len = BARS*cur.m.len*sec();
+    for(;;){
+      const e = evs[next % evs.length], t = t0 + Math.floor(next/evs.length)*len + e[0]*sec();
+      if(t > actx.currentTime + .2) break;
+      hit(e[1], e[2], Math.max(t, actx.currentTime)); next++;
+    }
+  }
+  function frame(){
+    if(!on) return;
+    const n = BARS*cur.m.len, p = ((actx.currentTime-t0)/sec()) % n;
+    if(line && p >= 0) line.setAttribute('x', geo.lw + p*geo.cw);
+    requestAnimationFrame(frame);
+  }
+  function label(){ play.textContent = on ? '■ ' + M.stop : '▶ ' + M.play; play.classList.toggle('on', on); }
+  function stop(){
+    if(!on) return;
+    on = false; clearInterval(timer); live.forEach(x => fade(x, actx.currentTime));
+    if(line) line.setAttribute('x', -9);
+    label();
+  }
+  async function start(){
+    if(on) return;
+    on = true; label();
+    try{ await sounds(); }catch(e){ on = false; label(); err.hidden = false; return; }
+    if(!cur && !await show()){ on = false; label(); return; }
+    if(!on) return;
+    err.hidden = true; restart(); pump(); clearInterval(timer); timer = setInterval(pump, 50); frame();
+  }
+  async function change(){ if(await show() && on && timer){ restart(); pump(); } }
+  sm.addEventListener('change', () => { styles(ss.value); change(); });
+  ss.addEventListener('change', change); sv.addEventListener('change', change);
+  play.addEventListener('click', () => { unlock(); if(on) stop(); else start(); });
+  $('grand').addEventListener('click', async () => {
+    unlock();
+    let k = Math.floor(Math.random()*G.count), i = G.meters.length-1;
+    while(G.meters[i].first > k) i--;
+    k -= G.meters[i].first;
+    sm.value = i; styles(G.meters[i].styles[Math.floor(k/NV)]); sv.value = k % NV;
+    await change(); start();
+  });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) stop(); });
+  window.addEventListener('resize', draw);
+  sm.value = G.meters.findIndex(m => m.label === '7/8 (2+2+3)'); styles('funk'); label(); show();
 })();
 </script>
 </body>

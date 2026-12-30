@@ -3,22 +3,35 @@
     python tools/build_site.py
 
 文章は下の TEXT にまとめてあり、両方のページは同じ見た目・同じ仕組みで作られる。
+先頭のパターン集のデータと個数 ({count}) は docs/grooves/ から読む (tools/build_grooves.py で作る)。
 """
 import html
+import json
 import os
 
 REPO = "https://github.com/mackie1985/Drumseq"
 RELEASES = REPO + "/releases/latest"
+DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+with open(os.path.join(DOCS, "grooves", "index.json"), encoding="utf-8") as _f:
+    GROOVES = json.load(_f)
+COUNT = "{:,}".format(GROOVES["count"])
 
 TEXT = {
     "en": dict(
         lang="en", file="index.html", other="ja.html", other_label="日本語",
-        title="Tsucchi — a free drum sequencer with Tap Meter",
-        desc="Tsucchi is a free MIDI sequencer just for drum tracks. Tap in odd meters, play pads, load your own samples.",
+        title="Tsucchi — a free drum sequencer with %s grooves for odd meters" % COUNT,
+        desc="A free MIDI sequencer just for drum tracks, with %s ready-made grooves built for odd meters. "
+             "Listen to them here, then drag them into your DAW." % COUNT,
         nav_dl="Download", nav_src="GitHub",
-        h1="Tap in odd meters.",
-        lead="Tsucchi is a free MIDI sequencer made only for drum tracks. Set 3+3+2 by tapping it, "
-             "not by doing the math.",
+        h1="%s drum grooves built for odd meters." % COUNT,
+        lead="Tsucchi is a free drum sequencer that comes with the grooves. Pick a meter and a style, "
+             "add a verse or a chorus version, and drag it into your DAW as MIDI.",
+        lib_title="Listen to any of them here",
+        lib_meter="Meter", lib_style="Style", lib_variant="Variation",
+        lib_play="Play", lib_stop="Stop", lib_random="Play a random one",
+        lib_no="No. %s of %s", lib_err="The groove didn't load. Check your connection and try again.",
+        tap_h="Your own meter? Just tap it.",
+        tap_p="Set 3+3+2 by tapping it, not by doing the math.",
         cta="Download for free", cta_sub="Windows, macOS and Linux",
         demo_title="Try Tap Meter right here",
         demo_help="Tap one bar: <kbd>J</kbd> for the start of each group, <kbd>F</kbd> for every other note. "
@@ -42,7 +55,7 @@ TEXT = {
              "or step through one hit at a time."),
             ("Humanize per drum", "Add a little variation and accent the start of each group, "
              "with different amounts for hi-hats, snares and kicks."),
-            ("Send it anywhere", "Play your drum software through the virtual MIDI port, export MIDI with "
+            ("Send it anywhere", "Play your drum software over MIDI, export MIDI with "
              "meter and tempo changes, or render a WAV."),
         ],
         kit_h="A drum sampler that looks like a drum kit",
@@ -52,9 +65,10 @@ TEXT = {
         kit_alt="Tsucchi drum kit sampler",
         video_h="Watch how Tap Meter works", video_src="tap-meter-en.mp4",
         dl_h="Download",
-        dl_p="Free to use for personal and commercial music. Pick the file for your computer on the Releases page.",
-        dl_rows=[("Windows", "Tsucchi-Windows.zip"), ("Mac with Apple silicon", "Tsucchi-macOS-AppleSilicon.zip"),
-                 ("Mac with Intel", "Tsucchi-macOS-Intel.zip"), ("Linux", "Tsucchi-Linux.tar.gz")],
+        dl_p="Free to use for personal and commercial music. Pick the file for your computer on the Releases page. "
+             "Macs with Apple silicon (M1 and later) run the Intel version through Rosetta.",
+        dl_rows=[("Windows", "Tsucchi-Windows.zip"), ("Mac, Intel or Apple silicon", "Tsucchi-macOS-Intel.zip"),
+                 ("Linux", "Tsucchi-Linux.tar.gz")],
         dl_btn="Open the Releases page",
         first_h="Opening it the first time",
         first=[("macOS", "Right-click Tsucchi.app, choose Open, then Open again. If it still won't open, "
@@ -63,17 +77,26 @@ TEXT = {
         lic="Tsucchi is free to use. The source is published for viewing only; modifying, redistributing or "
             "selling it is not allowed. Songs and files you make are yours. "
             "<a href=\"%s/blob/main/LICENSE.txt\">License</a>" % REPO,
+        sound="Drum sounds on this page: MuseScore General "
+              "(<a href=\"grooves/kit/LICENSE.txt\">MIT License</a>), the same kit that is built into Tsucchi.",
         copy="© 2026 Studio Doreddo",
         msgs=dict(groups="groups of %s"),
     ),
     "ja": dict(
         lang="ja", file="ja.html", other="index.html", other_label="English",
-        title="Tsucchi — タップ拍子つきの無料ドラムシーケンサー",
-        desc="ドラムの打ち込みだけに絞った無料の MIDI シーケンサー。変拍子は叩いて決める。MIDI パッド録音、ドラムサンプラー内蔵。",
+        title="Tsucchi — 変拍子に強い %s パターン入りの無料ドラムシーケンサー" % COUNT,
+        desc="変拍子に強いドラムパターンが %s 個入った、無料の MIDI シーケンサー。"
+             "このページで試聴して、アプリから DAW へドラッグで持っていけます。" % COUNT,
         nav_dl="ダウンロード", nav_src="GitHub",
-        h1="変拍子は、<br>叩いて決める。",
-        lead="Tsucchi は、ドラムの打ち込みだけに絞った無料の MIDI シーケンサーです。"
-             "3+3+2 も、計算しないで叩くだけで設定できます。",
+        h1="変拍子に強い<br>ドラムパターン<br>%s個。" % COUNT,
+        lead="Tsucchi は、パターン集が入った無料のドラムシーケンサーです。"
+             "拍子とジャンルを選び、Aメロやサビの形を足して、MIDI のまま DAW へドラッグできます。",
+        lib_title="全部ここで試聴できます",
+        lib_meter="拍子", lib_style="ジャンル", lib_variant="形",
+        lib_play="再生", lib_stop="止める", lib_random="おまかせで鳴らす",
+        lib_no="%s / %s 個目", lib_err="パターンを読み込めませんでした。通信を確かめて、もう一度押してください。",
+        tap_h="自分の拍子は、叩いて決める。",
+        tap_p="3+3+2 も、計算しないで叩くだけで設定できます。",
         cta="無料でダウンロード", cta_sub="Windows / macOS / Linux",
         demo_title="ここでタップ拍子を試せます",
         demo_help="1小節分を叩いてください。<kbd>J</kbd> がまとまりの頭、<kbd>F</kbd> がそれ以外。"
@@ -96,7 +119,7 @@ TEXT = {
             ("MIDI パッドで録音", "叩いたパッドの行が光るので割り当ても一目で分かります。"
              "グリッドに合わせたリアルタイム録音と、1打ずつのステップ録音。"),
             ("音色ごとのヒューマナイズ", "強さのばらつきと、まとまりの頭の強調を、ハイハット・スネア・キックで別々に。"),
-            ("どこへでも持っていく", "仮想 MIDI ポートで BFD や DAW の音源を鳴らし、"
+            ("どこへでも持っていく", "MIDI で BFD や DAW の音源を鳴らし、"
              "拍子・テンポ変更ごと MIDI に書き出し、WAV にも。"),
         ],
         kit_h="ドラムセットの形をしたサンプラー",
@@ -106,9 +129,10 @@ TEXT = {
         kit_alt="Tsucchi のドラムキット (サンプラー) 画面",
         video_h="動画で見る", video_src="tap-meter-ja.mp4",
         dl_h="ダウンロード",
-        dl_p="個人でも商用の音楽制作でも無料で使えます。Releases ページから、お使いのパソコンのファイルを選んでください。",
-        dl_rows=[("Windows", "Tsucchi-Windows.zip"), ("Mac (Apple シリコン)", "Tsucchi-macOS-AppleSilicon.zip"),
-                 ("Mac (Intel)", "Tsucchi-macOS-Intel.zip"), ("Linux", "Tsucchi-Linux.tar.gz")],
+        dl_p="個人でも商用の音楽制作でも無料で使えます。Releases ページから、お使いのパソコンのファイルを選んでください。"
+             "Apple シリコン (M1 以降) の Mac では、Intel 版が Rosetta で動きます。",
+        dl_rows=[("Windows", "Tsucchi-Windows.zip"), ("Mac (Intel / Apple シリコン)", "Tsucchi-macOS-Intel.zip"),
+                 ("Linux", "Tsucchi-Linux.tar.gz")],
         dl_btn="Releases ページを開く",
         first_h="初めて開くとき",
         first=[("macOS", "Tsucchi.app を右クリックして「開く」をもう一度「開く」。それでも開けないときは、"
@@ -116,6 +140,8 @@ TEXT = {
                ("Windows", "「Windows によって PC が保護されました」と出たら、「詳細情報」から「実行」。")],
         lic="Tsucchi は無料で使えます。ソースコードは閲覧用の公開で、改変・再配布・販売はできません。"
             "作った曲やファイルはあなたのものです。<a href=\"%s/blob/main/LICENSE.txt\">利用規約</a>" % REPO,
+        sound="このページのドラムの音は、Tsucchi の内蔵キットと同じ MuseScore General "
+              "(<a href=\"grooves/kit/LICENSE.txt\">MIT ライセンス</a>) です。",
         copy="© 2026 Studio Doreddo",
         msgs=dict(groups="まとまり %s"),
     ),
@@ -142,7 +168,7 @@ header.top nav{margin-left:auto;display:flex;gap:22px;font-size:.95rem;white-spa
 header.top nav a{color:var(--dim);text-decoration:none}
 header.top nav a:hover{color:var(--ink)}
 
-/* ヒーロー: 見出しと、その場で試せるタップ拍子 */
+/* ヒーロー: 見出しと、その場で試聴できるパターン集 */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding:48px 0 72px}
 .hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
 :lang(ja) .hero h1{letter-spacing:-.02em;line-height:1.18;font-size:clamp(2.1rem,4.4vw,3.5rem);word-break:keep-all;overflow-wrap:anywhere}
@@ -152,6 +178,28 @@ header.top nav a:hover{color:var(--ink)}
 .cta small{font-weight:500;font-size:.8rem;opacity:.75}
 .cta:hover{background:#ff9d5c}
 
+.lib{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:24px}
+.lib .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.lib h2{font-size:1.05rem;margin:0;font-weight:700}
+.lib .no{color:var(--dim);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lib .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lib label{display:block;color:var(--dim);font-size:.82rem}
+.lib select{display:block;width:100%;margin-top:3px;font:inherit;font-size:.95rem;color:var(--ink);background:#2b303a;
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-overflow:ellipsis}
+.lib .grid{background:#181a20;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:252px}
+.lib .grid svg{display:block}
+.lib .grid text{font-family:var(--font);font-size:12px;fill:var(--ink)}
+.lib .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.lib .btns button{font:inherit;font-weight:700;border-radius:12px;padding:10px 20px;cursor:pointer;color:var(--ink);
+  background:none;border:1px solid var(--line)}
+.lib .btns button:hover{border-color:var(--acc)}
+.lib .btns .play{min-width:7.2em;border-color:var(--acc);color:var(--acc)}
+.lib .btns .play.on{background:var(--acc);color:#1a1208}
+.lib .err{color:var(--acc);font-size:.9rem;margin:12px 0 0}
+
+.tap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center}
+.tap h2.big{margin-bottom:14px}
+.tap p.sub{color:#c3c8d1;font-size:1.1rem;margin:0;max-width:26em}
 .demo{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:26px}
 .demo h2{font-size:1.05rem;margin:0 0 6px;font-weight:700}
 .demo .help{color:var(--dim);font-size:.92rem;margin:0 0 20px}
@@ -217,10 +265,21 @@ dl.first dd{margin:2px 0 0;color:#c3c8d1}
 footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--dim);font-size:.9rem}
 footer p{max-width:46em;margin:0 0 8px}
 @media (max-width:860px){
-  .hero,.kit,.dl{grid-template-columns:minmax(0,1fr)}
-  .hero{padding-top:16px;gap:36px}
+  .hero,.tap,.kit,.dl{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:16px;gap:32px}
+  .tap{gap:28px}
   header.top nav{gap:14px;font-size:.88rem}
   header.top .name{font-size:1.1rem}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .hero h1{margin-bottom:16px}
+  .hero p.lead{font-size:1.05rem;margin-bottom:22px}
+  .lib{padding:18px 16px}
+  .lib .pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lib .pick label:last-child{grid-column:1/-1}
+  .lib .btns button{flex:1;padding:12px 10px}
+  .lib .btns .play{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.cell.new i{animation:none}}
 """
@@ -314,7 +373,7 @@ JS = r"""
   document.getElementById('reset').addEventListener('click',reset);
   document.addEventListener('keydown',e=>{
     if(e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA')) return;
+    const t = e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')) return;
     const k = e.key.toLowerCase();
     if(k==='j'){ flash(keyJ); tap(true); }
     else if(k==='f'){ flash(keyF); tap(false); }
@@ -329,6 +388,169 @@ JS = r"""
   reset();
 })();
 """
+
+# パターン集の試聴。データも音もアプリと同じもの (docs/grooves/)
+LIB_JS = r"""
+(function(){
+  const G = window.TS_GROOVES, M = G.msgs, NS = 'http://www.w3.org/2000/svg', BARS = 2, BPM = 120;
+  const $ = id => document.getElementById(id);
+  const sm = $('gm'), ss = $('gs'), sv = $('gv'), box = $('ggrid'), no = $('gno'), play = $('gplay'), err = $('gerr');
+  const files = {}, bufs = {}, NV = G.variants.length, BEATS = 24;
+  let cur = null, ask = 0, line = null, geo = null;
+  let actx = null, out = null, on = false, t0 = 0, evs = [], next = 0, timer = 0, live = [];
+
+  const opt = (sel, items) => { sel.innerHTML = ''; items.forEach(([v, t]) => sel.add(new Option(t, v))); };
+  opt(sm, G.meters.map((m, i) => [i, m.label]));
+  opt(sv, G.variants.map((v, i) => [i, v]));
+  function styles(keep){
+    const m = G.meters[+sm.value];
+    opt(ss, m.styles.map(s => [s, G.styles[s]]));
+    ss.value = m.styles.includes(keep) ? keep : m.styles[0];
+  }
+  function load(i){
+    files[i] = files[i] || fetch('grooves/' + i + '.json').then(r => { if(!r.ok) throw 0; return r.json(); })
+      .catch(e => { delete files[i]; throw e; });
+    return files[i];
+  }
+  async function show(){
+    const id = ++ask, i = +sm.value, m = G.meters[i], s = ss.value, v = +sv.value;
+    let d;
+    try{ d = await load(i); }catch(e){ if(id === ask) err.hidden = false; return false; }
+    if(id !== ask) return false;
+    err.hidden = true;
+    cur = {m, rows: d[s][v]};
+    no.textContent = M.no.replace('%s', (m.first + m.styles.indexOf(s)*NV + v + 1).toLocaleString('en-US'))
+                         .replace('%s', G.count.toLocaleString('en-US'));
+    draw();
+    return true;
+  }
+  function el(p, tag, at, txt){
+    const e = document.createElementNS(NS, tag);
+    for(const k in at) e.setAttribute(k, at[k]);
+    if(txt) e.textContent = txt;
+    p.appendChild(e); return e;
+  }
+  function blend(c, a){            // アプリと同じ: 強いほど明るい
+    const p = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16)), x = p('#181a20'), y = p(c);
+    return 'rgb(' + x.map((q, i) => Math.round(q + (y[i]-q)*a)).join(',') + ')';
+  }
+  function draw(){
+    if(!cur) return;
+    const W = box.clientWidth, H = box.clientHeight, L = cur.m.len, lw = W < 420 ? 92 : 112;
+    const notes = G.rows.filter(n => cur.rows[n]), rh = Math.min(32, H/notes.length), cw = (W-lw)/(BARS*L), top = (H-rh*notes.length)/2;
+    box.innerHTML = '';
+    const g = el(box, 'svg', {width: W, height: H, role: 'img', 'aria-label': sm.selectedOptions[0].text + ' ' + ss.selectedOptions[0].text + ' ' + sv.selectedOptions[0].text});
+    const edge = cur.m.heads.concat(L);
+    for(let b=0; b<BARS; b++){
+      for(let i=0; i<edge.length-1; i++)
+        el(g, 'rect', {x: lw+(b*L+edge[i])*cw, y: 0, width: (edge[i+1]-edge[i])*cw, height: H, fill: i%2 ? '#353b48' : '#232730'});
+      el(g, 'rect', {x: lw+b*L*cw-1, y: 0, width: 2, height: H, fill: '#b4bccc'});
+    }
+    const nw = Math.max(3, cw*BEATS/4-1);
+    notes.forEach((n, r) => {
+      const y = top+r*rh, e = cur.rows[n];
+      el(g, 'text', {x: 10, y: y+rh/2+4}, G.names[n]);
+      for(let k=0; k<e.length; k+=2)
+        el(g, 'rect', {x: lw+e[k]*cw+1, y: y+2, width: Math.min(nw, 14), height: rh-4, rx: 2, fill: blend(G.colors[n], .3+.7*e[k+1]/127)});
+    });
+    line = el(g, 'rect', {x: -9, y: 0, width: 2, height: H, fill: '#fff'});
+    geo = {lw, cw};
+  }
+
+  function unlock(){               // スマホでは、押した瞬間に音を使えるようにしておかないと鳴らない
+    if(!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = actx.createDynamicsCompressor(); out = actx.createGain(); out.gain.value = .55;
+      out.connect(c).connect(actx.destination);
+    }
+    actx.resume();
+  }
+  async function sounds(){
+    const want = [];
+    for(const n in G.kit) for(const z of G.kit[n]) if(!bufs[z[0]]) want.push(z[0]);
+    await Promise.all(want.map(async f => {
+      const r = await fetch('grooves/kit/' + f); if(!r.ok) throw 0;
+      const a = await r.arrayBuffer();
+      bufs[f] = await new Promise((ok, ng) => actx.decodeAudioData(a, ok, ng));
+    }));
+  }
+  function fade(v, t){
+    v.g.gain.setTargetAtTime(0, t, .012); try{ v.s.stop(t+.12); }catch(e){}
+  }
+  function hit(n, v, t){
+    if(n === 42 || n === 44) live.filter(x => x.n === 46 && x.t < t).forEach(x => fade(x, t));   // 閉じたらオープンを止める
+    G.kit[n].forEach(z => {
+      if(v < z[1] || v > z[2]) return;
+      const s = actx.createBufferSource(), g = actx.createGain(), vt = z[3]/100;
+      s.buffer = bufs[z[0]];
+      g.gain.value = (1 - vt*(1-(v/127)**2)) * 10**(z[4]/20);
+      s.connect(g).connect(out); s.start(t);
+      const o = {s, g, n, t}; live.push(o); s.onended = () => { live = live.filter(x => x !== o); };
+    });
+  }
+  const sec = () => 60/BPM/BEATS;
+  function restart(){
+    const now = actx.currentTime + .06;
+    live.forEach(x => fade(x, now));
+    evs = [];
+    for(const n in cur.rows){ const e = cur.rows[n]; for(let k=0; k<e.length; k+=2) evs.push([e[k], +n, e[k+1]]); }
+    evs.sort((a, b) => a[0]-b[0]); next = 0; t0 = now;
+  }
+  function pump(){
+    const len = BARS*cur.m.len*sec();
+    for(;;){
+      const e = evs[next % evs.length], t = t0 + Math.floor(next/evs.length)*len + e[0]*sec();
+      if(t > actx.currentTime + .2) break;
+      hit(e[1], e[2], Math.max(t, actx.currentTime)); next++;
+    }
+  }
+  function frame(){
+    if(!on) return;
+    const n = BARS*cur.m.len, p = ((actx.currentTime-t0)/sec()) % n;
+    if(line && p >= 0) line.setAttribute('x', geo.lw + p*geo.cw);
+    requestAnimationFrame(frame);
+  }
+  function label(){ play.textContent = on ? '■ ' + M.stop : '▶ ' + M.play; play.classList.toggle('on', on); }
+  function stop(){
+    if(!on) return;
+    on = false; clearInterval(timer); live.forEach(x => fade(x, actx.currentTime));
+    if(line) line.setAttribute('x', -9);
+    label();
+  }
+  async function start(){
+    if(on) return;
+    on = true; label();
+    try{ await sounds(); }catch(e){ on = false; label(); err.hidden = false; return; }
+    if(!cur && !await show()){ on = false; label(); return; }
+    if(!on) return;
+    err.hidden = true; restart(); pump(); clearInterval(timer); timer = setInterval(pump, 50); frame();
+  }
+  async function change(){ if(await show() && on && timer){ restart(); pump(); } }
+  sm.addEventListener('change', () => { styles(ss.value); change(); });
+  ss.addEventListener('change', change); sv.addEventListener('change', change);
+  play.addEventListener('click', () => { unlock(); if(on) stop(); else start(); });
+  $('grand').addEventListener('click', async () => {
+    unlock();
+    let k = Math.floor(Math.random()*G.count), i = G.meters.length-1;
+    while(G.meters[i].first > k) i--;
+    k -= G.meters[i].first;
+    sm.value = i; styles(G.meters[i].styles[Math.floor(k/NV)]); sv.value = k % NV;
+    await change(); start();
+  });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) stop(); });
+  window.addEventListener('resize', draw);
+  sm.value = G.meters.findIndex(m => m.label === '7/8 (2+2+3)'); styles('funk'); label(); show();
+})();
+"""
+
+
+def groove_data(t):
+    """ページに入れる、その言語の一覧"""
+    lg = t["lang"]
+    d = {k: GROOVES[k] for k in ("count", "meters", "rows", "kit", "colors")}
+    d.update(names=GROOVES["names"][lg], styles=GROOVES["styles"][lg], variants=GROOVES["variants"][lg],
+             msgs=dict(play=t["lib_play"], stop=t["lib_stop"], no=t["lib_no"]))
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 def shot(name, lang):
@@ -390,6 +612,27 @@ def page(t):
     <p class="lead">{lead}</p>
     <a class="cta" href="{rel}">{cta}<small>{cta_sub}</small></a>
   </div>
+  <div class="lib">
+    <div class="top"><h2>{lib_title}</h2><span class="no" id="gno"></span></div>
+    <div class="pick">
+      <label>{lib_meter}<select id="gm"></select></label>
+      <label>{lib_style}<select id="gs"></select></label>
+      <label>{lib_variant}<select id="gv"></select></label>
+    </div>
+    <div class="grid" id="ggrid"></div>
+    <div class="btns">
+      <button type="button" class="play" id="gplay">▶ {lib_play}</button>
+      <button type="button" id="grand">{lib_random}</button>
+    </div>
+    <p class="err" id="gerr" role="alert" hidden>{lib_err}</p>
+  </div>
+</div>
+
+<section class="tap">
+  <div>
+    <h2 class="big">{tap_h}</h2>
+    <p class="sub">{tap_p}</p>
+  </div>
   <div class="demo" aria-live="polite">
     <h2>{demo_title}</h2>
     <p class="help">{demo_help}</p>
@@ -403,7 +646,7 @@ def page(t):
     </div>
     <div class="presets">{demo_try}: {presets}</div>
   </div>
-</div>
+</section>
 
 <img class="shot" src="{shot_main}" onerror="{fb_main}" alt="{shot_alt}" loading="lazy">
 
@@ -441,14 +684,17 @@ def page(t):
 
 <footer>
   <p>{lic}</p>
+  <p>{sound}</p>
   <p>{copy}</p>
 </footer>
 </div>
 <script>window.TS_MSGS={msgs};</script>
 <script>{js}</script>
+<script>window.TS_GROOVES={grooves};</script>
+<script>{lib_js}</script>
 </body>
 </html>
-""".format(css=CSS, js=JS, msgs=msgs, repo=REPO, rel=RELEASES, feats=feats, files=files, first=first,
+""".format(css=CSS, js=JS, lib_js=LIB_JS, grooves=groove_data(t), msgs=msgs, repo=REPO, rel=RELEASES, feats=feats, files=files, first=first,
            presets=presets, video=video, shot_main="screenshot-main-%s.png" % t["lang"], shot_kit="screenshot-kit-%s.png" % t["lang"],
            fb_main=fallback("main", t["lang"]), fb_kit=fallback("kit", t["lang"]), olang="ja" if t["lang"] == "en" else "en",
            **{k: v for k, v in t.items() if isinstance(v, str)})
