@@ -95,7 +95,7 @@ TEXT = {
         lib_meter="拍子", lib_style="ジャンル", lib_variant="形",
         lib_play="再生", lib_stop="止める", lib_random="おまかせ再生",
         lib_no="%s / %s", lib_err="パターンを読み込めませんでした。通信を確かめて、もう一度押してください。",
-        tap_h="自分の拍子は、叩いて決める。",
+        tap_h="自分の拍子は、<br>叩いて決める。",
         tap_p="3+3+2 も、計算しないで叩くだけで設定できます。",
         cta="無料でダウンロード", cta_sub="Windows / macOS / Linux",
         demo_title="ここでタップ拍子を試せます",
