@@ -28,7 +28,7 @@ TEXT = {
              "add a verse or a chorus version, and drag it into your DAW as MIDI.",
         lib_title="Hear any of them",
         lib_meter="Meter", lib_style="Style", lib_variant="Variation",
-        lib_play="Play", lib_stop="Stop", lib_random="Play a random one",
+        lib_play="Play", lib_stop="Stop", lib_random="Random groove",
         lib_no="No. %s of %s", lib_err="The groove didn't load. Check your connection and try again.",
         tap_h="Your own meter? Just tap it.",
         tap_p="Set 3+3+2 by tapping it, not by doing the math.",
@@ -93,7 +93,7 @@ TEXT = {
              "拍子とジャンルを選び、Aメロやサビの形を足して、MIDI のまま DAW へドラッグできます。",
         lib_title="ここで試聴できます",
         lib_meter="拍子", lib_style="ジャンル", lib_variant="形",
-        lib_play="再生", lib_stop="止める", lib_random="おまかせで鳴らす",
+        lib_play="再生", lib_stop="止める", lib_random="おまかせ再生",
         lib_no="%s / %s", lib_err="パターンを読み込めませんでした。通信を確かめて、もう一度押してください。",
         tap_h="自分の拍子は、叩いて決める。",
         tap_p="3+3+2 も、計算しないで叩くだけで設定できます。",
@@ -285,7 +285,7 @@ footer p{max-width:46em;margin:0 0 8px}
   .lib .pick{order:3;margin:14px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .lib .err{order:4}
   .lib .pick label:last-child{grid-column:1/-1}
-  .lib .btns button{flex:1;padding:12px 10px}
+  .lib .btns button{flex:1;padding:12px 8px;white-space:nowrap}
   .lib .btns .play{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.cell.new i{animation:none}}

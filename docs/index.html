@@ -151,7 +151,7 @@ footer p{max-width:46em;margin:0 0 8px}
   .lib .pick{order:3;margin:14px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .lib .err{order:4}
   .lib .pick label:last-child{grid-column:1/-1}
-  .lib .btns button{flex:1;padding:12px 10px}
+  .lib .btns button{flex:1;padding:12px 8px;white-space:nowrap}
   .lib .btns .play{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.cell.new i{animation:none}}
@@ -181,7 +181,7 @@ footer p{max-width:46em;margin:0 0 8px}
     <div class="grid" id="ggrid"></div>
     <div class="btns">
       <button type="button" class="play" id="gplay">▶ Play</button>
-      <button type="button" id="grand">Play a random one</button>
+      <button type="button" id="grand">Random groove</button>
     </div>
     <p class="err" id="gerr" role="alert" hidden>The groove didn't load. Check your connection and try again.</p>
   </div>
